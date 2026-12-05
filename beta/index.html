@@ -67,6 +67,12 @@ h1,h2,h3,h4{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing
 .stat span{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
 .stat b{font:600 15.5px var(--mono)}
 .stat b.neg{color:var(--crit)}
+body:not(.mob) .top{gap:8px 12px}body:not(.mob) .top .brand small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;display:block}
+body:not(.mob) .stats{flex-wrap:nowrap;gap:6px;flex:1 1 auto;justify-content:center;min-width:0}body:not(.mob) .stat{flex-direction:row;align-items:center;gap:6px;min-width:0;padding:5px 10px;white-space:nowrap}body:not(.mob) .stat span{font-size:0;letter-spacing:0}body:not(.mob) .stat span::before{content:attr(data-i);font-size:14px;line-height:1}body:not(.mob) .stat b{font-size:14px}
+.hdrBell .badge{top:-5px;right:-6px;font-size:10px;min-width:18px;height:18px;line-height:18px;padding:0 4px;border-radius:9px}
+@media (max-width:1500px){body:not(.mob) .hdrLvl span{display:none}body:not(.mob) .top .brand small{display:none}}
+@media (max-width:1180px){body:not(.mob) .clock .d{display:none}}
+@media (max-width:900px){body:not(.mob) .stats{flex:1 1 100%;order:9;justify-content:flex-start}}
 .speed{display:flex;gap:4px;align-items:center;background:var(--surface-2);border-radius:10px;padding:3px}
 .speed button{border:0;background:transparent;border-radius:7px;padding:5px 9px;cursor:pointer;font:600 12.5px var(--mono);color:var(--ink-2)}
 .speed button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
@@ -378,11 +384,11 @@ body.mob #body>.subrow{position:sticky;top:0;z-index:3;background:var(--surface)
     <button class="hdrLvl" id="hdrLvl" data-act="tab" data-v="profil" title="Level perusahaan — buka Profile"><i>★</i><span id="hdrLvlT">Level —</span></button>
     <div class="clock"><span class="d" id="clkD">—</span><span class="t" id="clkT">--:--</span></div>
     <div class="stats">
-      <div class="stat"><span>Kas</span><b id="stCash">—</b></div>
-      <div class="stat"><span>Reputasi</span><b id="stRep">—</b></div>
-      <div class="stat"><span>Skor Hijau</span><b id="stGreen">—</b></div>
-      <div class="stat"><span>Kontrak</span><b id="stSites">—</b></div>
-      <div class="stat"><span>Karyawan</span><b id="stEmp">—</b></div>
+      <div class="stat" title="Kas"><span data-i="💰">Kas</span><b id="stCash">—</b></div>
+      <div class="stat" title="Reputasi"><span data-i="⭐">Reputasi</span><b id="stRep">—</b></div>
+      <div class="stat" title="Skor Hijau"><span data-i="🌿">Skor Hijau</span><b id="stGreen">—</b></div>
+      <div class="stat" title="Kontrak"><span data-i="📄">Kontrak</span><b id="stSites">—</b></div>
+      <div class="stat" title="Karyawan"><span data-i="👥">Karyawan</span><b id="stEmp">—</b></div>
     </div>
     <button class="hdrBell" id="hdrBell" data-act="tab" data-v="inbox" title="Kotak Masuk" aria-label="Kotak Masuk">🔔<span class="badge" id="hdrBellN" hidden>0</span></button>
     <div class="speed" role="group" aria-label="Kecepatan waktu">
@@ -7888,7 +7894,7 @@ setInterval(()=>{try{bldLegendInit();bldLegendUpd()}catch(e){}},1500);
 .bldleg{position:absolute;left:10px;top:44px;display:flex;flex-wrap:wrap;gap:3px 10px;background:rgba(14,20,26,.6);color:#fff;border-radius:8px;padding:4px 9px;font-size:11px;max-width:min(560px,calc(100% - 20px));pointer-events:auto;z-index:3}
 .bldleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}.bldleg i.rg{border:2px solid #e3a21a;border-radius:50%;width:8px;height:8px}.bldleg .blt{font-weight:700;opacity:.8}
 .bldleg .bllink{background:none;border:0;color:#9cd3ff;font-size:11px;cursor:pointer;padding:0}
-@container (max-width:760px){.bldleg{display:none}}
+@container (max-width:920px){.bldleg{display:none}}
 @media (max-width:620px){.bldleg{display:none}.probbtn .pbl{display:none}.probbtn{position:fixed;left:10px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:47;margin:0;padding:7px 12px;box-shadow:0 4px 14px rgba(0,0,0,.25)}body.mapfull .probbtn,#field[style*="block"]~.probbtn{display:none}}
 `;document.head.appendChild(st)})();
 
