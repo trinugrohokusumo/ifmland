@@ -4487,10 +4487,29 @@ function cityFxTick(t,nf,rain){if(!G.pools)return;const low=typeof PERF!=='undef
   const f=G.scene.fog;if(rain){f.near=500;f.far=2300}else{f.near=1500-650*(1-nf);f.far=3600-700*(1-nf)}if(!rain&&nf<.9)f.color.lerp(G.hazeCol,.15*(1-nf));
   if(G.roadMat)G.roadMat.color.copy(rain?G.roadWet:G.roadDry)}
 
+/* v81: gabung mesh statis jadi sedikit draw call (kelancaran di perangkat lemah) */
+function mergeStatic(){const T=THREE,sc=G.scene;sc.updateMatrixWorld(true);
+  const keep=new Set();const seen=new Set();(function walk(o,d){if(!o||typeof o!=='object'||seen.has(o)||d>3)return;seen.add(o);if(o.isObject3D){keep.add(o);return}if(Array.isArray(o)){o.forEach(x=>walk(x,d+1))}else if(o.constructor===Object||o===G){Object.keys(o).forEach(k=>{try{walk(o[k],d+1)}catch(e){}})}})(G,0);
+  const groups=new Map(),CELL=300;let before=0;
+  sc.children.slice().forEach(o=>{if(!o.isMesh||o.isInstancedMesh||o.children.length||keep.has(o)||!o.visible)return;const m=o.material;if(!m||Array.isArray(m)||(o.userData&&Object.keys(o.userData).length))return;
+    const g=o.geometry;if(!g||!g.attributes||!g.attributes.position)return;if(g.parameters&&((g.parameters.width||0)>150||(g.parameters.height||0)>150))return;
+    let kind=null;
+    if(m.type==='MeshLambertMaterial'&&m.map&&m.transparent&&m.emissiveMap)kind='sign';
+    else if((m.type==='MeshLambertMaterial'||m.type==='MeshBasicMaterial')&&!m.map&&!m.transparent&&!m.alphaMap&&m.opacity===1&&m.side===T.FrontSide&&!(m.emissive&&m.emissive.getHex())&&!(m.type==='MeshBasicMaterial'&&g.type==='SphereGeometry'))kind='plain';
+    if(!kind)return;const cx=Math.floor(o.position.x/CELL),cz=Math.floor(o.position.z/CELL);
+    const key=kind==='sign'?'s|'+m.uuid+'|'+cx+'|'+cz:'p|'+m.type+'|'+(o.castShadow?1:0)+(o.receiveShadow?1:0)+'|'+cx+'|'+cz;
+    (groups.get(key)||groups.set(key,{kind,m,list:[]}).get(key)).list.push(o);before++});
+  let after=0;groups.forEach(gr=>{const L=gr.list;if(L.length<2)return;let n=0;const geos=L.map(o=>{let g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(o.matrixWorld);n+=g.attributes.position.count;return g});
+    const pos=new Float32Array(n*3),nor=new Float32Array(n*3),uv=new Float32Array(n*2),col=gr.kind==='plain'?new Float32Array(n*3):null;let off=0;
+    geos.forEach((g,i)=>{const c=g.attributes.position.count;pos.set(g.attributes.position.array,off*3);if(g.attributes.normal)nor.set(g.attributes.normal.array,off*3);if(g.attributes.uv)uv.set(g.attributes.uv.array,off*2);if(col){const cc=L[i].material.color;for(let k=0;k<c;k++){col[(off+k)*3]=cc.r;col[(off+k)*3+1]=cc.g;col[(off+k)*3+2]=cc.b}}off+=c;g.dispose()});
+    const mg=new T.BufferGeometry();mg.setAttribute('position',new T.BufferAttribute(pos,3));mg.setAttribute('normal',new T.BufferAttribute(nor,3));mg.setAttribute('uv',new T.BufferAttribute(uv,2));if(col)mg.setAttribute('color',new T.BufferAttribute(col,3));mg.computeBoundingSphere();
+    let mat=gr.m;if(col){const k='__mergeMat_'+gr.m.type+'_'+(L[0].material.flatShading?1:0);G[k]=G[k]||new (gr.m.type==='MeshBasicMaterial'?T.MeshBasicMaterial:T.MeshLambertMaterial)({color:0xffffff,vertexColors:true,flatShading:!!L[0].material.flatShading});mat=G[k]}
+    const mm=new T.Mesh(mg,mat);mm.castShadow=L[0].castShadow;mm.receiveShadow=L[0].receiveShadow;mm.renderOrder=L[0].renderOrder;sc.add(mm);L.forEach(o=>sc.remove(o));after++});
+  G.mergeInfo={before,after}}
 function init3D(){const host=$('#map3d');
   if(!window.THREE){host.innerHTML='<div class="empty" style="margin:40px 16px">Peta 3D tidak bisa dimuat (pustaka WebGL terblokir). Permainan tetap berjalan lewat panel di samping.</div>';return}
   let r;try{r=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){host.innerHTML='<div class="empty" style="margin:40px 16px">Perangkat ini tidak mendukung WebGL. Permainan tetap berjalan lewat panel.</div>';return}
-  r.setPixelRatio(Math.min(1.75,window.devicePixelRatio||1));r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
+  r.setPixelRatio(Math.min(1.5,window.devicePixelRatio||1));r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
   r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.92;
   host.prepend(r.domElement);r.domElement.setAttribute('aria-label','Peta 3D Mahkota Raya');r.domElement.tabIndex=0;
   const scene=new THREE.Scene();const cam=new THREE.PerspectiveCamera(36,1.6,4,7000);
@@ -4889,6 +4908,7 @@ function init3D(){const host=$('#map3d');
    [[835,300,60,70],[845,470,60,70],[905,560,40,50]].forEach(p=>{const f=new THREE.Mesh(new THREE.PlaneGeometry(p[2],p[3]),new THREE.MeshPhongMaterial({color:0x7d6b4f,transparent:true,opacity:.55,shininess:90}));f.rotation.x=-Math.PI/2;f.position.set(TX(p[0]),1.3,TZ(p[1]));f.visible=false;scene.add(f);G.flood.push(f)});
   }catch(e){console.warn('v44 dekor',e)}
 
+  try{if(!/[?&]nomerge/.test(location.search))mergeStatic()}catch(e){try{reportErr('merge',e)}catch(_){}}
   G.ok=true;bindControls();new ResizeObserver(resize3D).observe(host);resize3D()}
 function mkPlane(){const g=new THREE.Group();const L=G.L;const fus=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.2,24,10),L(0xf4f5f2));fus.rotation.z=Math.PI/2;g.add(fus);const nose=new THREE.Mesh(new THREE.ConeGeometry(1.5,4,10),L(0xf4f5f2));nose.rotation.z=-Math.PI/2;nose.position.x=14;g.add(nose);
   const wing=new THREE.Mesh(G.box,L(0xdadcdb));wing.scale.set(6,.4,28);wing.position.set(1,-.6,0);g.add(wing);const tail=new THREE.Mesh(G.box,L(0x1f5fa8));tail.scale.set(4,6,.5);tail.position.set(-10,.5,0);g.add(tail);const hs=new THREE.Mesh(G.box,L(0xdadcdb));hs.scale.set(3,.3,10);hs.position.set(-10,.4,0);g.add(hs);
@@ -5279,8 +5299,8 @@ function frame(now){requestAnimationFrame(frame);
 const ERRS={};function reportErr(where,e){const k=where+':'+(e&&e.message);if(ERRS[k])return;ERRS[k]=1;console.error('[IFM Land]',where,e);toast('Terjadi galat kecil ('+where+'). Permainan tetap berjalan.')}
 /* grafis adaptif: turun ke mode ringan bila frame rata-rata > 45 ms */
 const PERF={acc:0,n:0,mode:'auto',low:false};
-function perfWatch(real){if(!G.ok||PERF.mode!=='auto')return;PERF.acc+=real;PERF.n++;if(PERF.acc>=3){const avg=PERF.acc/PERF.n;PERF.acc=0;PERF.n=0;if(avg>.045&&!PERF.low){setLowGfx(true);toast('Grafis ringan diaktifkan otomatis agar permainan tetap lancar')}}}
-function setLowGfx(on){if(!G.ok)return;PERF.low=on;G.r.setPixelRatio(on?1:Math.min(1.75,window.devicePixelRatio||1));G.r.shadowMap.enabled=!on;G.sun.castShadow=!on;G.scene.traverse(o=>{if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)}});resize3D();const b=$('#gfxBtn');if(b)b.textContent=on?'Grafis: Ringan':'Grafis: Tinggi'}
+function perfWatch(real){if(!G.ok||PERF.mode!=='auto')return;PERF.acc+=real;PERF.n++;if(PERF.acc>=3){const avg=PERF.acc/PERF.n;PERF.acc=0;PERF.n=0;if(avg>.045&&!PERF.low){setLowGfx(true);toast('Grafis ringan diaktifkan otomatis agar permainan tetap lancar')}else if(avg>.033&&!PERF.low&&!PERF.mid){PERF.mid=true;G.r.setPixelRatio(1);resize3D();const b=$('#gfxBtn');if(b)b.textContent='Grafis: Sedang';toast('Grafis disesuaikan otomatis agar tetap lancar')}}}
+function setLowGfx(on){if(!G.ok)return;PERF.low=on;G.r.setPixelRatio(on?1:Math.min(1.5,window.devicePixelRatio||1));G.r.shadowMap.enabled=!on;G.sun.castShadow=!on;G.scene.traverse(o=>{if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)}});resize3D();const b=$('#gfxBtn');if(b)b.textContent=on?'Grafis: Ringan':'Grafis: Tinggi'}
 setInterval(save,5000);
 
 /* ============================ SETUP & CATCH-UP ============================ */
