@@ -7888,6 +7888,7 @@ setInterval(()=>{try{bldLegendInit();bldLegendUpd()}catch(e){}},1500);
 .bldleg{position:absolute;left:10px;top:44px;display:flex;flex-wrap:wrap;gap:3px 10px;background:rgba(14,20,26,.6);color:#fff;border-radius:8px;padding:4px 9px;font-size:11px;max-width:min(560px,calc(100% - 20px));pointer-events:auto;z-index:3}
 .bldleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}.bldleg i.rg{border:2px solid #e3a21a;border-radius:50%;width:8px;height:8px}.bldleg .blt{font-weight:700;opacity:.8}
 .bldleg .bllink{background:none;border:0;color:#9cd3ff;font-size:11px;cursor:pointer;padding:0}
+@container (max-width:760px){.bldleg{display:none}}
 @media (max-width:620px){.bldleg{display:none}.probbtn .pbl{display:none}.probbtn{position:fixed;left:10px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:47;margin:0;padding:7px 12px;box-shadow:0 4px 14px rgba(0,0,0,.25)}body.mapfull .probbtn,#field[style*="block"]~.probbtn{display:none}}
 `;document.head.appendChild(st)})();
 
