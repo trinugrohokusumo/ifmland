@@ -2384,6 +2384,9 @@ const F_UNI={cleaner:{top:0x2f8f6a,pants:0x1f4a3a},leader:{top:0x1f5e48,pants:0x
   gardener:{top:0x6b7a2a,pants:0x3a3a20,cap:0x8a7a3a},ob:{top:0x8a5a2b,pants:0x2b2420},sm:{top:0x1d2f55,pants:0x1d2433,tie:0x8a1f2b},supervisor:{top:0x1d3f7a,pants:0x242a38}};
 /* ---------- geometri & material ber-cache ---------- */
 const FGEO={},FMAT={};
+/* v81: Safari/WebKit menampilkan kotak aneh di Mode Lapangan (diduga shadow map / outline) -> dimatikan di WebKit; paksa di browser lain dengan ?nosh / ?noout */
+const F_WK=/^((?!chrome|chromium|android|edg|crios|fxios).)*safari/i.test(navigator.userAgent)||/iP(ad|hone|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const F_NOSH=F_WK||/[?&]nosh/.test(location.search),F_NOOL=F_WK||/[?&]noout/.test(location.search);
 function fG(k,mk){return FGEO[k]||(FGEO[k]=mk())}
 function fM(c,r,m,ex){const k=c+'|'+r+'|'+m+'|'+(ex?JSON.stringify(ex):'');if(!FMAT[k]){FMAT[k]=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r==null?.6:r,metalness:m||0},ex||{}))}return FMAT[k]}
 const F_OUT=()=>FMAT.__out||(FMAT.__out=new THREE.MeshBasicMaterial({color:0x14121c,side:THREE.BackSide}));
@@ -2392,7 +2395,7 @@ const F_CYL=(a,b,h,n,open)=>fG('c'+a+'_'+b+'_'+h+'_'+n+'_'+(open?1:0),()=>new TH
 const F_BOX=(w,h,d)=>fG('b'+w+'_'+h+'_'+d,()=>new THREE.BoxGeometry(w,h,d));
 function fPart(par,geo,mat,x,y,z,sx,sy,sz,ol){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx||1,sy||1,sz||1);m.castShadow=true;if(ol){const o=new THREE.Mesh(geo,F_OUT());o.scale.setScalar(1.07);m.add(o)}par.add(m);return m}
 function fLimb(par,r,len,mat,x,y,z,end,ol){const g=new THREE.Group();g.position.set(x,y,z);par.add(g);fPart(g,F_CYL(r,r*.88,len,16),mat,0,-len/2,0,1,1,1,ol);fPart(g,F_SPH(r,14,10),mat,0,0,0);if(end)fPart(g,F_SPH(end.r,14,10),end.m,0,-len-end.r*.4,end.z||0,end.sx||1,end.sy||1,end.sz||1,ol);return g}
-function fHero(o){const g=new THREE.Group();const ol=!o.lite;const skin=fM(o.skin||0xe0a77a,.55);const top=fM(o.top,.55);const pants=fM(o.pants,.65);const shoe=fM(o.shoe||0x1c1c22,.4,.1);
+function fHero(o){const g=new THREE.Group();const ol=!o.lite&&!F_NOOL;const skin=fM(o.skin||0xe0a77a,.55);const top=fM(o.top,.55);const pants=fM(o.pants,.65);const shoe=fM(o.shoe||0x1c1c22,.4,.1);
   const lL=fLimb(g,.13,.78,pants,-.15,.95,0,{r:.15,m:shoe,z:.08,sy:.65,sz:1.6},ol),lR=fLimb(g,.13,.78,pants,.15,.95,0,{r:.15,m:shoe,z:.08,sy:.65,sz:1.6},ol);
   fPart(g,F_SPH(.27,20,14),pants,0,1.0,0,1.1,.6,.8,ol);fPart(g,F_CYL(.33,.25,.72,24),top,0,1.38,0,1,1,.72,ol);fPart(g,F_SPH(.33,20,14),top,0,1.72,0,1.05,.45,.72,ol);
   if(o.vest){fPart(g,F_CYL(.345,.27,.6,24,1),fM(o.vest,.6,0,{side:THREE.DoubleSide}),0,1.42,0,1,1,.74);fPart(g,F_CYL(.35,.33,.05,24,1),fM(0xe8f0ff,.2,.6,{side:THREE.DoubleSide,emissive:0x9ab0d0,emissiveIntensity:.25}),0,1.3,0,1,1,.75)}
@@ -2599,7 +2602,7 @@ function fBuild(s){const b=bById(s.b),gp=FG[b.type],L=F_LAY[gp];FIELD.gp=gp;FIEL
   if(b.type==='Stadion')rooms.forEach(r=>{if(r.k==='concourse'){r.fl='court';r.out=true}});FIELD.rooms=rooms;FIELD.doors=doors;const rnd=fRng(fHash(s.id+':'+b.id));
   FSCN=new THREE.Scene();FSCN.background=new THREE.Color(th.sky);FSCN.fog=new THREE.Fog(th.sky,80,170);
   const es=new THREE.Scene();es.background=new THREE.Color(0x2a3242);const pm=new THREE.PMREMGenerator(FIELD.r);FSCN.environment=pm.fromScene(es,.02).texture;pm.dispose();
-  const hemi=new THREE.HemisphereLight(th.hemi,0x3a3020,.42);FSCN.add(hemi);FIELD.hemi=hemi;const sun=new THREE.DirectionalLight(0xfff1dc,1.1);sun.position.set(-14,26,16);sun.castShadow=!FIELD.low;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-30,right:30,top:22,bottom:-22,near:1,far:90});sun.shadow.bias=-.0005;FSCN.add(sun);FSCN.add(sun.target);FIELD.sun=sun;
+  const hemi=new THREE.HemisphereLight(th.hemi,0x3a3020,.42);FSCN.add(hemi);FIELD.hemi=hemi;const sun=new THREE.DirectionalLight(0xfff1dc,1.1);sun.position.set(-14,26,16);sun.castShadow=!FIELD.low&&!F_NOSH;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-30,right:30,top:22,bottom:-22,near:1,far:90});sun.shadow.bias=-.0005;FSCN.add(sun);FSCN.add(sun.target);FIELD.sun=sun;
   const gr=new THREE.Mesh(new THREE.PlaneGeometry(160,120),fM(th.ground,.95));gr.rotation.x=-Math.PI/2;gr.position.y=-.02;gr.receiveShadow=true;FSCN.add(gr);
   const road=new THREE.Mesh(new THREE.PlaneGeometry(160,8),fM(0x3a3a40,.9));road.rotation.x=-Math.PI/2;road.position.set(0,-.01,22);FSCN.add(road);for(let i=0;i<14;i++){const ln=new THREE.Mesh(F_BOX(3,.02,.25),fM(0xffffff,.6));ln.position.set(-70+i*10.5,0,22);FSCN.add(ln)}
   rooms.forEach(r=>{const flk=fFlKind(b.type,r.fl);const fm=fFloorMat(flk,r.w,r.d);if(flk===r.fl&&th.tint[r.fl])fm.color.set(th.tint[r.fl]);fAO(r);const f=new THREE.Mesh(new THREE.PlaneGeometry(r.w,r.d),fm);f.rotation.x=-Math.PI/2;f.position.set(r.x+r.w/2,0,r.z+r.d/2);f.receiveShadow=true;FSCN.add(f);
@@ -2742,7 +2745,7 @@ function fieldEnter(sid,travel){const s=siteOf(sid);if(!fieldOk(s))return toast(
   FIELD.low=typeof PERF!=='undefined'&&PERF.low;const D=fDay(s);D.visits++;S.stats.fieldVisits=(S.stats.fieldVisits||0)+1;
   let root=$('#field');if(!root){root=document.createElement('div');root.id='field';document.body.appendChild(root)}root.innerHTML=`<canvas id="fCv"></canvas><div class="fl" id="fLab"></div><div class="fl" id="fFloat"></div><div class="fl" id="fHud"></div>`;root.style.display='block';
   if(!FIELD.r){FIELD.r=new THREE.WebGLRenderer({canvas:$('#fCv'),antialias:!FIELD.low})}else{FIELD.r=new THREE.WebGLRenderer({canvas:$('#fCv'),antialias:!FIELD.low})}
-  const R_=FIELD.r;R_.outputEncoding=THREE.sRGBEncoding;R_.toneMapping=THREE.ACESFilmicToneMapping;R_.toneMappingExposure=.72;R_.shadowMap.enabled=!FIELD.low;R_.shadowMap.type=THREE.PCFSoftShadowMap;R_.setPixelRatio(Math.min(FIELD.low?1:1.5,window.devicePixelRatio||1));
+  const R_=FIELD.r;R_.outputEncoding=THREE.sRGBEncoding;R_.toneMapping=THREE.ACESFilmicToneMapping;R_.toneMappingExposure=.72;R_.shadowMap.enabled=!FIELD.low&&!F_NOSH;R_.shadowMap.type=THREE.PCFSoftShadowMap;R_.setPixelRatio(Math.min(FIELD.low?1:1.5,window.devicePixelRatio||1));
   fBuild(s);FIELD.cam=new THREE.PerspectiveCamera(38,1,.1,300);FIELD.yaw=0;FIELD.tilt=0;FIELD.dist=window.innerHeight<330?16:window.innerHeight<520?19:26;FIELD.pan=new THREE.Vector2(0,0);FIELD.keys={};FIELD.joy=[0,0];FIELD.cd={sidak:0,tim:0};FIELD.act=null;FIELD.busy=null;FIELD.t=0;
   fHud(s);fResize();fInput();toast0(`Tiba di ${bById(s.b).n}${tmin?` · perjalanan ${tmin} menit`:''} · sentuh lantai untuk berjalan, sentuh orang/temuan untuk berinteraksi`);if(F_TOUCH&&!FIELD.hint2){FIELD.hint2=true;setTimeout(()=>{if(FIELD.on)toast0('Geser 1 jari: putar & miringkan kamera · 2 jari: cubit untuk zoom, putar untuk memutar')},4200)}markDirty()}
 function fieldTeardown(){FIELD.on=false;FIELD.wet=[];FIELD.mark=null;FIELD.path=null;FIELD.goal=null;FIELD.grid=null;if(FSCN){FSCN.traverse(o=>{if(o.geometry&&!Object.values(FGEO).includes(o.geometry))o.geometry.dispose()});FSCN=null}const root=$('#field');if(root){root.style.display='none';root.innerHTML=''}if(FIELD.r){FIELD.r.dispose();FIELD.r=null}window.removeEventListener('resize',fResize)}
