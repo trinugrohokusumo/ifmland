@@ -66,6 +66,12 @@ h1,h2,h3,h4{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing
 .stat span{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
 .stat b{font:600 15.5px var(--mono)}
 .stat b.neg{color:var(--crit)}
+body:not(.mob) .top{gap:8px 12px}body:not(.mob) .top .brand small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;display:block}
+body:not(.mob) .stats{flex-wrap:nowrap;gap:6px;flex:1 1 auto;justify-content:center;min-width:0}body:not(.mob) .stat{flex-direction:row;align-items:center;gap:6px;min-width:0;padding:5px 10px;white-space:nowrap}body:not(.mob) .stat span{font-size:0;letter-spacing:0}body:not(.mob) .stat span::before{content:attr(data-i);font-size:14px;line-height:1}body:not(.mob) .stat b{font-size:14px}
+.hdrBell .badge{top:-5px;right:-6px;font-size:10px;min-width:18px;height:18px;line-height:18px;padding:0 4px;border-radius:9px}
+@media (max-width:1500px){body:not(.mob) .hdrLvl span{display:none}body:not(.mob) .top .brand small{display:none}}
+@media (max-width:1180px){body:not(.mob) .clock .d{display:none}}
+@media (max-width:900px){body:not(.mob) .stats{flex:1 1 100%;order:9;justify-content:flex-start}}
 .speed{display:flex;gap:4px;align-items:center;background:var(--surface-2);border-radius:10px;padding:3px}
 .speed button{border:0;background:transparent;border-radius:7px;padding:5px 9px;cursor:pointer;font:600 12.5px var(--mono);color:var(--ink-2)}
 .speed button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
@@ -377,11 +383,11 @@ body.mob #body>.subrow{position:sticky;top:0;z-index:3;background:var(--surface)
     <button class="hdrLvl" id="hdrLvl" data-act="tab" data-v="profil" title="Level perusahaan — buka Profile"><i>★</i><span id="hdrLvlT">Level —</span></button>
     <div class="clock"><span class="d" id="clkD">—</span><span class="t" id="clkT">--:--</span></div>
     <div class="stats">
-      <div class="stat"><span>Kas</span><b id="stCash">—</b></div>
-      <div class="stat"><span>Reputasi</span><b id="stRep">—</b></div>
-      <div class="stat"><span>Skor Hijau</span><b id="stGreen">—</b></div>
-      <div class="stat"><span>Kontrak</span><b id="stSites">—</b></div>
-      <div class="stat"><span>Karyawan</span><b id="stEmp">—</b></div>
+      <div class="stat" title="Kas"><span data-i="💰">Kas</span><b id="stCash">—</b></div>
+      <div class="stat" title="Reputasi"><span data-i="⭐">Reputasi</span><b id="stRep">—</b></div>
+      <div class="stat" title="Skor Hijau"><span data-i="🌿">Skor Hijau</span><b id="stGreen">—</b></div>
+      <div class="stat" title="Kontrak"><span data-i="📄">Kontrak</span><b id="stSites">—</b></div>
+      <div class="stat" title="Karyawan"><span data-i="👥">Karyawan</span><b id="stEmp">—</b></div>
     </div>
     <button class="hdrBell" id="hdrBell" data-act="tab" data-v="inbox" title="Kotak Masuk" aria-label="Kotak Masuk">🔔<span class="badge" id="hdrBellN" hidden>0</span></button>
     <div class="speed" role="group" aria-label="Kecepatan waktu">
@@ -425,7 +431,8 @@ body.mob #body>.subrow{position:sticky;top:0;z-index:3;background:var(--surface)
 <script>
 "use strict";
 /* ============================ CONSTANTS ============================ */
-const SAVE_KEY='ifmland_proto_v1';
+const DEMO=/[?&]demo(=|&|$)/.test(location.search);
+const SAVE_KEY=DEMO?'ifmland_demo_v1':'ifmland_proto_v1';
 const UMP=5729876;                       // UMK Mahkota Raya 2026 (Kepgub 1142/2025)
 const BPJS={JKK:.0024,JKM:.003,JHT:.037,JP:.02,KES:.04}; // porsi pemberi kerja (perkiraan, tabel data)
 const BPJS_TOTAL=Object.values(BPJS).reduce((a,b)=>a+b,0);
@@ -2447,15 +2454,15 @@ function fAOTex(){return FMAT.__ao||(FMAT.__ao=(()=>{const cv=document.createEle
 function fAO(r){if(r.out)return;const m=FMAT.__aom||(FMAT.__aom=new THREE.MeshBasicMaterial({map:fAOTex(),transparent:true,opacity:FIELD.low?.22:.3,depthWrite:false,color:0x000000}));const W=1.1;
   [[r.x+r.w/2,r.z+W/2,r.w,0],[r.x+r.w/2,r.z+r.d-W/2,r.w,Math.PI],[r.x+W/2,r.z+r.d/2,r.d,-Math.PI/2],[r.x+r.w-W/2,r.z+r.d/2,r.d,Math.PI/2]].forEach(([x,z,len,ry])=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(len,W),m);p.rotation.order='YXZ';p.rotation.y=ry;p.rotation.x=-Math.PI/2;p.position.set(x,.012,z);FSCN.add(p)})}
 /* lantai basah setelah dipel + rambu */
-function fWetTex(){return FMAT.__wet||(FMAT.__wet=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=128;const g=cv.getContext('2d');for(let i=0;i<7;i++){const x=40+Math.random()*48,y=40+Math.random()*48,r=26+Math.random()*30;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(.7,'rgba(255,255,255,.5)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()}return new THREE.CanvasTexture(cv)})())}
+function fWetTex(){return FMAT.__wet||(FMAT.__wet=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=128;const g=cv.getContext('2d');for(let i=0;i<7;i++){const x=40+Math.random()*48,y=40+Math.random()*48,r=26+Math.random()*30;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(150,190,215,.85)');gr.addColorStop(.7,'rgba(150,190,215,.45)');gr.addColorStop(1,'rgba(150,190,215,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()}const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;return t})())}
 function fWetSign(){const k='__wsign';if(!FMAT[k]){const cv=document.createElement('canvas');cv.width=128;cv.height=192;const g=cv.getContext('2d');g.fillStyle='#ffd21f';g.fillRect(0,0,128,192);g.fillStyle='#1a1a1a';g.font='bold 22px DejaVu Sans, sans-serif';g.textAlign='center';g.fillText('AWAS',64,34);g.fillText('LANTAI',64,150);g.fillText('BASAH',64,176);
     g.beginPath();g.moveTo(64,50);g.lineTo(104,122);g.lineTo(24,122);g.closePath();g.lineWidth=6;g.strokeStyle='#1a1a1a';g.stroke();g.beginPath();g.arc(58,100,8,0,7);g.fill();g.fillRect(56,70,6,24);
     const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;FMAT[k]=new THREE.MeshStandardMaterial({map:t,roughness:.5,side:THREE.DoubleSide})}
   const s=new THREE.Group();const a=new THREE.Mesh(F_BOX(.5,.75,.02),[fM(0xffd21f,.5),fM(0xffd21f,.5),fM(0xffd21f,.5),fM(0xffd21f,.5),FMAT[k],FMAT[k]]);a.position.set(0,.36,.13);a.rotation.x=-.32;s.add(a);const b=a.clone();b.position.z=-.13;b.rotation.x=.32;s.add(b);s.traverse(o=>{if(o.isMesh)o.castShadow=true});return s}
 function fWet(x,z,sz,sign){if(!FSCN)return;FIELD.wet=FIELD.wet||[];if(FIELD.wet.length>=5){const o=FIELD.wet.shift();FSCN.remove(o.g)}sz=sz||2.4;const g=new THREE.Group();g.position.set(x,0,z);
-  const m=new THREE.MeshStandardMaterial({color:0x5f7d8f,alphaMap:fWetTex(),transparent:true,opacity:.0,roughness:.02,metalness:.5,envMapIntensity:2.6,depthWrite:false});const p=new THREE.Mesh(new THREE.PlaneGeometry(sz,sz*.8),m);p.rotation.x=-Math.PI/2;p.rotation.z=Math.random()*3;p.position.y=.02;g.add(p);
+  const m=new THREE.MeshBasicMaterial({map:fWetTex(),transparent:true,opacity:.0,depthWrite:false,fog:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});const p=new THREE.Mesh(new THREE.PlaneGeometry(sz,sz*.8),m);p.rotation.x=-Math.PI/2;p.rotation.z=Math.random()*3;p.position.y=.02;g.add(p);
   if(sign!==false){const sg=fWetSign();sg.position.set(sz*.45,0,sz*.25);sg.rotation.y=Math.random()*6;g.add(sg)}FSCN.add(g);FIELD.wet.push({g,m,t:0,T:40})}
-function fWetTick(dt){if(!FIELD.wet)return;FIELD.wet=FIELD.wet.filter(w=>{w.t+=dt;const a=w.t<1.5?w.t/1.5:w.t>w.T-8?Math.max(0,(w.T-w.t)/8):1;w.m.opacity=.42*a;if(w.t>=w.T){FSCN.remove(w.g);return false}return true})}
+function fWetTick(dt){if(!FIELD.wet)return;FIELD.wet=FIELD.wet.filter(w=>{w.t+=dt;const a=w.t<1.5?w.t/1.5:w.t>w.T-8?Math.max(0,(w.T-w.t)/8):1;w.m.opacity=.8*a;if(w.t>=w.T){FSCN.remove(w.g);return false}return true})}
 /* pohon palem yang lebih realistis */
 function fPalmGeo(){return FGEO.__palm||(FGEO.__palm=(()=>{const g=new THREE.PlaneGeometry(1.1,3.4,1,10);const p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i)+1.7;const t=y/3.4;p.setY(i,y*Math.cos(t*.9)*.95);p.setZ(i,-Math.pow(t,2)*1.6);p.setX(i,p.getX(i)*(t<.12?t/.12:1)*(1-t*.55))}g.computeVertexNormals();return g})())}
 function fPalmMat(){return FMAT.__palmM||(FMAT.__palmM=(()=>{const cv=document.createElement('canvas');cv.width=64;cv.height=256;const g=cv.getContext('2d');g.strokeStyle='#5a7a2a';g.lineWidth=3;g.beginPath();g.moveTo(32,256);g.lineTo(32,0);g.stroke();
@@ -2631,7 +2638,7 @@ function fPeople(s,rnd){const b=bById(s.b),gp=FIELD.gp,L=FIELD.L,D=fDay(s);FIELD
     const p=fRandIn(room,rnd);h.position.set(p[0],0,p[1]);FIELD.npc.push({h,kind:'emp',e,room,post,t:[p[0],p[1]],wait:rnd()*3,spd:post==='satpam'?0:2.2,job:null});
     if(post==='satpam'&&!e.gada)FIELD.npc[FIELD.npc.length-1].warn='belum Gada Pratama'});
   // pos kosong
-  FIELD.gaps=[];POSTS.forEach(r=>{const need=(s.req[r]||0)-empsAt(s,r).filter(e=>e.present).length;if(need>0){const room=rr[r]?fRoomBy(rr[r]):indoor[0];const p=fRandIn(room,rnd);const gh=fHero({x:0,z:0,top:0x888888,pants:0x666666,lite:true});gh.position.set(p[0],0,p[1]);gh.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.transparent=true;m.material.opacity=.28;m.castShadow=false}});FIELD.gaps.push({h:gh,role:r,n:need})}});
+  FIELD.gaps=[];POSTS.forEach(r=>{const need=(s.req[r]||0)-empsAt(s,r).filter(e=>e.present).length;if(need>0){const room=rr[r]?fRoomBy(rr[r]):indoor[0];const p=fRandIn(room,rnd);const gh=new THREE.Group();{const rm=new THREE.MeshBasicMaterial({color:0xffb13b,transparent:true,opacity:.7,depthWrite:false,side:THREE.DoubleSide}),dm=new THREE.MeshBasicMaterial({color:0xffb13b,transparent:true,opacity:.16,depthWrite:false,side:THREE.DoubleSide});const r1=new THREE.Mesh(new THREE.RingGeometry(.62,.78,40),rm),r2=new THREE.Mesh(new THREE.CircleGeometry(.62,32),dm);[r1,r2].forEach(o=>{o.rotation.x=-Math.PI/2;o.position.y=.035;o.renderOrder=2;gh.add(o)});FSCN.add(gh)}gh.position.set(p[0],0,p[1]);FIELD.gaps.push({h:gh,role:r,n:need})}});
   // PIC klien
   const pr=fRoomBy(L.pic);const pp=fRandIn(pr,rnd);const pf=fFem(b.bm);const pic=fHero({x:0,z:0,top:0x3a3550,pants:0x2b2838,long:pf,hijab:pf&&fHash(b.bm)%3?0xb24a6a:null,hairC:0x2a1a10,skin:0xd9a07a,tie:pf?null:0x8a1f2b});pic.position.set(pp[0],0,pp[1]);
   FIELD.pic={h:pic,name:b.bm.split(' (')[0]};
@@ -4356,6 +4363,20 @@ blocks.forEach(bk=>{for(let k=0;k<40;k++){const w=7+SR()*16,h=6+SR()*13;const x=
 BLD.sort((a,b)=>a.y-b.y);
 /* v44: gedung yang tertabrak jalan berkelok/sungai/tol disingkirkan; kampung padat & masjid ditambahkan */
 for(let i=BLD.length-1;i>=0;i--){const o=BLD[i];if(rectHit(o.x,o.y,o.w,o.h,1.5))BLD.splice(i,1)}
+/* v81: koridor rel & stasiun — gedung yang menyentuh jalur (termasuk LRT layang) disingkirkan; sebelumnya hanya titik tengah yang dicek */
+const RAILCLR=(()=>{const L=[{p:[[0,385],[1000,385]],m:9},{p:[[530,42],[530,640]],m:9},{p:[[606,290],[606,640]],m:9},{p:[[618,400],[760,470],[1000,560]],m:8.5}],pts=[];
+  L.forEach(l=>{for(let i=1;i<l.p.length;i++){const A=l.p[i-1],B=l.p[i],n=Math.ceil(Math.hypot(B[0]-A[0],B[1]-A[1])/3);for(let k=0;k<=n;k++)pts.push([A[0]+(B[0]-A[0])*k/n,A[1]+(B[1]-A[1])*k/n,l.m])}});
+  const sts=[[60,'v'],[200,'v'],[385,'v'],[560,'v'],[300,'h'],[440,'h'],[530,'h'],[740,'h'],[880,'h'],[985,'h']].map(([t,o])=>o==='v'?[530,t]:[t,385]);[[606,292],[606,385],[606,452],[606,520],[606,580],[606,632],[618,400],[760,470],[990,556]].forEach(p=>sts.push(p));
+  return {pts,sts}})();
+function railBlocked(x,y,w,h){
+  for(const p of RAILCLR.pts){const dx=Math.max(x-p[0],0,p[0]-(x+w)),dy=Math.max(y-p[1],0,p[1]-(y+h));if(dx*dx+dy*dy<p[2]*p[2])return true}
+  for(const p of RAILCLR.sts){const dx=Math.max(x-p[0],0,p[0]-(x+w)),dy=Math.max(y-p[1],0,p[1]-(y+h));if(dx*dx+dy*dy<15*15)return true}return false}
+for(let i=BLD.length-1;i>=0;i--){const o=BLD[i];if(railBlocked(o.x,o.y,o.w,o.h))BLD.splice(i,1)}
+/* v81: gedung klien bernama yang menempel rel digeser ke tempat bebas terdekat (posisi hanya konstanta, tidak tersimpan di save) */
+BUILDINGS.forEach(b=>{const D=clientDims(b),w=D[0],d=D[2];const bad=(x,y)=>railBlocked(x-w/2,y-d/2,w,d)||rectHit(x-w/2,y-d/2,w,d,1.5)||BUILDINGS.some(o=>o!==b&&Math.abs(o.x-x)<(w+clientDims(o)[0])/2+3&&Math.abs(o.y-y)<(d+clientDims(o)[2])/2+3);
+  if(!railBlocked(b.x-w/2,b.y-d/2,w,d))return;const c=[];for(let dx=-36;dx<=36;dx+=2)for(let dy=-36;dy<=36;dy+=2)c.push([dx,dy]);c.sort((p,q)=>Math.hypot(p[0],p[1])-Math.hypot(q[0],q[1]));
+  for(const [dx,dy] of c){if(!bad(b.x+dx,b.y+dy)){b.x+=dx;b.y+=dy;break}}
+  for(let i=BLD.length-1;i>=0;i--){const o=BLD[i];if(o.x<b.x+w/2+2&&o.x+o.w>b.x-w/2-2&&o.y<b.y+d/2+2&&o.y+o.h>b.y-d/2-2)BLD.splice(i,1)}});
 const MASJID=[];{const cand=[[330,290],[180,520],[760,560],[470,240],[820,480],[260,410],[120,420],[640,420]];const cr=b=>{const d=clientDims(b);return Math.max(d[0],d[2])*.62};
  cand.forEach(([x,y])=>{if(MASJID.length>=5)return;if(zoneOf(x,y)!=='city'||rsHit(x,y,15))return;if(BUILDINGS.some(b=>Math.hypot(b.x-x,b.y-y)<cr(b)+22)||Math.hypot(HQ.x-x,HQ.y-y)<28)return;
   if(Math.abs(y-385)<24||Math.abs(x-530)<22)return;for(let i=BLD.length-1;i>=0;i--){const o=BLD[i];const qx=Math.max(o.x,Math.min(x,o.x+o.w)),qy=Math.max(o.y,Math.min(y,o.y+o.h));if(Math.hypot(qx-x,qy-y)<15)BLD.splice(i,1)}MASJID.push({x,y})})}
@@ -4486,10 +4507,29 @@ function cityFxTick(t,nf,rain){if(!G.pools)return;const low=typeof PERF!=='undef
   const f=G.scene.fog;if(rain){f.near=500;f.far=2300}else{f.near=1500-650*(1-nf);f.far=3600-700*(1-nf)}if(!rain&&nf<.9)f.color.lerp(G.hazeCol,.15*(1-nf));
   if(G.roadMat)G.roadMat.color.copy(rain?G.roadWet:G.roadDry)}
 
+/* v81: gabung mesh statis jadi sedikit draw call (kelancaran di perangkat lemah) */
+function mergeStatic(){const T=THREE,sc=G.scene;sc.updateMatrixWorld(true);
+  const keep=new Set();const seen=new Set();(function walk(o,d){if(!o||typeof o!=='object'||seen.has(o)||d>3)return;seen.add(o);if(o.isObject3D){keep.add(o);return}if(Array.isArray(o)){o.forEach(x=>walk(x,d+1))}else if(o.constructor===Object||o===G){Object.keys(o).forEach(k=>{try{walk(o[k],d+1)}catch(e){}})}})(G,0);
+  const groups=new Map(),CELL=300;let before=0;
+  sc.children.slice().forEach(o=>{if(!o.isMesh||o.isInstancedMesh||o.children.length||keep.has(o)||!o.visible)return;const m=o.material;if(!m||Array.isArray(m)||(o.userData&&Object.keys(o.userData).length))return;
+    const g=o.geometry;if(!g||!g.attributes||!g.attributes.position)return;if(g.parameters&&((g.parameters.width||0)>150||(g.parameters.height||0)>150))return;
+    let kind=null;
+    if(m.type==='MeshLambertMaterial'&&m.map&&m.transparent&&m.emissiveMap)kind='sign';
+    else if((m.type==='MeshLambertMaterial'||m.type==='MeshBasicMaterial')&&!m.map&&!m.transparent&&!m.alphaMap&&m.opacity===1&&m.side===T.FrontSide&&!(m.emissive&&m.emissive.getHex())&&!(m.type==='MeshBasicMaterial'&&g.type==='SphereGeometry'))kind='plain';
+    if(!kind)return;const cx=Math.floor(o.position.x/CELL),cz=Math.floor(o.position.z/CELL);
+    const key=kind==='sign'?'s|'+m.uuid+'|'+cx+'|'+cz:'p|'+m.type+'|'+(o.castShadow?1:0)+(o.receiveShadow?1:0)+'|'+cx+'|'+cz;
+    (groups.get(key)||groups.set(key,{kind,m,list:[]}).get(key)).list.push(o);before++});
+  let after=0;groups.forEach(gr=>{const L=gr.list;if(L.length<2)return;let n=0;const geos=L.map(o=>{let g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(o.matrixWorld);n+=g.attributes.position.count;return g});
+    const pos=new Float32Array(n*3),nor=new Float32Array(n*3),uv=new Float32Array(n*2),col=gr.kind==='plain'?new Float32Array(n*3):null;let off=0;
+    geos.forEach((g,i)=>{const c=g.attributes.position.count;pos.set(g.attributes.position.array,off*3);if(g.attributes.normal)nor.set(g.attributes.normal.array,off*3);if(g.attributes.uv)uv.set(g.attributes.uv.array,off*2);if(col){const cc=L[i].material.color;for(let k=0;k<c;k++){col[(off+k)*3]=cc.r;col[(off+k)*3+1]=cc.g;col[(off+k)*3+2]=cc.b}}off+=c;g.dispose()});
+    const mg=new T.BufferGeometry();mg.setAttribute('position',new T.BufferAttribute(pos,3));mg.setAttribute('normal',new T.BufferAttribute(nor,3));mg.setAttribute('uv',new T.BufferAttribute(uv,2));if(col)mg.setAttribute('color',new T.BufferAttribute(col,3));mg.computeBoundingSphere();
+    let mat=gr.m;if(col){const k='__mergeMat_'+gr.m.type+'_'+(L[0].material.flatShading?1:0);G[k]=G[k]||new (gr.m.type==='MeshBasicMaterial'?T.MeshBasicMaterial:T.MeshLambertMaterial)({color:0xffffff,vertexColors:true,flatShading:!!L[0].material.flatShading});mat=G[k]}
+    const mm=new T.Mesh(mg,mat);mm.castShadow=L[0].castShadow;mm.receiveShadow=L[0].receiveShadow;mm.renderOrder=L[0].renderOrder;sc.add(mm);L.forEach(o=>sc.remove(o));after++});
+  G.mergeInfo={before,after}}
 function init3D(){const host=$('#map3d');
   if(!window.THREE){host.innerHTML='<div class="empty" style="margin:40px 16px">Peta 3D tidak bisa dimuat (pustaka WebGL terblokir). Permainan tetap berjalan lewat panel di samping.</div>';return}
   let r;try{r=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){host.innerHTML='<div class="empty" style="margin:40px 16px">Perangkat ini tidak mendukung WebGL. Permainan tetap berjalan lewat panel.</div>';return}
-  r.setPixelRatio(Math.min(1.75,window.devicePixelRatio||1));r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
+  r.setPixelRatio(Math.min(1.5,window.devicePixelRatio||1));r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
   r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.92;
   host.prepend(r.domElement);r.domElement.setAttribute('aria-label','Peta 3D Mahkota Raya');r.domElement.tabIndex=0;
   const scene=new THREE.Scene();const cam=new THREE.PerspectiveCamera(36,1.6,4,7000);
@@ -4888,6 +4928,7 @@ function init3D(){const host=$('#map3d');
    [[835,300,60,70],[845,470,60,70],[905,560,40,50]].forEach(p=>{const f=new THREE.Mesh(new THREE.PlaneGeometry(p[2],p[3]),new THREE.MeshPhongMaterial({color:0x7d6b4f,transparent:true,opacity:.55,shininess:90}));f.rotation.x=-Math.PI/2;f.position.set(TX(p[0]),1.3,TZ(p[1]));f.visible=false;scene.add(f);G.flood.push(f)});
   }catch(e){console.warn('v44 dekor',e)}
 
+  try{if(!/[?&]nomerge/.test(location.search))mergeStatic()}catch(e){try{reportErr('merge',e)}catch(_){}}
   G.ok=true;bindControls();new ResizeObserver(resize3D).observe(host);resize3D()}
 function mkPlane(){const g=new THREE.Group();const L=G.L;const fus=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.2,24,10),L(0xf4f5f2));fus.rotation.z=Math.PI/2;g.add(fus);const nose=new THREE.Mesh(new THREE.ConeGeometry(1.5,4,10),L(0xf4f5f2));nose.rotation.z=-Math.PI/2;nose.position.x=14;g.add(nose);
   const wing=new THREE.Mesh(G.box,L(0xdadcdb));wing.scale.set(6,.4,28);wing.position.set(1,-.6,0);g.add(wing);const tail=new THREE.Mesh(G.box,L(0x1f5fa8));tail.scale.set(4,6,.5);tail.position.set(-10,.5,0);g.add(tail);const hs=new THREE.Mesh(G.box,L(0xdadcdb));hs.scale.set(3,.3,10);hs.position.set(-10,.4,0);g.add(hs);
@@ -5278,10 +5319,23 @@ function frame(now){requestAnimationFrame(frame);
 const ERRS={};function reportErr(where,e){const k=where+':'+(e&&e.message);if(ERRS[k])return;ERRS[k]=1;console.error('[IFM Land]',where,e);toast('Terjadi galat kecil ('+where+'). Permainan tetap berjalan.')}
 /* grafis adaptif: turun ke mode ringan bila frame rata-rata > 45 ms */
 const PERF={acc:0,n:0,mode:'auto',low:false};
-function perfWatch(real){if(!G.ok||PERF.mode!=='auto')return;PERF.acc+=real;PERF.n++;if(PERF.acc>=3){const avg=PERF.acc/PERF.n;PERF.acc=0;PERF.n=0;if(avg>.045&&!PERF.low){setLowGfx(true);toast('Grafis ringan diaktifkan otomatis agar permainan tetap lancar')}}}
-function setLowGfx(on){if(!G.ok)return;PERF.low=on;G.r.setPixelRatio(on?1:Math.min(1.75,window.devicePixelRatio||1));G.r.shadowMap.enabled=!on;G.sun.castShadow=!on;G.scene.traverse(o=>{if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)}});resize3D();const b=$('#gfxBtn');if(b)b.textContent=on?'Grafis: Ringan':'Grafis: Tinggi'}
+function perfWatch(real){if(!G.ok||PERF.mode!=='auto')return;PERF.acc+=real;PERF.n++;if(PERF.acc>=3){const avg=PERF.acc/PERF.n;PERF.acc=0;PERF.n=0;if(avg>.045&&!PERF.low){setLowGfx(true);toast('Grafis ringan diaktifkan otomatis agar permainan tetap lancar')}else if(avg>.033&&!PERF.low&&!PERF.mid){PERF.mid=true;G.r.setPixelRatio(1);resize3D();const b=$('#gfxBtn');if(b)b.textContent='Grafis: Sedang';toast('Grafis disesuaikan otomatis agar tetap lancar')}}}
+function setLowGfx(on){if(!G.ok)return;PERF.low=on;G.r.setPixelRatio(on?1:Math.min(1.5,window.devicePixelRatio||1));G.r.shadowMap.enabled=!on;G.sun.castShadow=!on;G.scene.traverse(o=>{if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)}});resize3D();const b=$('#gfxBtn');if(b)b.textContent=on?'Grafis: Ringan':'Grafis: Tinggi'}
 setInterval(save,5000);
 
+/* v81: mode demo tanpa login (?demo) - simpanan terpisah, tanpa cloud/papan skor */
+function demoBanner(){if(document.getElementById('demoBar'))return;const d=document.createElement('div');d.id='demoBar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:60;background:#b8860b;color:#fff;border-radius:999px;padding:5px 8px 5px 14px;font:600 12px/1.2 system-ui,sans-serif;display:flex;gap:10px;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.3)';
+  d.innerHTML='<span>MODE DEMO &middot; tidak terhubung ke akun &amp; papan skor</span><button type="button" id="demoReset" style="border:0;border-radius:999px;padding:4px 10px;font:inherit;cursor:pointer;background:#fff;color:#7a5a05">Ulangi demo</button>';document.body.appendChild(d);
+  document.getElementById('demoReset').onclick=()=>{if(confirm('Hapus progres demo ini dan mulai ulang?')){try{localStorage.removeItem(SAVE_KEY)}catch(e){}location.reload()}}}
+function demoLoadSeed(){return new Promise((ok,no)=>{if(window.IFM_DEMO_SAVE)return ok(window.IFM_DEMO_SAVE);const sc=document.createElement('script');sc.src='demo-save.js';sc.onload=()=>window.IFM_DEMO_SAVE?ok(window.IFM_DEMO_SAVE):no(new Error('kosong'));sc.onerror=()=>no(new Error('muat'));document.head.appendChild(sc)})}
+function demoPicker(){const root=$('#modalRoot');
+  root.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="demoT"><div class="box"><div><div class="logofull" role="img" aria-label="Logo IFM Land" style="width:200px;margin:0 auto 10px"></div><span class="eyebrow">IFM Land &middot; Mode Demo</span><h2 id="demoT" style="font-size:26px;margin-top:4px">Coba IFM Land tanpa login</h2><p class="small muted" style="margin:6px 0 0">Progres demo hanya tersimpan di browser ini dan tidak memengaruhi akun atau papan skor siapa pun.</p></div>
+  <div class="sec"><b>Kota yang sudah berkembang</b><div class="small muted" style="margin:4px 0 8px">Perusahaan yang sudah berjalan sekitar 4 tahun: puluhan lokasi, ribuan karyawan, jaringan transportasi kota, dan IPO. Cocok untuk melihat gambaran penuh dengan cepat.</div><button class="btn pri" id="demoGrown">Lihat kota yang sudah berkembang</button></div>
+  <div class="sec"><b>Mulai dari nol</b><div class="small muted" style="margin:4px 0 8px">Bangun perusahaan baru dengan modal awal dan ikuti tutorial.</div><button class="btn" id="demoNew">Mulai baru</button></div>
+  <div class="tiny muted" id="demoMsg" role="alert" style="color:var(--crit)"></div></div></div>`;
+  $('#demoNew').onclick=()=>{root.innerHTML='';showSetup()};
+  $('#demoGrown').onclick=async()=>{const b=$('#demoGrown');b.disabled=true;b.textContent='Memuat...';try{const code=await demoLoadSeed();const s=await readSaveCode(code);delete s.sbUid;delete s.sync;s.lastReal=Date.now();s.ui=s.ui||{};root.innerHTML='';applyLoaded(s);toast('Mode demo: '+s.co.name)}catch(e){b.disabled=false;b.textContent='Lihat kota yang sudah berkembang';$('#demoMsg').textContent='Gagal memuat data demo ('+(e&&e.message||'galat')+'). Coba muat ulang halaman, atau pilih Mulai baru.'}}}
+if(DEMO)setTimeout(()=>{try{demoBanner()}catch(e){}},0);
 /* ============================ SETUP & CATCH-UP ============================ */
 function showSetup(){let own0='';try{own0=localStorage.getItem('ifml_pname')||''}catch(e){}const cfg={name:'',owner:own0,color:'#2E64A8',dept:'operasional',diff:'normal'};const keep=()=>{cfg.name=$('#coIn').value;cfg.owner=$('#ownIn').value};const cols=['#0B7A5E','#2E64A8','#C0582F','#7B4FA8','#B8860B','#2F7F8F'];
   const diffs={menantang:{n:'Menantang',c:150e6,d:'Modal Rp150 jt. Arus kas ketat seperti usaha rintisan sungguhan.'},normal:{n:'Normal',c:250e6,d:'Modal Rp250 jt. Cukup untuk dua kontrak kecil pertama.'},santai:{n:'Latihan',c:500e6,d:'Modal Rp500 jt. Fokus mencoba strategi.'}};
@@ -7540,6 +7594,7 @@ function lgDo(){const name=S&&S.co?S.co.name:'';S=null;
 const SBK={on:false,cli:null,session:null,uid:null,email:null,gname:'',prof:null,admin:false,ready:null,err:'',adm:{P:[],B:{},tab:'ringkas',q:''}};
 function sbOn(){return !!SBK.on}
 (function sbInit(){try{
+  if(DEMO)return;
   if(!window.IFM_SB||!window.supabase||typeof window.supabase.createClient!=='function')return;
   SBK.on=true;SBK.cli=window.supabase.createClient(window.IFM_SB.url,window.IFM_SB.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
   SBK.ready=(async()=>{
@@ -7763,7 +7818,7 @@ function initSplit(){const sp=$('#split'),mn=document.querySelector('.main');if(
   sp.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();set(cur()+(e.key==='ArrowLeft'?40:-40),true)}if(e.key==='Home'){e.preventDefault();set(null,true)}});
   window.addEventListener('resize',()=>{const v=mn.style.getPropertyValue('--pw');if(v)set(parseFloat(v))})}
 initSplit();
-if(S){try{attachTpstFns();completeProcesses();S.ui.layers=S.ui.layers||{traffic:1,transit:1,waste:1,staff:1,people:1};catchUp();renderLayers()}catch(e){reportErr('mulai',e)}setTimeout(()=>{try{renderPanel(true)}catch(e){reportErr('panel awal',e)}},0)}else{showSetup()}
+if(S){try{attachTpstFns();completeProcesses();S.ui.layers=S.ui.layers||{traffic:1,transit:1,waste:1,staff:1,people:1};catchUp();renderLayers()}catch(e){reportErr('mulai',e)}setTimeout(()=>{try{renderPanel(true)}catch(e){reportErr('panel awal',e)}},0)}else{DEMO?demoPicker():showSetup()}
 requestAnimationFrame(frame);
 syncInit();
 gateBoot().catch(e=>{console.warn('[IFM Land] gerbang',e);gateUnlock()});
@@ -7852,6 +7907,7 @@ setInterval(()=>{try{bldLegendInit();bldLegendUpd()}catch(e){}},1500);
 .bldleg{position:absolute;left:10px;top:44px;display:flex;flex-wrap:wrap;gap:3px 10px;background:rgba(14,20,26,.6);color:#fff;border-radius:8px;padding:4px 9px;font-size:11px;max-width:min(560px,calc(100% - 20px));pointer-events:auto;z-index:3}
 .bldleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}.bldleg i.rg{border:2px solid #e3a21a;border-radius:50%;width:8px;height:8px}.bldleg .blt{font-weight:700;opacity:.8}
 .bldleg .bllink{background:none;border:0;color:#9cd3ff;font-size:11px;cursor:pointer;padding:0}
+@container (max-width:920px){.bldleg{display:none}}
 @media (max-width:620px){.bldleg{display:none}.probbtn .pbl{display:none}.probbtn{position:fixed;left:10px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:47;margin:0;padding:7px 12px;box-shadow:0 4px 14px rgba(0,0,0,.25)}body.mapfull .probbtn,#field[style*="block"]~.probbtn{display:none}}
 `;document.head.appendChild(st)})();
 
