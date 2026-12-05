@@ -426,7 +426,8 @@ body.mob #body>.subrow{position:sticky;top:0;z-index:3;background:var(--surface)
 <script>
 "use strict";
 /* ============================ CONSTANTS ============================ */
-const SAVE_KEY='ifmland_proto_v1';
+const DEMO=/[?&]demo(=|&|$)/.test(location.search);
+const SAVE_KEY=DEMO?'ifmland_demo_v1':'ifmland_proto_v1';
 const UMP=5729876;                       // UMK Mahkota Raya 2026 (Kepgub 1142/2025)
 const BPJS={JKK:.0024,JKM:.003,JHT:.037,JP:.02,KES:.04}; // porsi pemberi kerja (perkiraan, tabel data)
 const BPJS_TOTAL=Object.values(BPJS).reduce((a,b)=>a+b,0);
@@ -5303,6 +5304,19 @@ function perfWatch(real){if(!G.ok||PERF.mode!=='auto')return;PERF.acc+=real;PERF
 function setLowGfx(on){if(!G.ok)return;PERF.low=on;G.r.setPixelRatio(on?1:Math.min(1.5,window.devicePixelRatio||1));G.r.shadowMap.enabled=!on;G.sun.castShadow=!on;G.scene.traverse(o=>{if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)}});resize3D();const b=$('#gfxBtn');if(b)b.textContent=on?'Grafis: Ringan':'Grafis: Tinggi'}
 setInterval(save,5000);
 
+/* v81: mode demo tanpa login (?demo) - simpanan terpisah, tanpa cloud/papan skor */
+function demoBanner(){if(document.getElementById('demoBar'))return;const d=document.createElement('div');d.id='demoBar';d.setAttribute('role','status');d.style.cssText='position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:60;background:#b8860b;color:#fff;border-radius:999px;padding:5px 8px 5px 14px;font:600 12px/1.2 system-ui,sans-serif;display:flex;gap:10px;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.3)';
+  d.innerHTML='<span>MODE DEMO &middot; tidak terhubung ke akun &amp; papan skor</span><button type="button" id="demoReset" style="border:0;border-radius:999px;padding:4px 10px;font:inherit;cursor:pointer;background:#fff;color:#7a5a05">Ulangi demo</button>';document.body.appendChild(d);
+  document.getElementById('demoReset').onclick=()=>{if(confirm('Hapus progres demo ini dan mulai ulang?')){try{localStorage.removeItem(SAVE_KEY)}catch(e){}location.reload()}}}
+function demoLoadSeed(){return new Promise((ok,no)=>{if(window.IFM_DEMO_SAVE)return ok(window.IFM_DEMO_SAVE);const sc=document.createElement('script');sc.src='demo-save.js';sc.onload=()=>window.IFM_DEMO_SAVE?ok(window.IFM_DEMO_SAVE):no(new Error('kosong'));sc.onerror=()=>no(new Error('muat'));document.head.appendChild(sc)})}
+function demoPicker(){const root=$('#modalRoot');
+  root.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="demoT"><div class="box"><div><div class="logofull" role="img" aria-label="Logo IFM Land" style="width:200px;margin:0 auto 10px"></div><span class="eyebrow">IFM Land &middot; Mode Demo</span><h2 id="demoT" style="font-size:26px;margin-top:4px">Coba IFM Land tanpa login</h2><p class="small muted" style="margin:6px 0 0">Progres demo hanya tersimpan di browser ini dan tidak memengaruhi akun atau papan skor siapa pun.</p></div>
+  <div class="sec"><b>Kota yang sudah berkembang</b><div class="small muted" style="margin:4px 0 8px">Perusahaan yang sudah berjalan sekitar 4 tahun: puluhan lokasi, ribuan karyawan, jaringan transportasi kota, dan IPO. Cocok untuk melihat gambaran penuh dengan cepat.</div><button class="btn pri" id="demoGrown">Lihat kota yang sudah berkembang</button></div>
+  <div class="sec"><b>Mulai dari nol</b><div class="small muted" style="margin:4px 0 8px">Bangun perusahaan baru dengan modal awal dan ikuti tutorial.</div><button class="btn" id="demoNew">Mulai baru</button></div>
+  <div class="tiny muted" id="demoMsg" role="alert" style="color:var(--crit)"></div></div></div>`;
+  $('#demoNew').onclick=()=>{root.innerHTML='';showSetup()};
+  $('#demoGrown').onclick=async()=>{const b=$('#demoGrown');b.disabled=true;b.textContent='Memuat...';try{const code=await demoLoadSeed();const s=await readSaveCode(code);delete s.sbUid;delete s.sync;s.lastReal=Date.now();s.ui=s.ui||{};root.innerHTML='';applyLoaded(s);toast('Mode demo: '+s.co.name)}catch(e){b.disabled=false;b.textContent='Lihat kota yang sudah berkembang';$('#demoMsg').textContent='Gagal memuat data demo ('+(e&&e.message||'galat')+'). Coba muat ulang halaman, atau pilih Mulai baru.'}}}
+if(DEMO)setTimeout(()=>{try{demoBanner()}catch(e){}},0);
 /* ============================ SETUP & CATCH-UP ============================ */
 function showSetup(){let own0='';try{own0=localStorage.getItem('ifml_pname')||''}catch(e){}const cfg={name:'',owner:own0,color:'#2E64A8',dept:'operasional',diff:'normal'};const keep=()=>{cfg.name=$('#coIn').value;cfg.owner=$('#ownIn').value};const cols=['#0B7A5E','#2E64A8','#C0582F','#7B4FA8','#B8860B','#2F7F8F'];
   const diffs={menantang:{n:'Menantang',c:150e6,d:'Modal Rp150 jt. Arus kas ketat seperti usaha rintisan sungguhan.'},normal:{n:'Normal',c:250e6,d:'Modal Rp250 jt. Cukup untuk dua kontrak kecil pertama.'},santai:{n:'Latihan',c:500e6,d:'Modal Rp500 jt. Fokus mencoba strategi.'}};
@@ -7561,6 +7575,7 @@ function lgDo(){const name=S&&S.co?S.co.name:'';S=null;
 const SBK={on:false,cli:null,session:null,uid:null,email:null,gname:'',prof:null,admin:false,ready:null,err:'',adm:{P:[],B:{},tab:'ringkas',q:''}};
 function sbOn(){return !!SBK.on}
 (function sbInit(){try{
+  if(DEMO)return;
   if(!window.IFM_SB||!window.supabase||typeof window.supabase.createClient!=='function')return;
   SBK.on=true;SBK.cli=window.supabase.createClient(window.IFM_SB.url,window.IFM_SB.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
   SBK.ready=(async()=>{
@@ -7784,7 +7799,7 @@ function initSplit(){const sp=$('#split'),mn=document.querySelector('.main');if(
   sp.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();set(cur()+(e.key==='ArrowLeft'?40:-40),true)}if(e.key==='Home'){e.preventDefault();set(null,true)}});
   window.addEventListener('resize',()=>{const v=mn.style.getPropertyValue('--pw');if(v)set(parseFloat(v))})}
 initSplit();
-if(S){try{attachTpstFns();completeProcesses();S.ui.layers=S.ui.layers||{traffic:1,transit:1,waste:1,staff:1,people:1};catchUp();renderLayers()}catch(e){reportErr('mulai',e)}setTimeout(()=>{try{renderPanel(true)}catch(e){reportErr('panel awal',e)}},0)}else{showSetup()}
+if(S){try{attachTpstFns();completeProcesses();S.ui.layers=S.ui.layers||{traffic:1,transit:1,waste:1,staff:1,people:1};catchUp();renderLayers()}catch(e){reportErr('mulai',e)}setTimeout(()=>{try{renderPanel(true)}catch(e){reportErr('panel awal',e)}},0)}else{DEMO?demoPicker():showSetup()}
 requestAnimationFrame(frame);
 syncInit();
 gateBoot().catch(e=>{console.warn('[IFM Land] gerbang',e);gateUnlock()});
