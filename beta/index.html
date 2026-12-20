@@ -382,11 +382,12 @@ body.mob #body>.subrow{position:sticky;top:0;z-index:3;background:var(--surface)
 .sopc{gap:6px}.sopc.on{border-color:var(--good);box-shadow:inset 3px 0 0 var(--good)}.sopc.lk{opacity:.7}.sopwhy{background:var(--surface-2);border-radius:8px;padding:5px 8px;color:var(--ink-2)}
 .awayl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .ifmopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:6px 0}.ifmopt{border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:5px}
+#brandHome{cursor:pointer;border-radius:10px}#brandHome:hover{opacity:.85}#brandHome:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
 </style>
 
 <div class="app">
   <header class="top">
-    <div class="brand"><div class="logo" role="img" aria-label="Logo IFM Land"></div><div><b>IFM <span style="color:var(--brand2-ink)">Land</span></b><small id="coName">Mahkota Raya · Pulau Arunika</small></div></div>
+    <div class="brand" id="brandHome" role="button" tabindex="0" title="Ke beranda: pilih atau tukar peran" aria-label="Ke beranda IFM Land"><div class="logo" role="img" aria-label="Logo IFM Land"></div><div><b>IFM <span style="color:var(--brand2-ink)">Land</span></b><small id="coName">Mahkota Raya · Pulau Arunika</small></div></div>
     <button class="hdrLvl" id="hdrLvl" data-act="tab" data-v="profil" title="Level perusahaan — buka Profile"><i>★</i><span id="hdrLvlT">Level —</span></button>
     <div class="clock"><span class="d" id="clkD">—</span><span class="t" id="clkT">--:--</span></div>
     <div class="stats">
@@ -7731,17 +7732,17 @@ function rolePicker(fromGame){
   let hasOwner=false,hasMgr=false,mgInfo='';
   try{hasOwner=!!localStorage.getItem(SAVE_KEY);const m=localStorage.getItem(SAVE_KEY+'_mgr');if(m){hasMgr=true;try{const j=JSON.parse(m);if(j&&j.mgr)mgInfo=`${j.mgr.name} · ${MG_LV[j.mgr.lv].n}`}catch(e){}}}catch(e){}
   let own='';try{own=localStorage.getItem('ifml_pname')||''}catch(e){}
-  r.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="rpT"><div class="box" style="max-width:640px"><div style="text-align:center"><div class="logofull" role="img" aria-label="Logo IFM Land" style="width:180px;margin:0 auto 8px"></div><span class="eyebrow">IFM Land</span><h2 id="rpT" style="font-size:26px;margin-top:4px">Pilih peran Anda</h2><p class="small muted" style="margin:6px 0 0">Satu dunia, dua cara bermain. Progres tiap peran disimpan terpisah.</p></div>
+  r.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="rpT"><div class="box" style="max-width:640px"><div style="text-align:center"><div class="logofull" role="img" aria-label="Logo IFM Land" style="width:180px;margin:0 auto 8px"></div><span class="eyebrow">${fromGame?'Beranda IFM Land':'IFM Land'}</span><h2 id="rpT" style="font-size:26px;margin-top:4px">${fromGame?'Pilih atau tukar peran':'Pilih peran Anda'}</h2><p class="small muted" style="margin:6px 0 0">Satu dunia, dua cara bermain. Progres tiap peran disimpan terpisah.${fromGame&&S?` Sekarang Anda bermain sebagai <b>${S.role==='mgr'?'Manajer Operasional':'Pemilik'}</b>.`:''}</p></div>
   <div class="grid2" style="gap:12px;margin-top:10px">
    <div class="card" style="display:flex;flex-direction:column;gap:8px"><div style="font-size:30px">🏢</div><b style="font-size:18px">Pemilik</b><div class="small muted" style="flex:1">Dirikan dan besarkan perusahaan facility management: modal, tender, utang, rekrutmen, ekspansi antarkota, sampai IPO.</div><div class="tiny muted">Fokus: strategi dan keuangan</div><button class="btn pri" id="rpOwn">${hasOwner?'Lanjutkan sebagai Pemilik':'Main sebagai Pemilik'}</button></div>
    <div class="card" style="display:flex;flex-direction:column;gap:8px"><div style="font-size:30px">🦺</div><b style="font-size:18px">Manajer Operasional</b><div class="small muted" style="flex:1">Pegang site di perusahaan yang sudah berjalan: kelola tim, komplain, klien, dan SLA. Dinilai pemilik tiap bulan, naik jabatan sampai Direktur Operasional.</div><div class="tiny muted">Fokus: operasional dan karier</div>
     ${hasMgr?`<div class="tiny">Progres: <b>${esc(mgInfo)}</b></div><button class="btn pri" id="rpMgrC">Lanjutkan sebagai Manajer</button><button class="btn sm" id="rpMgrN">Karier baru…</button>`:`<input id="mgName" placeholder="Nama Anda" maxlength="24" value="${esc(own)}" aria-label="Nama Anda" style="width:100%"><button class="btn pri" id="mgGo">Mulai karier</button>`}</div></div>
   <div class="tiny muted" id="mgMsg" role="alert" style="color:var(--crit)"></div>${fromGame?'<div class="row" style="justify-content:flex-end"><button class="btn sm" id="rpX">Batal</button></div>':''}</div></div>`;
   const sw=role=>{try{if(S)save()}catch(e){}try{localStorage.setItem('ifml_role',role)}catch(e){}};
-  $('#rpOwn').onclick=()=>{sw('owner');r.innerHTML='';const s=load();if(s){applyLoaded(s);toast('Melanjutkan sebagai Pemilik')}else{S=null;DEMO?demoPicker():showSetup()}};
+  $('#rpOwn').onclick=()=>{if(fromGame&&S&&S.role!=='mgr'){r.innerHTML='';return}sw('owner');r.innerHTML='';const s=load();if(s){applyLoaded(s);toast('Melanjutkan sebagai Pemilik')}else{S=null;DEMO?demoPicker():showSetup()}};
   const ask=()=>{const nm=($('#mgName')&&$('#mgName').value.trim())||'Manajer';try{localStorage.setItem('ifml_pname',nm)}catch(e){}return nm};
   if($('#mgGo'))$('#mgGo').onclick=()=>{const b=$('#mgGo');b.disabled=true;b.textContent='Menyiapkan perusahaan…';try{if(S)save()}catch(e){}mgStart(ask())};
-  if($('#rpMgrC'))$('#rpMgrC').onclick=()=>{sw('mgr');r.innerHTML='';const s=load();if(s){applyLoaded(s);toast('Melanjutkan karier manajer')}else mgStart('Manajer')};
+  if($('#rpMgrC'))$('#rpMgrC').onclick=()=>{if(fromGame&&S&&S.role==='mgr'){r.innerHTML='';return}sw('mgr');r.innerHTML='';const s=load();if(s){applyLoaded(s);toast('Melanjutkan karier manajer')}else mgStart('Manajer')};
   if($('#rpMgrN'))$('#rpMgrN').onclick=()=>{r.querySelector('.card:last-child').innerHTML=`<b>Mulai karier baru?</b><div class="small muted">Karier manajer yang tersimpan akan diganti.</div><input id="mgName" placeholder="Nama Anda" maxlength="24" value="${esc(own)}" aria-label="Nama Anda" style="width:100%"><button class="btn pri" id="mgGo">Ya, mulai karier baru</button>`;$('#mgGo').onclick=()=>{const b=$('#mgGo');b.disabled=true;b.textContent='Menyiapkan perusahaan…';mgStart(ask())}};
   if($('#rpX'))$('#rpX').onclick=()=>{r.innerHTML=''};
 }
@@ -7858,6 +7859,8 @@ function pMgr(){
       const hl=$('#hdrLvl');if(hl)hl.title='Jabatan Anda';
     }else if(document.body.dataset.mgd){L('#stCash','Kas','Kas');L('#stRep','Reputasi','Reputasi');const g=L('#stGreen');if(g)g.style.display='';L('#stSites','Kontrak','Kontrak');L('#stEmp','Karyawan','Karyawan');const hl=$('#hdrLvl');if(hl)hl.title='Level perusahaan — buka Profile'}
     document.body.dataset.mgd=mg?'1':''};
+  const goHome=e=>{const t=e.target&&e.target.closest&&e.target.closest('#brandHome');if(!t)return;if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;if(!S||(typeof GATE!=='undefined'&&GATE.lock))return;e.preventDefault();rolePicker(true)};
+  document.addEventListener('click',goHome);document.addEventListener('keydown',goHome);
   const _if=inbFiltered;inbFiltered=function(){const L=_if.apply(this,arguments);if(!isMgr())return L;return L.filter(m=>{if(m.site){const x=siteOf(m.site);if(x&&!S.mgr.sites.includes(x.id))return false}if(m.emp){const e=S.emps.find(y=>y.id===m.emp);if(e&&!(e.mgOwn||S.mgr.sites.includes(e.siteId)))return false}return true})};
 })();
 
