@@ -2961,7 +2961,7 @@ function spawnTenders(d){const open=S.tenders.filter(t=>t.status==='open');if(op
 function bankrupt(){mail('Pengadilan Niaga','Perusahaan dinyatakan pailit','Kas negatif lebih dari 30 hari dengan kewajiban tertunggak. Anda bisa memulai perusahaan baru dari menu Perusahaan (Mulai ulang).');S.speed=0}
 
 /* ============================ PLAYER ACTIONS ============================ */
-const NAV_ACTS=new Set(['hub','tdyTog','tndF','klF','empCard','campCopy','ligaC','hhAM','amkHide','amkReset','pinCmp','autoPause','pastToggle','arrAuto','arrFund','fcSet','fcTender','fcAdd','fcOpen','timReset','chEnter','chJoin','chView','chLeave','chCode','logout','finOpen','finFilter','finHelp','toggleRelHelp','makeCode','copyCode','loadCode','toggleHelp','tab','openTender','backTender','openSite','backSite','layer','bld','readAll','copyRapor','reset','resetNo','resetYes']);
+const NAV_ACTS=new Set(['mgRole','mgHelp','hub','tdyTog','tndF','klF','empCard','campCopy','ligaC','hhAM','amkHide','amkReset','pinCmp','autoPause','pastToggle','arrAuto','arrFund','fcSet','fcTender','fcAdd','fcOpen','timReset','chEnter','chJoin','chView','chLeave','chCode','logout','finOpen','finFilter','finHelp','toggleRelHelp','makeCode','copyCode','loadCode','toggleHelp','tab','openTender','backTender','openSite','backSite','layer','bld','readAll','copyRapor','reset','resetNo','resetYes']);
 function act(a,el){if(typeof FIELD!=='undefined')FIELD.ua=performance.now();const d=el?el.dataset:{};if(!NAV_ACTS.has(a))S.stats.decisions++;
   switch(a){
   case 'arrPay':{const a=arrById(d.id);if(!a){toast('Tunggakan sudah lunas');break}if(d.k==='part'){const n=Math.floor(Math.max(0,S.cash));if(n>0)arrPay(a,n,'manual')}else arrPay(a,arrLeft(a),'manual');break}
@@ -3705,7 +3705,8 @@ function qcls(q){return q>=70?'q':q>=50?'w':'c'}
 function sk(v){return Math.round(v*5)}
 function satPct(s){return Math.round((s-1)*25)}
 function starStr(s){const f=Math.round(s);return '★'.repeat(f)+'☆'.repeat(5-f)}
-function pRingkas(){if(isMgr())return pMgr();const o=OBJ[S.obj];const act=S.sites.filter(s=>s.status==='aktif');const openC=S.sites.reduce((a,s)=>a+s.cmps.filter(c=>!c.done).length,0);
+function pRingkas(){if(isMgr())return pMgr();return `<div class="row" style="justify-content:flex-end"><button class="btn sm" data-act="mgRole" title="Pilih main sebagai Pemilik atau Manajer Operasional">🔁 Ganti peran</button></div>`+pRingkas0()}
+function pRingkas0(){const o=OBJ[S.obj];const act=S.sites.filter(s=>s.status==='aktif');const openC=S.sites.reduce((a,s)=>a+s.cmps.filter(c=>!c.done).length,0);
   const recv=S.invoices.filter(i=>!i.paid).reduce((a,i)=>a+i.amt+i.ppn-i.pph,0);const pay=payrollMonthly();
   const nextPay=(()=>{let d=day();while(dom(d)!==25)d++;return d})();
   const proj=S.cash+S.invoices.filter(i=>!i.paid&&i.due<=nextPay).reduce((a,i)=>a+i.amt+i.ppn-i.pph,0)-pay-arrTotal();
@@ -4184,7 +4185,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!S)return;
   if(t.dataset.bind==='margin')renderPanel(true)});
 /* ============================ CONFIRMATION ============================ */
 let CONFIRM_OPEN=false;
-const NO_CONFIRM=new Set(['sopT','hub','tdyTog','tndF','klF','empCard','stokRush','campCopy','ligaC','hhAM','amkHide','amkReset','fieldGo','pinCmp','autoPause','pastToggle','arrAuto','arrFund','fcSet','fcTender','fcAdd','fcOpen','timReset','chEnter','chJoin','chView','chLeave','chCode','logout','finOpen','finFilter','finHelp','toggleRelHelp','makeCode','copyCode','toggleHelp','tab','openTender','backTender','openSite','backSite','layer','bld','readAll','copyRapor','bidStep','bidProp']);
+const NO_CONFIRM=new Set(['mgRole','mgHelp','sopT','hub','tdyTog','tndF','klF','empCard','stokRush','campCopy','ligaC','hhAM','amkHide','amkReset','fieldGo','pinCmp','autoPause','pastToggle','arrAuto','arrFund','fcSet','fcTender','fcAdd','fcOpen','timReset','chEnter','chJoin','chView','chLeave','chCode','logout','finOpen','finFilter','finHelp','toggleRelHelp','makeCode','copyCode','toggleHelp','tab','openTender','backTender','openSite','backSite','layer','bld','readAll','copyRapor','bidStep','bidProp']);
 function request(a,d){if(typeof FIELD!=='undefined')FIELD.ua=performance.now();if(S&&S.over&&!NAV_ACTS.has(a)){toast('Perusahaan sudah pailit. Mulai perusahaan baru dari Dashboard.');return}if(!NAV_ACTS.has(a)&&!syncCan())return;if(!chGuard(a))return;if(NO_CONFIRM.has(a)){act(a,{dataset:d});return}
   if(a==='train'){d.mod=($('#tr_'+d.id)||{}).value;if(!d.mod)return toast('Pilih jenis pelatihan dulu di daftar "Latih…"')}
   if(a==='bulk'&&!d.role){d.n=$('#bulkN').value;d.role=$('#bulkRole').value}
