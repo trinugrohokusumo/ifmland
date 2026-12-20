@@ -8058,7 +8058,7 @@ function sbAkunHtml(){const A=GATE.ak||(GATE.ak={mode:'masuk',uid:'',pw:'',pw2:'
   ${A.err?`<div class="small" role="alert" style="color:var(--crit)">${esc(A.err)}</div>`:''}
   <button class="btn pri" data-g="akunGo" ${A.busy?'disabled':''}>${A.busy?'Memproses…':d?'Daftar & langsung main':'Masuk'}</button>
   <div class="tiny muted">${d?'Daftar sekali, langsung main, tanpa email dan tanpa persetujuan. Progres tersimpan di server dan bisa dilanjutkan dari perangkat mana pun.':'Lupa password? Tanyakan ke admin IFM Land untuk diatur ulang.'}</div>
-  <div class="spread" style="flex-wrap:wrap;gap:10px"><button class="btn" data-g="kembali">Kembali</button><button class="lnk" data-g="google" style="background:none;border:0;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer;padding:0">Masuk dengan Google</button></div></div>`}
+  <div class="spread" style="flex-wrap:wrap;gap:10px"><button class="btn" data-g="kembali">Kembali</button>${/[?&]google\b/.test(location.search)?'<button class="lnk" data-g="google" style="background:none;border:0;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer;padding:0">Masuk dengan Google</button>':''}</div></div>`}
 function sbAkunInput(e){const t=e.target,k=t&&t.dataset&&t.dataset.akf;if(!k||!GATE.ak)return;const A=GATE.ak;
   if(k==='show'||k==='c'){A[k]=t.checked?1:0;if(k==='show'){const pos=A.show?'text':'password';document.querySelectorAll('[data-akf=pw],[data-akf=pw2]').forEach(x=>x.type=pos)}}else A[k]=t.value;if(A.err){A.err='';const x=document.querySelector('#gateRoot [role=alert]');if(x)x.remove()}}
 async function sbAkunGo(){const A=GATE.ak;if(!A||A.busy)return;const uid=(A.uid||'').trim().toLowerCase(),d=A.mode==='daftar';
@@ -8078,11 +8078,11 @@ async function sbAkunGo(){const A=GATE.ak;if(!A||A.busy)return;const uid=(A.uid|
 if(sbOn()){
   const _gl=gLanding;gLanding=function(){let h=_gl();
     const rep=(a,b)=>{h=h.split(a).join(b)};
-    rep(`<button class="cta" data-g="mulai">Mulai bermain</button>`,`<button class="cta" data-g="akun">Masuk / Daftar</button><button class="lnk" data-g="google">atau masuk dengan Google</button>`);
+    rep(`<button class="cta" data-g="mulai">Mulai bermain</button>`,`<button class="cta" data-g="akun">Masuk / Daftar</button>`);
     rep(`<button class="ghost" data-g="kode">Masuk dengan kode</button>`,`<button class="ghost" data-g="akun">Masuk</button>`);
     rep(`<button class="lnk" data-g="kode">Sudah pernah main? Masuk dengan kode</button>`,`<button class="lnk" data-g="carach">Cara ikut challenge</button>`);
-    rep(`<li><b>1</b>Login ke claude.ai</li>`,`<li><b>1</b>Masuk dengan akun Google</li>`);
-    rep(`Gratis. Cukup buka link IFM Land. Untuk ikut challenge, Anda perlu login ke akun Claude.`,`Gratis. Masuk dengan akun Google Anda, tanpa aplikasi tambahan.`);
+    rep(`<li><b>1</b>Login ke claude.ai</li>`,`<li><b>1</b>Daftar dengan User ID dan password</li>`);
+    rep(`Gratis. Cukup buka link IFM Land. Untuk ikut challenge, Anda perlu login ke akun Claude.`,`Gratis. Cukup User ID dan password, tanpa email dan tanpa aplikasi tambahan.`);
     rep(`Progres tersimpan di browser perangkat yang Anda pakai; pindahkan dengan Kode Simpan.`,`Progres tersimpan otomatis di akun Anda dan sama di HP maupun laptop.`);
     rep(`Saat challenge, hanya nama Anda, nama perusahaan game, dan skor yang tampil di papan dan diterima trainer.`,`Nama, email, instansi, progres, dan skor. Admin/trainer melihatnya untuk penilaian; peserta lain hanya melihat nama dan skor di papan challenge.`);
     if(SBK.err==='sesi')h=h.replace('<div class="lp">','<div class="lp"><div class="note"><b>Server IFM Land belum bisa dihubungi.</b> Periksa koneksi internet lalu muat ulang halaman.</div>');
