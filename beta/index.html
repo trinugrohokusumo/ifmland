@@ -7251,7 +7251,7 @@ const REG_JAB=['Cleaner / Operator','Leader','Supervisor','Site Manager','Area M
 .gate .gnote{background:var(--warn-soft);border:1px solid var(--warn);border-radius:12px;padding:12px;font-size:14px}
 .gbox{max-width:580px;margin:24px auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;gap:12px}
 .gbox label.f{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--ink-2)}
-.gbox input[type=text],.gbox select{font:15px var(--body);padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);width:100%}
+.gbox input[type=password],.gbox input[type=text],.gbox select{font:15px var(--body);padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);width:100%}
 .gbox .f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .gbox .agree{background:var(--surface-2);border-radius:12px;padding:12px;display:grid;gap:10px}
 .gbox .chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}.gbox .chk input{margin-top:2px;width:20px;height:20px;flex:none;accent-color:var(--accent)}
@@ -7970,13 +7970,13 @@ async function sbGateBoot(){GATE.lock=true;gateShow('cek');await SBK.ready;
   if(!SBK.prof.consent_at||!SBK.prof.instansi){gateShow('sbprof');return}
   gateUnlock();sbSeen(true);markDirty()}
 function sbInfoHtml(){return `<div class="gbox gcenter"><div class="logofull" role="img" aria-label="Logo IFM Land" style="width:160px"></div><h2 style="font-size:22px;margin:0">Akun belum siap</h2><div class="small muted">Profil Anda belum terbaca dari server. Muat ulang halaman dalam beberapa detik. Jika tetap muncul, keluar lalu masuk lagi.</div><div class="row" style="justify-content:center"><button class="btn" data-g="sbkeluar">Keluar</button><button class="btn pri" onclick="location.reload()">Muat ulang</button></div></div>`}
-function sbNonHtml(){return `<div class="gbox gcenter"><div class="logofull" role="img" aria-label="Logo IFM Land" style="width:160px"></div><h2 style="font-size:22px;margin:0">Akun Anda dinonaktifkan</h2><span class="chip crit">Nonaktif</span><div class="small muted" style="max-width:420px">Admin IFM Land menonaktifkan akun ${esc(SBK.email)}. Progres Anda tetap tersimpan. Hubungi admin atau trainer Anda untuk mengaktifkannya kembali.</div><div class="row" style="justify-content:center"><button class="btn" data-g="sbkeluar">Keluar</button></div></div>`}
+function sbNonHtml(){return `<div class="gbox gcenter"><div class="logofull" role="img" aria-label="Logo IFM Land" style="width:160px"></div><h2 style="font-size:22px;margin:0">Akun Anda dinonaktifkan</h2><span class="chip crit">Nonaktif</span><div class="small muted" style="max-width:420px">Admin IFM Land menonaktifkan akun ${esc(sbShow())}. Progres Anda tetap tersimpan. Hubungi admin atau trainer Anda untuk mengaktifkannya kembali.</div><div class="row" style="justify-content:center"><button class="btn" data-g="sbkeluar">Keluar</button></div></div>`}
 const SB_CONSENT=['Saya menyetujui aturan main: satu akun untuk satu peserta dan tidak memanipulasi skor dengan cara apa pun.',
   'Nama, email, instansi, progres, dan skor saya boleh dilihat admin/trainer IFM Land dan diekspor untuk keperluan penilaian pelatihan.',
   'Nama saya dan nama perusahaan game saya boleh tampil di papan peringkat challenge yang dilihat peserta lain.'];
 function sbProfHtml(){const p=SBK.prof||{};const f=GATE.sbf||(GATE.sbf={nama:p.owner_name||SBK.gname||'',inst:p.instansi||'',kelas:p.kelas||'',c:[0,0,0]});const ok=f.nama.trim()&&f.inst.trim()&&f.c.every(Boolean);
   return `<div class="gbox"><div class="logofull" role="img" aria-label="Logo IFM Land" style="width:140px"></div><span class="eyebrow">Langkah terakhir</span><h2 style="font-size:24px;margin:0">Lengkapi profil Anda</h2>
-  <div class="small muted">Masuk sebagai <b>${esc(SBK.email)}</b>. Data ini dipakai untuk papan peringkat dan laporan pelatihan.</div>
+  <div class="small muted">Masuk sebagai <b>${esc(sbShow())}</b>. Data ini dipakai untuk papan peringkat dan laporan pelatihan.</div>
   <label class="f"><span>Nama lengkap <span style="color:var(--crit)">*</span></span><input type="text" data-sbf="nama" maxlength="60" value="${esc(f.nama)}" placeholder="Tri Nugroho Kusumo" autocomplete="name"></label>
   <label class="f"><span>Instansi / perusahaan asal <span style="color:var(--crit)">*</span></span><input type="text" data-sbf="inst" maxlength="80" value="${esc(f.inst)}" placeholder="PT Manajemen Fasilitas Integrasi" autocomplete="organization"></label>
   <label class="f">Kode kelas / angkatan (opsional)<input type="text" data-sbf="kelas" maxlength="24" value="${esc(f.kelas)}" placeholder="mis. FM-OKT-26"></label>
@@ -7997,7 +7997,7 @@ async function sbLogout(){toast('Menyimpan progres ke akun…');try{if(SYNC.on&&
   try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k===SAVE_KEY||/^ifml_ch_/.test(k)||['ifml_mode','ifml_lp','ifml_pname','ifml_pid'].includes(k)))ks.push(k)}ks.forEach(k=>localStorage.removeItem(k))}catch(e){}
   S=null;location.reload()}
 function sbLogoutModal(){const root=$('#modalRoot');root.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="sbLoT"><div class="box"><span class="eyebrow">Keluar dari akun</span><h2 id="sbLoT" style="font-size:22px;margin:0">Keluar dari IFM Land?</h2>
-  <div class="small muted">Progres ${S?'<b>'+esc(S.co.name)+'</b>':''} disimpan ke akun <b>${esc(SBK.email)}</b> sebelum keluar, lalu dihapus dari browser ini. Masuk lagi dengan akun Google yang sama untuk melanjutkan, di perangkat mana pun.</div>
+  <div class="small muted">Progres ${S?'<b>'+esc(S.co.name)+'</b>':''} disimpan ke akun <b>${esc(sbShow())}</b> sebelum keluar, lalu dihapus dari browser ini. Masuk lagi dengan akun Google yang sama untuk melanjutkan, di perangkat mana pun.</div>
   <div class="row" style="justify-content:flex-end"><button class="btn" id="sbLoNo">Batal</button><button class="btn pri" id="sbLoGo">Simpan & keluar</button></div></div></div>`;
   $('#sbLoNo').onclick=()=>{root.innerHTML=''};$('#sbLoGo').onclick=()=>{$('#sbLoGo').disabled=true;$('#sbLoGo').textContent='Menyimpan…';sbLogout()}}
 /* aktivitas pemain: terakhir aktif & menit bermain */
@@ -8028,7 +8028,7 @@ function sbAdminHtml(){const T=SBK.adm.tab;if(!SBK.adm.at||Date.now()-SBK.adm.at
     body=`<div class="admk">${kpi('Pemain terdaftar',P.length)}${kpi('Aktif 24 jam',act(24))}${kpi('Aktif 7 hari',act(24*7))}${kpi('Challenge berjalan',run.length)}</div>
     <div class="sec"><div class="spread"><h3>Baru main</h3><button class="btn sm" data-sba="tab" data-v="pemain">Semua pemain</button></div>${P.slice(0,5).map(p=>`<div class="admrow"><div style="min-width:0">${who(p)}</div><span class="tiny muted">${sbAgo(p.last_seen)}</span></div>`).join('')||'<div class="empty">Belum ada pemain.</div>'}</div>
     <div class="sec"><div class="spread"><h3>Indeks tertinggi</h3><button class="btn sm" data-sba="tab" data-v="skor">Papan skor</button></div>${rows.slice(0,5).map((r,i)=>`<div class="admrow"><div style="min-width:0"><span class="mono">#${i+1}</span> ${who(pById[r.id]||{owner_name:r.pn})}</div><b class="mono" style="font-size:18px">${r.idx}</b></div>`).join('')||'<div class="empty">Belum ada skor.</div>'}</div>`}
-  return `<div class="sec"><span class="eyebrow">Khusus admin</span><h3 style="font-size:19px">Admin IFM Land</h3><div class="small muted">Masuk sebagai ${esc(SBK.email)}. Data pemain dari Supabase, diperbarui tiap menit.</div></div><div class="admtabs" role="tablist">${tabs}</div>${body}`}
+  return `<div class="sec"><span class="eyebrow">Khusus admin</span><h3 style="font-size:19px">Admin IFM Land</h3><div class="small muted">Masuk sebagai ${esc(sbShow())}. Data pemain dari Supabase, diperbarui tiap menit.</div></div><div class="admtabs" role="tablist">${tabs}</div>${body}`}
 function sbCsv(){const B=SBK.adm.B,P=SBK.adm.P;const q=v=>{v=v==null?'':String(v);if(/^[=+\-@]/.test(v)&&!/^-?\d/.test(v))v="'"+v;return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};const d=t=>t?new Date(t).toLocaleString('sv-SE').slice(0,16):'';
   const ranked=Object.entries(B).sort((a,b)=>b[1].idx-a[1].idx).map(x=>x[0]);
   const head=['peringkat','nama','email','instansi','kelas','status','terdaftar','terakhir_main','jam_bermain','perusahaan_game','indeks','keuangan_30','kualitas_klien_25','pertumbuhan_20','sdm_k3_15','integritas_10','progres','bintang','hari_game','pernah_pkpu','pailit'];
@@ -8040,11 +8040,46 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.sbq){SBK.adm.q=t.value;clearTimeout(sbCsv.tq);sbCsv.tq=setTimeout(()=>{const pos=t.selectionStart;renderPanel(true);const n=document.querySelector('[data-sbq]');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}},350)}});
 
 /* ---------- pemasangan ke fungsi yang ada ---------- */
+
+/* ===== v84: MASUK DENGAN USER ID + PASSWORD (tanpa email) =====
+   User ID dipetakan ke email internal <id>@ifmland.app (tidak pernah dikirimi surat; butuh "Confirm email" MATI di Supabase).
+   Lupa password: admin mengatur ulang lewat Supabase. */
+const AK_DOM='@ifmland.app';
+function sbShow(){const e=SBK.email||'';return e.endsWith(AK_DOM)?e.slice(0,-AK_DOM.length):e}
+function sbAkunHtml(){const A=GATE.ak||(GATE.ak={mode:'masuk',uid:'',pw:'',pw2:'',c:0,show:0,err:'',busy:0});const d=A.mode==='daftar';
+  const tab=(m,t)=>`<button type="button" role="tab" aria-selected="${A.mode===m}" data-g="akunTab" data-v="${m}" class="btn ${A.mode===m?'pri':''}" style="flex:1">${t}</button>`;
+  return `<div class="gbox"><div class="logofull" role="img" aria-label="Logo IFM Land" style="width:150px"></div><span class="eyebrow">IFM Land</span><h2 style="font-size:24px;margin:0">${d?'Daftar dan langsung main':'Masuk ke permainan'}</h2>
+  <div class="row" role="tablist" style="gap:8px">${tab('masuk','Masuk')}${tab('daftar','Daftar')}</div>
+  <label class="f"><span>User ID</span><input type="text" data-akf="uid" maxlength="20" value="${esc(A.uid)}" placeholder="${d?'huruf/angka, 3–20 karakter':'User ID Anda'}" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+  <label class="f"><span>Password</span><input type="${A.show?'text':'password'}" data-akf="pw" maxlength="72" value="${esc(A.pw)}" placeholder="${d?'minimal 6 karakter':'Password Anda'}" autocomplete="${d?'new-password':'current-password'}"></label>
+  ${d?`<label class="f"><span>Ulangi password</span><input type="${A.show?'text':'password'}" data-akf="pw2" maxlength="72" value="${esc(A.pw2)}" autocomplete="new-password"></label>`:''}
+  <label class="chk"><input type="checkbox" data-akf="show" ${A.show?'checked':''}><span>Tampilkan password</span></label>
+  ${d?`<label class="chk"><input type="checkbox" data-akf="c" ${A.c?'checked':''}><span>Saya setuju dengan aturan main dan <a href="https://trinugrohokusumo.github.io/ifmland/privasi.html" target="_blank" rel="noopener">kebijakan privasi</a>. Satu akun untuk satu peserta.</span></label>`:''}
+  ${A.err?`<div class="small" role="alert" style="color:var(--crit)">${esc(A.err)}</div>`:''}
+  <button class="btn pri" data-g="akunGo" ${A.busy?'disabled':''}>${A.busy?'Memproses…':d?'Daftar & langsung main':'Masuk'}</button>
+  <div class="tiny muted">${d?'Daftar sekali, langsung main, tanpa email dan tanpa persetujuan. Progres tersimpan di server dan bisa dilanjutkan dari perangkat mana pun.':'Lupa password? Tanyakan ke admin IFM Land untuk diatur ulang.'}</div>
+  <div class="spread" style="flex-wrap:wrap;gap:10px"><button class="btn" data-g="kembali">Kembali</button><button class="lnk" data-g="google" style="background:none;border:0;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer;padding:0">Masuk dengan Google</button></div></div>`}
+function sbAkunInput(e){const t=e.target,k=t&&t.dataset&&t.dataset.akf;if(!k||!GATE.ak)return;const A=GATE.ak;
+  if(k==='show'||k==='c'){A[k]=t.checked?1:0;if(k==='show'){const pos=A.show?'text':'password';document.querySelectorAll('[data-akf=pw],[data-akf=pw2]').forEach(x=>x.type=pos)}}else A[k]=t.value;if(A.err){A.err='';const x=document.querySelector('#gateRoot [role=alert]');if(x)x.remove()}}
+async function sbAkunGo(){const A=GATE.ak;if(!A||A.busy)return;const uid=(A.uid||'').trim().toLowerCase(),d=A.mode==='daftar';
+  const bad=!/^[a-z0-9._]{3,20}$/.test(uid)?'User ID: 3–20 karakter, hanya huruf, angka, titik, atau garis bawah.':(A.pw||'').length<6?'Password minimal 6 karakter.':d&&A.pw!==A.pw2?'Ulangi password tidak sama.':d&&!A.c?'Centang persetujuan dulu.':'';
+  if(bad){A.err=bad;gateShow('akun');return}
+  A.uid=uid;A.err='';A.busy=1;gateShow('akun');const email=uid+AK_DOM;
+  try{
+    if(d){const r=await SBK.cli.auth.signUp({email,password:A.pw,options:{data:{full_name:uid,user_id:uid}}});if(r.error)throw r.error;
+      if(!r.data||!r.data.session){A.err='Pendaftaran belum bisa selesai: server masih meminta konfirmasi email. Hubungi admin IFM Land.';A.busy=0;gateShow('akun');return}
+      const id=r.data.user.id;let ok=false;
+      for(let i=0;i<5&&!ok;i++){try{const u=await SBK.cli.from('profiles').update({owner_name:uid,instansi:'Umum',consent_at:new Date().toISOString()}).eq('id',id).select('id').maybeSingle();if(u.data)ok=true;else await new Promise(z=>setTimeout(z,600))}catch(e){await new Promise(z=>setTimeout(z,600))}}
+    }else{const r=await SBK.cli.auth.signInWithPassword({email,password:A.pw});if(r.error)throw r.error}
+    A.pw=A.pw2='';location.reload()
+  }catch(e){const m=String(e&&e.message||'');A.busy=0;
+    A.err=/already|registered|exists/i.test(m)?'User ID sudah dipakai. Pilih User ID lain atau masuk.':/invalid login|credentials/i.test(m)?'User ID atau password salah. Lupa password? Tanyakan ke admin.':/rate|many/i.test(m)?'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.':/network|fetch/i.test(m)?'Tidak bisa terhubung ke server. Periksa koneksi internet.':'Gagal memproses. Coba lagi.';
+    gateShow('akun')}}
 if(sbOn()){
   const _gl=gLanding;gLanding=function(){let h=_gl();
     const rep=(a,b)=>{h=h.split(a).join(b)};
-    rep(`<button class="cta" data-g="mulai">Mulai bermain</button>`,`<button class="cta" data-g="google">Masuk dengan Google</button>`);
-    rep(`<button class="ghost" data-g="kode">Masuk dengan kode</button>`,`<button class="ghost" data-g="google">Masuk</button>`);
+    rep(`<button class="cta" data-g="mulai">Mulai bermain</button>`,`<button class="cta" data-g="akun">Masuk / Daftar</button><button class="lnk" data-g="google">atau masuk dengan Google</button>`);
+    rep(`<button class="ghost" data-g="kode">Masuk dengan kode</button>`,`<button class="ghost" data-g="akun">Masuk</button>`);
     rep(`<button class="lnk" data-g="kode">Sudah pernah main? Masuk dengan kode</button>`,`<button class="lnk" data-g="carach">Cara ikut challenge</button>`);
     rep(`<li><b>1</b>Login ke claude.ai</li>`,`<li><b>1</b>Masuk dengan akun Google</li>`);
     rep(`Gratis. Cukup buka link IFM Land. Untuk ikut challenge, Anda perlu login ke akun Claude.`,`Gratis. Masuk dengan akun Google Anda, tanpa aplikasi tambahan.`);
@@ -8053,7 +8088,9 @@ if(sbOn()){
     if(SBK.err==='sesi')h=h.replace('<div class="lp">','<div class="lp"><div class="note"><b>Server IFM Land belum bisa dihubungi.</b> Periksa koneksi internet lalu muat ulang halaman.</div>');
     return h};
   const _gs=gateShow;gateShow=function(m){_gs(m==='sbprof'||m==='sbnon'||m==='sbinfo'?'cek':m);if(m==='sbprof'||m==='sbnon'||m==='sbinfo'){GATE.mode=m;const r=$('#gateRoot');if(r){r.className='';r.innerHTML=m==='sbprof'?sbProfHtml():m==='sbnon'?sbNonHtml():sbInfoHtml();r.scrollTop=0;if(!r.dataset.sb){r.dataset.sb=1;r.addEventListener('input',sbProfInput);r.addEventListener('change',sbProfInput)}}}};
+  const _gs2=gateShow;gateShow=function(m){if(m!=='akun')return _gs2(m);_gs2('cek');GATE.mode='akun';const r=$('#gateRoot');if(r){r.className='';r.innerHTML=sbAkunHtml();r.scrollTop=0;if(!r.dataset.ak){r.dataset.ak=1;r.addEventListener('input',sbAkunInput);r.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches&&ev.target.matches('[data-akf]:not([type=checkbox])')){ev.preventDefault();sbAkunGo()}})}}};
   const _gc=gateClick;gateClick=async function(e){const b=e.target.closest('[data-g]');if(!b)return;const a=b.dataset.g;
+    if(a==='akun'){GATE.ak=GATE.ak||null;gateShow('akun');return}if(a==='akunTab'){GATE.ak.mode=b.dataset.v;GATE.ak.err='';gateShow('akun');return}if(a==='akunGo'){sbAkunGo();return}
     if(a==='google'){b.disabled=true;sbGoogle();return}if(a==='sbkeluar'){sbLogout();return}if(a==='sbsimpan'){sbProfSave(b);return}if(a==='mulai'||a==='kode'){sbGoogle();return}return _gc(e)};
   gateBoot=sbGateBoot;
   lgOpen=function(){sbLogoutModal()};
