@@ -7393,11 +7393,37 @@ function gLanding(){const note='';
    <div class="facts"><div><b>7 kota</b><span>8 chapter campaign</span></div><div><b>5 pesaing</b><span>4 vendor lokal + Titan</span></div><div><b>30–60 hari</b><span>klien membayar invoice</span></div><div><b>0–100</b><span>Indeks Manajer FM</span></div></div>
   </div></header>
 
-  <section id="lproles"><div class="wrap"><span class="eyeb">Pilih cara bermain</span><h2>Pemilik, manajer, atau jelajah dulu.</h2><p class="sub">Satu dunia yang sama, tiga sudut pandang. Anda bisa berganti peran kapan saja lewat logo IFM Land.</p>
-   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:16px">
-    <div class="lppanel"><div style="font-size:30px">🏢</div><h3>Pemilik</h3><p>Dirikan dan besarkan perusahaan facility management dari nol: modal, tender, harga kontrak, utang, rekrutmen, ekspansi antarkota, sampai go public.</p><p class="small"><b>Anda dinilai dari:</b> kesehatan keuangan dan pertumbuhan perusahaan.</p></div>
-    <div class="lppanel"><div style="font-size:30px">🦺</div><h3>Manajer Operasional</h3><p>Masuk sebagai Area Manager di perusahaan yang sudah berjalan dan pegang dua site, masing-masing dengan Site Manager. Kelola tim, tangani komplain, jaga kepuasan klien dan SLA. Uang dan tender diurus pemilik.</p><p class="small"><b>Anda dinilai dari:</b> rapor bulanan pemilik (mutu, kepuasan klien, SLA, pos terisi, margin site, semangat tim). Nilai bagus membawa bonus dan promosi sampai Direktur Operasional. Tiga nilai D berturut-turut berarti diberhentikan.</p></div>
-    <div class="lppanel"><div style="font-size:30px">🧭</div><h3>Jelajah</h3><p>Lihat seluruh permainan lebih dulu lewat tur berpemandu. Semua fitur terbuka, tetapi hanya untuk dilihat: tidak ada transaksi dan tidak ada yang tersimpan.</p><p class="small"><b>Cocok untuk:</b> pemain baru dan presentasi. Dari sini Anda bisa langsung memilih peran.</p></div>
+  <section id="lproles"><style>
+  #lproles .lpr{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:20px}
+  #lproles .rc{position:relative;overflow:hidden;border-radius:22px;padding:26px 26px 24px;color:#eaf0ff;background:linear-gradient(160deg,#0f1b3a 0%,#0a1330 60%,#0c1a2e 100%);border:1px solid rgba(255,255,255,.08);box-shadow:0 14px 40px rgba(10,19,48,.22)}
+  #lproles .rc:before{content:"";position:absolute;right:-70px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,var(--rg) 0%,transparent 68%);opacity:.55}
+  #lproles .rc.own{--rg:#f6a93b}#lproles .rc.mgr{--rg:#38bdf8}
+  #lproles .ic{position:relative;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:28px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+  #lproles .rc h3{position:relative;margin:14px 0 2px;font-size:24px;color:#fff;letter-spacing:-.01em}
+  #lproles .rc .tg{position:relative;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--rg);font-weight:700}
+  #lproles .rc p{position:relative;margin:12px 0;font-size:15px;line-height:1.6;color:#c9d4ee}
+  #lproles .rc .h{position:relative;margin-top:16px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8ea0c8;font-weight:700}
+  #lproles .pl{position:relative;display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+  #lproles .pl span{padding:5px 11px;border-radius:999px;font-size:13px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#e3ebff}
+  #lproles .lad{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:13px}
+  #lproles .lad b{padding:5px 10px;border-radius:10px;background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.35);color:#d9f2ff;font-weight:600}
+  #lproles .lad b.on{background:#38bdf8;color:#06233a;border-color:#38bdf8}
+  #lproles .own .lad b{background:rgba(246,169,59,.14);border-color:rgba(246,169,59,.4);color:#ffe9c7}#lproles .own .lad b.on{background:#f6a93b;color:#3a2200;border-color:#f6a93b}#lproles .lad i{font-style:normal;color:#6f86b5}
+  #lproles .sw{margin-top:14px;font-size:14px;color:var(--tx2)}
+  </style><div class="wrap"><span class="eyeb">Pilih cara bermain</span><h2>Dua jabatan, satu dunia yang sama.</h2><p class="sub">Pimpin perusahaan sebagai pemilik, atau tunjukkan kemampuan sebagai manajer di lapangan. Anda bisa berganti peran kapan saja lewat logo IFM Land.</p>
+   <div class="lpr">
+    <div class="rc own"><div class="ic">🏢</div><h3>Pemilik</h3><div class="tg">Strategi dan keuangan</div>
+     <p>Dirikan perusahaan facility management dari nol dan besarkan sampai go public. Anda yang menentukan harga, memilih kontrak, dan menjaga kas tetap sehat.</p>
+     <div class="h">Yang Anda pegang</div><div class="pl"><span>Modal</span><span>Tender</span><span>Harga kontrak</span><span>Utang</span><span>Rekrutmen</span><span>Ekspansi antarkota</span><span>IPO</span></div>
+     <div class="h">Anda dinilai dari</div><div class="pl"><span>Kesehatan keuangan</span><span>Pertumbuhan</span><span>Kepuasan klien</span></div>
+     <div class="h">Jenjang perusahaan</div><div class="lad own"><b>Perusahaan baru</b><i>›</i><b>7 kota</b><i>›</i><b class="on">Pemimpin Pasar</b><i>›</i><b>Go public</b></div>
+     <p style="font-size:13.5px;margin-bottom:0">Perusahaan yang sehat tumbuh. Perusahaan yang hanya besar bisa bangkrut.</p></div>
+    <div class="rc mgr"><div class="ic">🦺</div><h3>Manajer Operasional</h3><div class="tg">Lapangan dan karier</div>
+     <p>Mulai sebagai Area Manager di perusahaan yang sudah berjalan. Anda memegang dua site, masing-masing dengan Site Manager, lalu menjaga tim dan klien tetap baik. Uang dan tender diurus pemilik.</p>
+     <div class="h">Yang Anda pegang</div><div class="pl"><span>Tim dan rekrutmen</span><span>Komplain klien</span><span>SLA</span><span>Mutu layanan</span><span>Semangat kerja</span></div>
+     <div class="h">Dinilai pemilik tiap bulan</div><div class="pl"><span>Mutu 25%</span><span>Kepuasan klien 25%</span><span>SLA 15%</span><span>Margin 15%</span><span>Pos terisi 10%</span><span>Semangat tim 10%</span></div>
+     <div class="h">Jenjang karier</div><div class="lad"><b>Site Manager</b><i>›</i><b>Senior</b><i>›</i><b class="on">Area Manager</b><i>›</i><b>Direktur Operasional</b></div>
+     <p style="font-size:13.5px;margin-bottom:0">Nilai bagus membawa bonus dan promosi. Tiga nilai D berturut-turut berarti diberhentikan.</p></div>
    </div></div></section>
 
   <section><div class="wrap day"><div><span class="eyeb">Satu hari di IFM Land</span><h2>Keputusan Anda berjalan menurut jam, bukan giliran.</h2><p class="sub">Dunia terus bergerak. Satu hari di game sama dengan satu jam nyata, dan setiap pagi membawa urusan baru yang menunggu keputusan Anda.</p></div>
