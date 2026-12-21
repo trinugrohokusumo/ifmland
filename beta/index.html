@@ -8113,7 +8113,7 @@ if(sbOn()){
   gateBoot=sbGateBoot;
   lgOpen=function(){sbLogoutModal()};
   const _pa=pAdmin;sbAdminHtml.inner=_pa;pAdmin=function(){if(!GATE.isAdmin)return '<div class="empty">Khusus admin.</div>';return sbAdminHtml()};
-  setInterval(()=>{try{if(SBK.uid&&S&&!S.sbUid)S.sbUid=SBK.uid}catch(e){}},5000);
+  setInterval(()=>{try{if(SBK.uid&&S&&S.sbUid!==SBK.uid)S.sbUid=SBK.uid}catch(e){}},5000);
 }
 
 
