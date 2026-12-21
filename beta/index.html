@@ -7737,7 +7737,7 @@ function rolePicker(fromGame){
    <div class="card" style="display:flex;flex-direction:column;gap:8px"><div style="font-size:30px">🏢</div><b style="font-size:18px">Pemilik</b><div class="small muted" style="flex:1">Dirikan dan besarkan perusahaan facility management: modal, tender, utang, rekrutmen, ekspansi antarkota, sampai IPO.</div><div class="tiny muted">Fokus: strategi dan keuangan</div><button class="btn pri" id="rpOwn">${hasOwner?'Lanjutkan sebagai Pemilik':'Main sebagai Pemilik'}</button></div>
    <div class="card" style="display:flex;flex-direction:column;gap:8px"><div style="font-size:30px">🦺</div><b style="font-size:18px">Manajer Operasional</b><div class="small muted" style="flex:1">Pegang site di perusahaan yang sudah berjalan: kelola tim, komplain, klien, dan SLA. Dinilai pemilik tiap bulan, naik jabatan sampai Direktur Operasional.</div><div class="tiny muted">Fokus: operasional dan karier</div>
     ${hasMgr?`<div class="tiny">Progres: <b>${esc(mgInfo)}</b></div><button class="btn pri" id="rpMgrC">Lanjutkan sebagai Manajer</button><button class="btn sm" id="rpMgrN">Karier baru…</button>`:`<input id="mgName" placeholder="Nama Anda" maxlength="24" value="${esc(own)}" aria-label="Nama Anda" style="width:100%"><button class="btn pri" id="mgGo">Mulai karier</button>`}</div></div>
-  <div class="tiny muted" id="mgMsg" role="alert" style="color:var(--crit)"></div>${fromGame?'<div class="row" style="justify-content:flex-end"><button class="btn sm" id="rpX">Batal</button></div>':''}</div></div>`;
+  <div class="tiny muted" id="mgMsg" role="alert" style="color:var(--crit)"></div><div class="row" style="justify-content:space-between;align-items:center">${(typeof sbOn==='function'&&sbOn()&&SBK.uid)?`<span class="tiny muted">Akun: <b>${esc(sbShow())}</b></span><button class="btn sm" id="rpOut">Keluar dari akun</button>`:'<span></span>'}${fromGame?'<button class="btn sm" id="rpX">Batal</button>':''}</div></div></div>`;
   const sw=role=>{try{if(S)save()}catch(e){}try{localStorage.setItem('ifml_role',role)}catch(e){}};
   $('#rpOwn').onclick=()=>{if(fromGame&&S&&S.role!=='mgr'){r.innerHTML='';return}sw('owner');r.innerHTML='';const s=load();if(s){applyLoaded(s);toast('Melanjutkan sebagai Pemilik')}else{S=null;DEMO?demoPicker():showSetup()}};
   const ask=()=>{const nm=($('#mgName')&&$('#mgName').value.trim())||'Manajer';try{localStorage.setItem('ifml_pname',nm)}catch(e){}return nm};
@@ -7745,6 +7745,7 @@ function rolePicker(fromGame){
   if($('#rpMgrC'))$('#rpMgrC').onclick=()=>{if(fromGame&&S&&S.role==='mgr'){r.innerHTML='';return}sw('mgr');r.innerHTML='';const s=load();if(s){applyLoaded(s);toast('Melanjutkan karier manajer')}else mgStart('Manajer')};
   if($('#rpMgrN'))$('#rpMgrN').onclick=()=>{r.querySelector('.card:last-child').innerHTML=`<b>Mulai karier baru?</b><div class="small muted">Karier manajer yang tersimpan akan diganti.</div><input id="mgName" placeholder="Nama Anda" maxlength="24" value="${esc(own)}" aria-label="Nama Anda" style="width:100%"><button class="btn pri" id="mgGo">Ya, mulai karier baru</button>`;$('#mgGo').onclick=()=>{const b=$('#mgGo');b.disabled=true;b.textContent='Menyiapkan perusahaan…';mgStart(ask())}};
   if($('#rpX'))$('#rpX').onclick=()=>{r.innerHTML=''};
+  if($('#rpOut'))$('#rpOut').onclick=()=>{sbLogoutModal()};
 }
 function mgOwnerDay(){
   const M=S.mgr;
