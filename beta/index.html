@@ -784,7 +784,7 @@ function freshState(cfg){const s={v:1,t:6*60+30,speed:10,co:{name:cfg.name,color
   return s}
 
 /* ============================ PERSISTENCE ============================ */
-function save(){if(!S||SYNC.passive)return;S.lastReal=Date.now();try{localStorage.setItem(S.ch?'ifml_ch_'+S.ch.cid:(S.role==='mgr'?SAVE_KEY+'_mgr':SAVE_KEY),JSON.stringify(S))}catch(e){}}
+function save(){if(!S||SYNC.passive||S.role==='exp')return;S.lastReal=Date.now();try{localStorage.setItem(S.ch?'ifml_ch_'+S.ch.cid:(S.role==='mgr'?SAVE_KEY+'_mgr':SAVE_KEY),JSON.stringify(S))}catch(e){}}
 function load(){try{let rk='';try{rk=localStorage.getItem('ifml_role')||''}catch(e){}const r=localStorage.getItem(rk==='mgr'?SAVE_KEY+'_mgr':SAVE_KEY);if(r){const s=JSON.parse(r);if(s&&s.v===1)return s}}catch(e){}return null}
 
 /* ============================ HELPERS: GAME ============================ */
@@ -5170,7 +5170,7 @@ async function syncInit(){if(!window.claude||typeof window.claude.use!=='functio
 async function syncAdopt(c){const s=await readSaveCode(c.code);$('#modalRoot').innerHTML='';s.sync={rev:c.rev,t:s.t};SYNC.rev=c.rev;SYNC.revs[slotOf(s)]=c.rev;applyLoaded(s);S.sync={rev:c.rev,t:S.t};await syncTakeLock();save();SYNC.status='aktif';SYNC.at=Date.now()}
 async function syncTakeLock(){if(!SYNC.lockRef)return;await SYNC.lockRef.set({holder:SYNC.dev,at:Date.now()});SYNC.passive=false;hidePassive();tabClaim()}
 function syncListen(){if(SYNC.unsub||!SYNC.lockRef)return;SYNC.unsub=SYNC.lockRef.onSnapshot(snap=>{const d=snap.exists?snap.data():null;if(d&&d.holder&&d.holder!==SYNC.dev&&!SYNC.passive)goPassive('dev')},()=>{SYNC.unsub=null})}
-async function syncPush(force){if(!SYNC.on||SYNC.passive||SYNC.busy||!S||!SYNC.db||S.role==='mgr')return;const S0=S,slot=slotOf(S0),ref=curRef(S0);const now=Date.now();if(!force&&now-SYNC.lastPush<(sbOn()?60000:30000)&&!(SYNC.soon&&now>=SYNC.soon))return;
+async function syncPush(force){if(!SYNC.on||SYNC.passive||SYNC.busy||!S||!SYNC.db||S.role==='mgr'||S.role==='exp')return;const S0=S,slot=slotOf(S0),ref=curRef(S0);const now=Date.now();if(!force&&now-SYNC.lastPush<(sbOn()?60000:30000)&&!(SYNC.soon&&now>=SYNC.soon))return;
   SYNC.busy=true;SYNC.soon=0;
   try{const lk=await SYNC.lockRef.get();const ld=lk.exists?lk.data():null;if(ld&&ld.holder&&ld.holder!==SYNC.dev){goPassive('dev');return}
     const known=SYNC.revs[slot]||0;const cur=await (ref.getMeta?ref.getMeta():ref.get());if(cur.exists){const c=cur.data();if((c.rev||0)!==known&&c.dev!==SYNC.dev){SYNC.revs[slot]=c.rev;goPassive('dev');return}}
@@ -7738,20 +7738,23 @@ function rolePicker(fromGame){
   let hasOwner=false,hasMgr=false,mgInfo='';
   try{hasOwner=!!localStorage.getItem(SAVE_KEY);const m=localStorage.getItem(SAVE_KEY+'_mgr');if(m){hasMgr=true;try{const j=JSON.parse(m);if(j&&j.mgr)mgInfo=`${j.mgr.name} · ${MG_LV[j.mgr.lv].n}`}catch(e){}}}catch(e){}
   let own='';try{own=localStorage.getItem('ifml_pname')||''}catch(e){}
-  r.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="rpT"><div class="box" style="max-width:640px"><div style="text-align:center"><div class="logofull" role="img" aria-label="Logo IFM Land" style="width:180px;margin:0 auto 8px"></div><span class="eyebrow">${fromGame?'Beranda IFM Land':'IFM Land'}</span><h2 id="rpT" style="font-size:26px;margin-top:4px">${fromGame?'Pilih atau tukar peran':'Pilih peran Anda'}</h2><p class="small muted" style="margin:6px 0 0">Satu dunia, dua cara bermain. Progres tiap peran disimpan terpisah.${fromGame&&S?` Sekarang Anda bermain sebagai <b>${S.role==='mgr'?'Manajer Operasional':'Pemilik'}</b>.`:''}</p></div>
-  <div class="grid2" style="gap:12px;margin-top:10px">
+  r.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="rpT"><div class="box" style="max-width:860px"><div style="text-align:center"><div class="logofull" role="img" aria-label="Logo IFM Land" style="width:180px;margin:0 auto 8px"></div><span class="eyebrow">${fromGame?'Beranda IFM Land':'IFM Land'}</span><h2 id="rpT" style="font-size:26px;margin-top:4px">${fromGame?'Pilih atau tukar peran':'Pilih peran Anda'}</h2><p class="small muted" style="margin:6px 0 0">Satu dunia, dua cara bermain. Progres tiap peran disimpan terpisah.${fromGame&&S?` ${S.role==='exp'?'Anda sedang di <b>mode jelajah</b>: pilih peran untuk mulai bermain.':'Sekarang Anda bermain sebagai <b>'+(S.role==='mgr'?'Manajer Operasional':'Pemilik')+'</b>.'}`:''}</p></div>
+  <div class="grid2" style="gap:12px;margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
    <div class="card" style="display:flex;flex-direction:column;gap:8px"><div style="font-size:30px">🏢</div><b style="font-size:18px">Pemilik</b><div class="small muted" style="flex:1">Dirikan dan besarkan perusahaan facility management: modal, tender, utang, rekrutmen, ekspansi antarkota, sampai IPO.</div><div class="tiny muted">Fokus: strategi dan keuangan</div><button class="btn pri" id="rpOwn">${hasOwner?'Lanjutkan sebagai Pemilik':'Main sebagai Pemilik'}</button></div>
    <div class="card" style="display:flex;flex-direction:column;gap:8px"><div style="font-size:30px">🦺</div><b style="font-size:18px">Manajer Operasional</b><div class="small muted" style="flex:1">Pegang site di perusahaan yang sudah berjalan: kelola tim, komplain, klien, dan SLA. Dinilai pemilik tiap bulan, naik jabatan sampai Direktur Operasional.</div><div class="tiny muted">Fokus: operasional dan karier</div>
-    ${hasMgr?`<div class="tiny">Progres: <b>${esc(mgInfo)}</b></div><button class="btn pri" id="rpMgrC">Lanjutkan sebagai Manajer</button><button class="btn sm" id="rpMgrN">Karier baru…</button>`:`<input id="mgName" placeholder="Nama Anda" maxlength="24" value="${esc(own)}" aria-label="Nama Anda" style="width:100%"><button class="btn pri" id="mgGo">Mulai karier</button>`}</div></div>
+    ${hasMgr?`<div class="tiny">Progres: <b>${esc(mgInfo)}</b></div><button class="btn pri" id="rpMgrC">Lanjutkan sebagai Manajer</button><button class="btn sm" id="rpMgrN">Karier baru…</button>`:`<input id="mgName" placeholder="Nama Anda" maxlength="24" value="${esc(own)}" aria-label="Nama Anda" style="width:100%"><button class="btn pri" id="mgGo">Mulai karier</button>`}</div>
+   ${isExp()?'':`<div class="card" style="display:flex;flex-direction:column;gap:8px"><div style="font-size:30px">🧭</div><b style="font-size:18px">Jelajah</b><div class="small muted" style="flex:1">Lihat seluruh permainan lebih dulu lewat tur berpemandu. Semua fitur terbuka, tetapi hanya untuk dilihat: tidak ada transaksi dan tidak ada yang tersimpan.</div><div class="tiny muted">Fokus: mengenal fitur</div><button class="btn" id="rpExp">Mulai tur</button></div>`}
+  </div>
   <div class="tiny muted" id="mgMsg" role="alert" style="color:var(--crit)"></div><div class="row" style="justify-content:space-between;align-items:center">${(typeof sbOn==='function'&&sbOn()&&SBK.uid)?`<span class="tiny muted">Akun: <b>${esc(sbShow())}</b></span><button class="btn sm" id="rpOut">Keluar dari akun</button>`:'<span></span>'}${fromGame?'<button class="btn sm" id="rpX">Batal</button>':''}</div></div></div>`;
   const sw=role=>{try{if(S)save()}catch(e){}try{localStorage.setItem('ifml_role',role)}catch(e){}};
-  $('#rpOwn').onclick=()=>{if(fromGame&&S&&S.role!=='mgr'){r.innerHTML='';return}sw('owner');r.innerHTML='';const s=load();if(s){applyLoaded(s);toast('Melanjutkan sebagai Pemilik')}else{S=null;DEMO?demoPicker():showSetup()}};
+  $('#rpOwn').onclick=()=>{if(fromGame&&S&&S.role!=='mgr'&&S.role!=='exp'){r.innerHTML='';return}sw('owner');r.innerHTML='';const s=load();if(s){applyLoaded(s);toast('Melanjutkan sebagai Pemilik')}else{S=null;try{const u=$('#expUI');if(u)u.remove();document.body.classList.remove('exp-on')}catch(e){}DEMO?demoPicker():showSetup()}};
   const ask=()=>{const nm=($('#mgName')&&$('#mgName').value.trim())||'Manajer';try{localStorage.setItem('ifml_pname',nm)}catch(e){}return nm};
   if($('#mgGo'))$('#mgGo').onclick=()=>{const b=$('#mgGo');b.disabled=true;b.textContent='Menyiapkan perusahaan…';try{if(S)save()}catch(e){}mgStart(ask())};
   if($('#rpMgrC'))$('#rpMgrC').onclick=()=>{if(fromGame&&S&&S.role==='mgr'){r.innerHTML='';return}sw('mgr');r.innerHTML='';const s=load();if(s){applyLoaded(s);toast('Melanjutkan karier manajer')}else mgStart('Manajer')};
   if($('#rpMgrN'))$('#rpMgrN').onclick=()=>{r.querySelector('.card:last-child').innerHTML=`<b>Mulai karier baru?</b><div class="small muted">Karier manajer yang tersimpan akan diganti.</div><input id="mgName" placeholder="Nama Anda" maxlength="24" value="${esc(own)}" aria-label="Nama Anda" style="width:100%"><button class="btn pri" id="mgGo">Ya, mulai karier baru</button>`;$('#mgGo').onclick=()=>{const b=$('#mgGo');b.disabled=true;b.textContent='Menyiapkan perusahaan…';mgStart(ask())}};
   if($('#rpX'))$('#rpX').onclick=()=>{r.innerHTML=''};
   if($('#rpOut'))$('#rpOut').onclick=()=>{sbLogoutModal()};
+  if($('#rpExp'))$('#rpExp').onclick=()=>{$('#rpExp').disabled=true;$('#rpExp').textContent='Menyiapkan…';expStart()};
 }
 function mgOwnerDay(){
   const M=S.mgr;
@@ -7869,6 +7872,82 @@ function pMgr(){
   const goHome=e=>{const t=e.target&&e.target.closest&&e.target.closest('#brandHome');if(!t)return;if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;if(!S||(typeof GATE!=='undefined'&&GATE.lock))return;e.preventDefault();rolePicker(true)};
   document.addEventListener('click',goHome);document.addEventListener('keydown',goHome);
   const _if=inbFiltered;inbFiltered=function(){const L=_if.apply(this,arguments);if(!isMgr())return L;return L.filter(m=>{if(m.site){const x=siteOf(m.site);if(x&&!S.mgr.sites.includes(x.id))return false}if(m.emp){const e=S.emps.find(y=>y.id===m.emp);if(e&&!(e.mgOwn||S.mgr.sites.includes(e.siteId)))return false}return true})};
+})();
+
+/* ===== v88: MODE JELAJAH (tur berpemandu, hanya melihat) =====
+   Dunia demo yang sudah berkembang, semua fitur terbuka. Tidak ada yang disimpan atau disinkronkan,
+   dan aksi transaksi dihentikan dengan ajakan "Mulai bermain". Keluar lewat Beranda atau tombol Mulai bermain. */
+function isExp(){return !!(S&&S.role==='exp')}
+const EXP_TOUR=[
+ {t:null,h:'Selamat datang di IFM Land',x:'Ini kota demo yang sudah berkembang. Anda memimpin perusahaan facility management: memenangkan kontrak gedung, mengelola tim, menjaga mutu layanan, dan menjaga kas. Di peta ada gedung klien, jalan, dan lalu lintas kota. Klik gedung mana pun untuk melihatnya.'},
+ {t:'ringkas',h:'Dashboard',x:'Ringkasan perusahaan: kas, reputasi, jumlah site dan karyawan, serta daftar hal yang perlu perhatian hari ini. Mulai bermain dari sini setiap hari.'},
+ {t:'tender',h:'Tender',x:'Tempat mencari kontrak baru. Anda memilih gedung, menghitung harga dan kebutuhan staf, lalu mengajukan penawaran. Harga terlalu tinggi kalah, terlalu rendah membuat rugi.'},
+ {t:'site',h:'Sites',x:'Gedung yang sedang Anda kerjakan. Tiap site punya mutu layanan, kepuasan klien, komplain, tim, dan margin. Dari sini Anda menangani masalah di lapangan.'},
+ {t:'klien',h:'Clients',x:'Hubungan dengan klien: kepuasan, perpanjangan kontrak, dan permintaan tambahan. Klien yang puas memperpanjang kontrak dan memberi rujukan.'},
+ {t:'tim',h:'Team',x:'Karyawan Anda: rekrut, tempatkan di site, latih, dan jaga semangat kerjanya. Kekurangan orang membuat mutu turun dan komplain naik.'},
+ {t:'sop',h:'SOP',x:'Prosedur kerja yang menaikkan mutu dan mengurangi insiden. SOP yang tepat membuat tim bekerja konsisten walaupun Anda tidak mengawasi langsung.'},
+ {t:'am',h:'Area Manager',x:'Saat perusahaan membesar, Area Manager mengawasi beberapa site sekaligus dan menyetujui keputusan rutin, sehingga Anda bisa fokus pada strategi.'},
+ {t:'hijau',h:'Green and Waste',x:'Pengelolaan sampah dan keberlanjutan: pengangkutan, pemilahan, dan nilai tambah dari layanan hijau.'},
+ {t:'uang',h:'Finance',x:'Keuangan perusahaan: arus kas, utang, pendanaan, dan proyeksi 90 hari. Kas yang habis berarti permainan berat, jadi pantau halaman ini.'},
+ {t:'pt',h:'Company',x:'Profil perusahaan, merek, dan pengaturan besar: kebijakan, struktur, sampai rencana go public.'},
+ {t:'rapor',h:'Scorecard',x:'Rapor kinerja Anda: indeks perusahaan, tonggak, dan pencapaian. Dari sini Anda tahu seberapa baik perusahaan berjalan.'},
+ {t:null,h:'Siap bermain?',x:'Itu gambaran besar IFM Land. Di mode jelajah semuanya hanya untuk dilihat. Untuk benar-benar memimpin perusahaan, pilih peran Anda.',last:1}];
+const EXP_ALLOW_ACT=new Set(['tab']);
+function expPrompt(why){
+  const u=$('#expUI');if(!u||$('#expPr'))return;
+  const d=document.createElement('div');d.id='expPr';d.className='modal';d.style.zIndex=95;d.setAttribute('role','alertdialog');d.setAttribute('aria-modal','true');
+  d.innerHTML=`<div class="box cfbox" style="max-width:440px"><span class="eyebrow">Mode jelajah</span><h2 style="font-size:22px;margin:4px 0">Ini hanya untuk dilihat</h2><div class="small muted">${esc(why||'Transaksi dan perubahan tidak bisa dilakukan di mode jelajah.')} Untuk bertransaksi, mulai bermain dengan peran Pemilik atau Manajer.</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="expPrN">Lanjut menjelajah</button><button class="btn pri" id="expPrY">Mulai bermain</button></div></div>`;
+  u.appendChild(d);$('#expPrN').onclick=()=>d.remove();$('#expPrY').onclick=()=>{d.remove();expLeave()};
+}
+function expLeave(){const u=$('#expUI');if(u)u.querySelectorAll('.modal').forEach(m=>m.remove());rolePicker(true)}
+function expUi(){
+  let u=$('#expUI');if(!u){u=document.createElement('div');u.id='expUI';document.body.appendChild(u)}
+  const M=S.exp,st=EXP_TOUR[M.i]||EXP_TOUR[0],n=EXP_TOUR.length;
+  document.body.classList.add('exp-on');
+  u.innerHTML=`<div id="expBar" role="status"><span>🧭 <b>Mode jelajah</b> · hanya melihat</span><button class="btn sm pri" id="expGo">Mulai bermain</button></div>`+
+   (M.tour?`<div id="expCard" role="dialog" aria-live="polite"><div class="tiny muted">Langkah ${M.i+1} dari ${n}</div><b style="font-size:17px">${esc(st.h)}</b><div class="small" style="margin:4px 0 8px">${esc(st.x)}</div><div class="row" style="justify-content:space-between;gap:6px"><button class="btn sm" id="expSkip">Tutup tur</button><span class="row" style="gap:6px">${M.i>0?'<button class="btn sm" id="expPv">Sebelumnya</button>':''}${st.last?'<button class="btn sm pri" id="expDone">Mulai bermain</button>':'<button class="btn sm pri" id="expNx">Berikutnya</button>'}</span></div></div>`:`<button class="btn sm" id="expTour">🧭 Buka tur</button>`);
+  $('#expGo').onclick=expLeave;
+  const go=(i,dir)=>{const d=dir||(i>=M.i?1:-1);i=Math.max(0,Math.min(n-1,i));M.i=i;const t=EXP_TOUR[i].t;if(t&&!uxTabOk(t)&&((d>0&&i<n-1)||(d<0&&i>0))){go(i+d,d);return}if(t&&uxTabOk(t)){try{S.ui.tab=t;renderPanel(true)}catch(e){}}expUi()};
+  const nx=$('#expNx'),pv=$('#expPv');
+  if(nx)nx.onclick=()=>go(M.i+1,1);if(pv)pv.onclick=()=>go(M.i-1,-1);
+  if($('#expDone'))$('#expDone').onclick=expLeave;
+  if($('#expSkip'))$('#expSkip').onclick=()=>{M.tour=false;expUi()};
+  if($('#expTour'))$('#expTour').onclick=()=>{M.tour=true;expUi()};
+}
+function uxTabOk(k){try{return TABS.some(x=>x[0]===k)&&(k!=='am'||roleAllowed('am'))&&(k!=='admin'||GATE.isAdmin)}catch(e){return true}}
+async function expStart(){
+  try{
+    try{if(S&&!isExp())save()}catch(e){}
+    const code=await demoLoadSeed();const s=await readSaveCode(code);
+    delete s.sbUid;delete s.sync;delete s.ch;s.lastReal=Date.now();s.ui=s.ui||{};
+    s.role='exp';s.exp={i:0,tour:true};s.speed=0;s.tut={on:false,done:true};
+    try{s.tier=Math.max(...TIERS.map(t=>t.lv));s.unl=s.unl||{};Object.keys(FEAT).forEach(k=>s.unl[k]=1);if(s.camp)s.camp.done=true}catch(e){}
+    S=s;$('#modalRoot').innerHTML='';applyLoaded(S);S.role='exp';S.speed=0;S.ui.tab='ringkas';
+    renderTop();renderPanel(true);expUi();
+  }catch(e){const m=$('#mgMsg');if(m)m.textContent='Gagal memuat data demo ('+(e&&e.message||'galat')+'). Muat ulang halaman dan coba lagi.';const b=$('#rpExp');if(b){b.disabled=false;b.textContent='Mulai tur'}}
+}
+(function expInit(){
+  const st=document.createElement('style');st.textContent=`#expUI{position:fixed;inset:0;pointer-events:none;z-index:70}#expUI>*{pointer-events:auto}
+  #expBar{position:fixed;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:var(--surface,#10192a);border:1px solid var(--line,#2a3550);border-radius:999px;padding:5px 6px 5px 14px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:calc(100vw - 16px)}
+  #expCard{position:fixed;left:16px;bottom:16px;width:min(420px,calc(100vw - 32px));background:var(--surface,#10192a);border:1px solid var(--line,#2a3550);border-radius:14px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  #expTour{position:fixed;left:16px;bottom:16px}
+  body.mob #expCard,body.mob #expTour{bottom:76px}@media(max-width:700px){#expCard,#expTour{bottom:76px}#expBar{top:0;left:0;right:0;transform:none;max-width:none;border-radius:0;justify-content:space-between;padding:4px 8px 4px 10px;border-width:0 0 1px}#expBar span{font-size:12px}body.exp-on{padding-top:38px}}`;document.head.appendChild(st);
+  // pita dan kartu hanya ada selama mode jelajah
+  document.addEventListener('click',e=>{
+    if(!isExp())return;const t=e.target;if(!t||!t.closest)return;
+    if(t.closest('#expUI'))return;
+    const sp=t.closest('.speed button');if(sp){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();toast('Waktu dijeda di mode jelajah');return}
+    const da=t.closest('[data-act]');
+    if(da){const a=da.dataset.act;if(NAV_ACTS.has(a)||EXP_ALLOW_ACT.has(a))return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();expPrompt();return}
+    const blk=t.closest('[data-hr],[data-mo],[data-adm],[data-sba]');
+    if(blk){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();expPrompt();return}
+  },true);
+  document.addEventListener('change',e=>{if(!isExp())return;const t=e.target;if(t&&t.closest&&t.closest('[data-hrpol]')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();expPrompt()}},true);
+  // pertahanan lapis kedua + tidak menyimpan apa pun
+  const _act=act;act=function(a,el){if(isExp()&&!NAV_ACTS.has(a)&&!EXP_ALLOW_ACT.has(a)){expPrompt();return}return _act.apply(this,arguments)};
+  const _hc=handleChoice;handleChoice=function(){if(isExp()){expPrompt('Keputusan tidak bisa diambil di mode jelajah.');return}return _hc.apply(this,arguments)};
+  // bersihkan UI jelajah ketika peran lain dimuat
+  const _al=applyLoaded;applyLoaded=function(s){const r=_al.apply(this,arguments);try{if(!(S&&S.role==='exp')){const u=$('#expUI');if(u)u.remove();document.body.classList.remove('exp-on')}else expUi()}catch(e){}return r};
 })();
 
 /* ===== v65: MODE SUPABASE (versi GitHub Pages) =====
