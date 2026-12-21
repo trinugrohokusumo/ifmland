@@ -7667,8 +7667,8 @@ function mgMetrics(sites,snap){
   const score=P.q*.25+P.sat*.25+P.sla*.15+P.fill*.10+P.mar*.15+P.moral*.10;
   return {q,sat,sla,fill,mar:mgp,moral,open,vac,n,score,grade:mgGrade(score),P,wv};
 }
-function mgPickStartSite(){
-  const act=S.sites.filter(s=>s.status==='aktif'&&s.value>0);
+function mgPickStartSite(ex){
+  const act=S.sites.filter(s=>s.status==='aktif'&&s.value>0&&!(ex&&ex.includes(s.id)));
   const ok=act.filter(s=>{const n=empsAt(s).length;return n>=4&&n<=16&&s.q>=45&&s.q<=82});
   const pool=(ok.length?ok:act).slice().sort((a,b)=>Math.abs(a.q-62)-Math.abs(b.q-62)).slice(0,6);
   return pool[Math.floor(R()*pool.length)]||act[0];
@@ -7694,24 +7694,30 @@ function mgPrepSite(s){
   s.q=Math.min(s.q,56);s.sat=Math.min(s.sat,3);if(s.qHist)s.qHist=[Math.round(s.q)];
   try{s.sp=0}catch(e){}
 }
+function mgSetSM(site){
+  let sm=empsAt(site).find(e=>e.role==='sm');
+  if(!sm){const c=empsAt(site).filter(e=>!['sm','am'].includes(e.role)).sort((a,b)=>(b.wage||0)-(a.wage||0));sm=c[0];if(sm)sm.role='sm'}
+  if(sm){sm.moral=Math.max(sm.moral,55);sm.mgSm=1}
+  return sm;
+}
 function mgStart(name){
   const done=async()=>{
     try{
       const code=await demoLoadSeed();const s=await readSaveCode(code);
       delete s.sbUid;delete s.sync;delete s.ch;s.lastReal=Date.now();s.ui=s.ui||{};
       S=s;S.role='mgr';
-      const first=mgPickStartSite();
+      const first=mgPickStartSite();const second=mgPickStartSite([first.id]);const mine=[first,second].filter(Boolean);
       const names=MG_AI_NAMES.slice().sort(()=>R()-.5).slice(0,5);
-      S.mgr={name:name||'Manajer',lv:0,sites:[first.id],ai:names.map(n=>({n,sites:[],hist:[]})),hist:[],snap:{},wealth:0,start:Math.floor(S.t/1440),last:Math.floor(S.t/1440),bad:0,lvSince:0,state:'aktif',win:false,seenIntro:false,sp:0};
-      S.sites.forEach(x=>{if(x.status==='putus'||x.id===first.id)return;S.mgr.ai.slice().sort((a,b)=>a.sites.length-b.sites.length)[0].sites.push(x.id)});
+      S.mgr={name:name||'Manajer',lv:2,sites:mine.map(x=>x.id),ai:names.map(n=>({n,sites:[],hist:[]})),hist:[],snap:{},wealth:0,start:Math.floor(S.t/1440),last:Math.floor(S.t/1440),bad:0,lvSince:0,state:'aktif',win:false,seenIntro:false,sp:0};
+      S.sites.forEach(x=>{if(x.status==='putus'||mine.some(m=>m.id===x.id))return;S.mgr.ai.slice().sort((a,b)=>a.sites.length-b.sites.length)[0].sites.push(x.id)});
       S.sites.forEach(x=>{S.mgr.snap[x.id]={on:x.cOn||0,late:x.cLate||0}});
-      mgPrepSite(first);
+      mine.forEach(x=>{mgPrepSite(x);mgSetSM(x)});
       S.tut={on:false,done:true};S.speed=10;
       S.co.owner=S.co.owner||'Pemilik';
       try{localStorage.setItem('ifml_role','mgr')}catch(e){}
       $('#modalRoot').innerHTML='';
       applyLoaded(S);S.ui.tab='ringkas';
-      mail('Pemilik',`Selamat bergabung, ${S.mgr.name}`,`Selamat datang di ${S.co.name}. Mulai hari ini Anda menjadi Site Manager di ${bById(first.b).n}.\n\nTugas Anda: menjaga kualitas layanan, kepuasan klien, SLA komplain, kelengkapan tim, semangat kerja, dan margin site. Keuangan perusahaan, tender, dan harga kontrak saya yang urus.\n\nSetiap awal bulan saya menilai kinerja Anda. Nilai bagus membawa bonus dan promosi; nilai buruk berturut-turut berujung peringatan dan pemberhentian.\n\nBuka tab Dashboard untuk melihat apa yang perlu Anda tangani hari ini.`);
+      mail('Pemilik',`Selamat bergabung, ${S.mgr.name}`,`Selamat datang di ${S.co.name}. Mulai hari ini Anda menjadi Area Manager yang memegang ${mine.map(x=>bById(x.b).n).join(' dan ')}. Di tiap site sudah ada Site Manager yang melapor kepada Anda: ${mine.map(x=>{const m=empsAt(x).find(e=>e.role==='sm');return m?m.name+' ('+bById(x.b).n+')':''}).filter(Boolean).join(', ')}.\n\nTugas Anda: menjaga kualitas layanan, kepuasan klien, SLA komplain, kelengkapan tim, semangat kerja, dan margin site. Keuangan perusahaan, tender, dan harga kontrak saya yang urus.\n\nSetiap awal bulan saya menilai kinerja Anda. Nilai bagus membawa bonus dan promosi; nilai buruk berturut-turut berujung peringatan dan pemberhentian.\n\nBuka tab Dashboard untuk melihat apa yang perlu Anda tangani hari ini.`);
       save();renderTop();renderPanel(true);mgIntro();
     }catch(e){const m=$('#mgMsg');if(m)m.textContent='Gagal memuat data awal ('+(e&&e.message||'galat')+'). Muat ulang halaman dan coba lagi.';const b=$('#mgGo');if(b){b.disabled=false;b.textContent='Mulai karier'}}
   };
