@@ -7422,7 +7422,7 @@ function gLanding(){const note='';
      <p>Mulai sebagai Area Manager di perusahaan yang sudah berjalan. Anda memegang dua site, masing-masing dengan Site Manager, lalu menjaga tim dan klien tetap baik. Uang dan tender diurus pemilik.</p>
      <div class="h">Yang Anda pegang</div><div class="pl"><span>Tim dan rekrutmen</span><span>Komplain klien</span><span>SLA</span><span>Mutu layanan</span><span>Semangat kerja</span></div>
      <div class="h">Dinilai pemilik tiap bulan</div><div class="pl"><span>Mutu 25%</span><span>Kepuasan klien 25%</span><span>SLA 15%</span><span>Margin 15%</span><span>Pos terisi 10%</span><span>Semangat tim 10%</span></div>
-     <div class="h">Jenjang karier</div><div class="lad"><b>Site Manager</b><i>›</i><b>Senior</b><i>›</i><b class="on">Area Manager</b><i>›</i><b>Direktur Operasional</b></div>
+     <div class="h">Jenjang karier</div><div class="lad"><b class="on">Area Manager</b><i>›</i><b>Key Account Manager</b><i>›</i><b>Key Account Lead</b><i>›</i><b>Operational Director</b></div>
      <p style="font-size:13.5px;margin-bottom:0">Nilai bagus membawa bonus dan promosi. Tiga nilai D berturut-turut berarti diberhentikan.</p></div>
    </div></div></section>
 
@@ -7671,13 +7671,13 @@ function lgDo(){const name=S&&S.co?S.co.name:'';S=null;
 /* ===== v83: MODE MANAJER OPERASIONAL =====
    Pemain menjadi manajer operasional di perusahaan FM yang sudah berjalan (data awal = kota yang sudah berkembang).
    Pemain memegang portofolio site; keuangan perusahaan, tender, dan keputusan komersial dijalankan "pemilik" otomatis.
-   Sasaran: nilai bulanan dari pemilik -> promosi (Site Manager -> Senior SM -> Area Manager -> Direktur Operasional).
+   Sasaran: nilai bulanan dari pemilik -> promosi (Area Manager -> Key Account Manager -> Key Account Lead -> Operational Director).
    State: S.role='mgr', S.mgr={...}. Simpan lokal terpisah (kunci _mgr), tidak ikut sinkron akun. */
 const MG_LV=[
- {n:'Site Manager',sites:1,gaji:12e6,need:0,d:'Memegang 1 site'},
- {n:'Senior Site Manager',sites:2,gaji:18e6,need:78,d:'Memegang 2 site'},
- {n:'Area Manager',sites:4,gaji:28e6,need:82,d:'Memegang 4 site (1 area)'},
- {n:'Direktur Operasional',sites:7,gaji:55e6,need:85,d:'Memegang 7 site, mengatur seluruh operasi'}];
+ {n:'Area Manager',sites:2,gaji:28e6,need:0,d:'Memegang 2 site, masing-masing dengan Site Manager'},
+ {n:'Key Account Manager',sites:4,gaji:36e6,need:78,d:'Memegang 4 site dan menjaga klien utama'},
+ {n:'Key Account Lead',sites:5,gaji:45e6,need:82,d:'Memimpin tim key account, 5 site'},
+ {n:'Operational Director',sites:7,gaji:55e6,need:85,d:'Memegang 7 site, mengatur seluruh operasi'}];
 const MG_AI_NAMES=['Rudi Hartono','Maya Kusuma','Bayu Prasetyo','Lina Wijaya','Dimas Saputra','Retno Anggraini'];
 const MG_MGR_KINDS=['poach','post','v53meet','v53k3','devsp','train','equip','bulk','ooj','svc'];
 const MG_AUTO={renew:['same','up5'],ann:['simple'],arr:['paynow'],payroll:['paynow'],comm:['sebagian','d2','tangani'],v53pk:['good'],v56tal:['tolak'],poach:['counter'],v53meet:['hadir'],v53k3:['rca']};
@@ -7741,7 +7741,7 @@ function mgStart(name){
       S=s;S.role='mgr';
       const first=mgPickStartSite();const second=mgPickStartSite([first.id]);const mine=[first,second].filter(Boolean);
       const names=MG_AI_NAMES.slice().sort(()=>R()-.5).slice(0,5);
-      S.mgr={name:name||'Manajer',lv:2,sites:mine.map(x=>x.id),ai:names.map(n=>({n,sites:[],hist:[]})),hist:[],snap:{},wealth:0,start:Math.floor(S.t/1440),last:Math.floor(S.t/1440),bad:0,lvSince:0,state:'aktif',win:false,seenIntro:false,sp:0};
+      S.mgr={name:name||'Manajer',lv:0,sites:mine.map(x=>x.id),ai:names.map(n=>({n,sites:[],hist:[]})),hist:[],snap:{},wealth:0,start:Math.floor(S.t/1440),last:Math.floor(S.t/1440),bad:0,lvSince:0,state:'aktif',win:false,seenIntro:false,sp:0};
       S.sites.forEach(x=>{if(x.status==='putus'||mine.some(m=>m.id===x.id))return;S.mgr.ai.slice().sort((a,b)=>a.sites.length-b.sites.length)[0].sites.push(x.id)});
       S.sites.forEach(x=>{S.mgr.snap[x.id]={on:x.cOn||0,late:x.cLate||0}});
       mine.forEach(x=>{mgPrepSite(x);mgSetSM(x)});
@@ -7761,7 +7761,7 @@ function mgIntro(){
   r.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mgIT"><div class="box" style="max-width:560px"><span class="eyebrow">Mode Manajer Operasional</span><h2 id="mgIT" style="font-size:24px;margin-top:4px">Cara bermain</h2>
   <div class="sec"><b>1 · Peran Anda</b><div class="small muted">Anda manajer operasional, bukan pemilik. Anda memegang beberapa site, mengatur tim, menangani komplain, dan menjaga hubungan dengan klien. Pemilik mengurus uang perusahaan, tender, dan harga kontrak.</div></div>
   <div class="sec"><b>2 · Cara dinilai</b><div class="small muted">Tiap awal bulan pemilik menilai: kualitas 25%, kepuasan klien 25%, SLA komplain 15%, pos terisi 10%, margin 15%, semangat tim 10%. Nilai A–D menentukan bonus.</div></div>
-  <div class="sec"><b>3 · Karier</b><div class="small muted">Tiga bulan berturut-turut bernilai bagus membuka promosi: Site Manager → Senior Site Manager → Area Manager → Direktur Operasional. Tiga nilai D berturut-turut berarti diberhentikan.</div></div>
+  <div class="sec"><b>3 · Karier</b><div class="small muted">Tiga bulan berturut-turut bernilai bagus membuka promosi: Area Manager → Key Account Manager → Key Account Lead → Operational Director. Tiga nilai D berturut-turut berarti diberhentikan.</div></div>
   <div class="sec"><b>4 · Mulai dari mana</b><div class="small muted">Buka tab <b>Dashboard</b>: daftar “perlu perhatian” memberi tahu apa yang harus dikerjakan. Alat kerja ada di <b>Sites</b> (komplain, kontrak), <b>Team</b> (rekrut, tempatkan, latih), dan <b>Inbox</b> (keputusan).</div></div>
   <div class="row" style="justify-content:flex-end"><button class="btn pri" id="mgOk">Mengerti, mulai bekerja</button></div></div></div>`;
   $('#mgOk').onclick=()=>{r.innerHTML='';if(M)M.seenIntro=true;try{save()}catch(e){}}
@@ -7774,7 +7774,7 @@ function rolePicker(fromGame){
   r.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="rpT"><div class="box" style="max-width:860px"><div style="text-align:center"><div class="logofull" role="img" aria-label="Logo IFM Land" style="width:180px;margin:0 auto 8px"></div><span class="eyebrow">${fromGame?'Beranda IFM Land':'IFM Land'}</span><h2 id="rpT" style="font-size:26px;margin-top:4px">${fromGame?'Pilih atau tukar peran':'Pilih peran Anda'}</h2><p class="small muted" style="margin:6px 0 0">Satu dunia, dua cara bermain. Progres tiap peran disimpan terpisah.${fromGame&&S?` ${S.role==='exp'?'Anda sedang di <b>mode jelajah</b>: pilih peran untuk mulai bermain.':'Sekarang Anda bermain sebagai <b>'+(S.role==='mgr'?'Manajer Operasional':'Pemilik')+'</b>.'}`:''}</p></div>
   <div class="grid2" style="gap:12px;margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
    <div class="card" style="display:flex;flex-direction:column;gap:8px"><div style="font-size:30px">🏢</div><b style="font-size:18px">Pemilik</b><div class="small muted" style="flex:1">Dirikan dan besarkan perusahaan facility management: modal, tender, utang, rekrutmen, ekspansi antarkota, sampai IPO.</div><div class="tiny muted">Fokus: strategi dan keuangan</div><button class="btn pri" id="rpOwn">${hasOwner?'Lanjutkan sebagai Pemilik':'Main sebagai Pemilik'}</button></div>
-   <div class="card" style="display:flex;flex-direction:column;gap:8px"><div style="font-size:30px">🦺</div><b style="font-size:18px">Manajer Operasional</b><div class="small muted" style="flex:1">Pegang site di perusahaan yang sudah berjalan: kelola tim, komplain, klien, dan SLA. Dinilai pemilik tiap bulan, naik jabatan sampai Direktur Operasional.</div><div class="tiny muted">Fokus: operasional dan karier</div>
+   <div class="card" style="display:flex;flex-direction:column;gap:8px"><div style="font-size:30px">🦺</div><b style="font-size:18px">Manajer Operasional</b><div class="small muted" style="flex:1">Pegang site di perusahaan yang sudah berjalan: kelola tim, komplain, klien, dan SLA. Dinilai pemilik tiap bulan, naik jabatan sampai Operational Director.</div><div class="tiny muted">Fokus: operasional dan karier</div>
     ${hasMgr?`<div class="tiny">Progres: <b>${esc(mgInfo)}</b></div><button class="btn pri" id="rpMgrC">Lanjutkan sebagai Manajer</button><button class="btn sm" id="rpMgrN">Karier baru…</button>`:`<input id="mgName" placeholder="Nama Anda" maxlength="24" value="${esc(own)}" aria-label="Nama Anda" style="width:100%"><button class="btn pri" id="mgGo">Mulai karier</button>`}</div>
    ${isExp()?'':`<div class="card" style="display:flex;flex-direction:column;gap:8px"><div style="font-size:30px">🧭</div><b style="font-size:18px">Jelajah</b><div class="small muted" style="flex:1">Lihat seluruh permainan lebih dulu lewat tur berpemandu. Semua fitur terbuka, tetapi hanya untuk dilihat: tidak ada transaksi dan tidak ada yang tersimpan.</div><div class="tiny muted">Fokus: mengenal fitur</div><button class="btn" id="rpExp">Mulai tur</button></div>`}
   </div>
@@ -7836,7 +7836,7 @@ function mgEnd(kind){
   const M=S.mgr;M.state=kind;S.speed=0;try{renderTop()}catch(e){}
   const r=$('#modalRoot');const avg=M.hist.length?Math.round(M.hist.reduce((a,x)=>a+x.score,0)/M.hist.length):0;
   const ttl=kind==='phk'?'Anda diberhentikan':'Karier puncak tercapai';
-  const body=kind==='phk'?`Tiga penilaian D berturut-turut. Perusahaan memutuskan mengakhiri kerja sama dengan Anda.`:`Anda mempertahankan nilai rata-rata ≥80 selama enam bulan sebagai Direktur Operasional. Pemilik mengundang Anda menjadi mitra.`;
+  const body=kind==='phk'?`Tiga penilaian D berturut-turut. Perusahaan memutuskan mengakhiri kerja sama dengan Anda.`:`Anda mempertahankan nilai rata-rata ≥80 selama enam bulan sebagai Operational Director. Pemilik mengundang Anda menjadi mitra.`;
   r.innerHTML=`<div class="modal" role="dialog" aria-modal="true"><div class="box cfbox" style="max-width:520px"><div style="font-size:42px;text-align:center">${kind==='phk'?'📦':'🏆'}</div><h2 style="font-size:24px;text-align:center">${ttl}</h2><div class="small muted" style="text-align:center">${body}</div>
   <div class="grid2">${kpi('Jabatan terakhir',MG_LV[M.lv].n)}${kpi('Lama bekerja',Math.round((Math.floor(S.t/1440)-M.start)/30)+' bulan')}${kpi('Nilai rata-rata',avg)}${kpi('Tabungan',jt(M.wealth))}</div>
   <div class="row" style="justify-content:flex-end">${kind==='tamat'?'<button class="btn" id="mgCont">Lanjut bermain</button>':''}<button class="btn pri" id="mgNew">${kind==='phk'?'Mulai karier baru':'Pilih peran lain'}</button></div></div></div>`;
