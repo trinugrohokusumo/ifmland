@@ -381,11 +381,12 @@ body.mob #body>.subrow{position:sticky;top:0;z-index:3;background:var(--surface)
 .sopc{gap:6px}.sopc.on{border-color:var(--good);box-shadow:inset 3px 0 0 var(--good)}.sopc.lk{opacity:.7}.sopwhy{background:var(--surface-2);border-radius:8px;padding:5px 8px;color:var(--ink-2)}
 .awayl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .ifmopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:6px 0}.ifmopt{border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:5px}
+#brandHome{cursor:pointer;border-radius:10px}#brandHome:hover{opacity:.85}#brandHome:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
 </style>
 
 <div class="app">
   <header class="top">
-    <div class="brand"><div class="logo" role="img" aria-label="Logo IFM Land"></div><div><b>IFM <span style="color:var(--brand2-ink)">Land</span></b><small id="coName">Mahkota Raya · Pulau Arunika</small></div></div>
+    <div class="brand" id="brandHome" role="button" tabindex="0" title="Ke beranda: pilih atau tukar peran" aria-label="Ke beranda IFM Land"><div class="logo" role="img" aria-label="Logo IFM Land"></div><div><b>IFM <span style="color:var(--brand2-ink)">Land</span></b><small id="coName">Mahkota Raya · Pulau Arunika</small></div></div>
     <button class="hdrLvl" id="hdrLvl" data-act="tab" data-v="profil" title="Level perusahaan — buka Profile"><i>★</i><span id="hdrLvlT">Level —</span></button>
     <div class="clock"><span class="d" id="clkD">—</span><span class="t" id="clkT">--:--</span></div>
     <div class="stats">
@@ -782,8 +783,8 @@ function freshState(cfg){const s={v:1,t:6*60+30,speed:10,co:{name:cfg.name,color
   return s}
 
 /* ============================ PERSISTENCE ============================ */
-function save(){if(!S||SYNC.passive)return;S.lastReal=Date.now();try{localStorage.setItem(S.ch?'ifml_ch_'+S.ch.cid:SAVE_KEY,JSON.stringify(S))}catch(e){}}
-function load(){try{const r=localStorage.getItem(SAVE_KEY);if(r){const s=JSON.parse(r);if(s&&s.v===1)return s}}catch(e){}return null}
+function save(){if(!S||SYNC.passive)return;S.lastReal=Date.now();try{localStorage.setItem(S.ch?'ifml_ch_'+S.ch.cid:(S.role==='mgr'?SAVE_KEY+'_mgr':SAVE_KEY),JSON.stringify(S))}catch(e){}}
+function load(){try{let rk='';try{rk=localStorage.getItem('ifml_role')||''}catch(e){}const r=localStorage.getItem(rk==='mgr'?SAVE_KEY+'_mgr':SAVE_KEY);if(r){const s=JSON.parse(r);if(s&&s.v===1)return s}}catch(e){}return null}
 
 /* ============================ HELPERS: GAME ============================ */
 function toast(t){if(typeof FIELD!=='undefined'&&FIELD.on){if(performance.now()-(FIELD.ua||0)<1500)toast0(t);else FIELD.info=(FIELD.info||0)+1;return}try{if(!uxToastOk(t)){uxDigest(t);return}}catch(e){}const el=document.createElement('div');el.className='toast';el.textContent=t;const tb=$('#toasts');tb.appendChild(el);while(tb.children.length>2)tb.firstChild.remove();setTimeout(()=>el.remove(),4200)}
@@ -1539,7 +1540,7 @@ function tenderFcNote(t){if(t.status!=='open'&&t.status!=='submitted')return '';
 
 /* ============================ v9: FILTER TIM ============================ */
 function timF(){S.ui.timF=Object.assign({loc:'all',role:'all'},S.ui.timF||{});return S.ui.timF}
-function timList(){const F=timF();return S.emps.filter(e=>{if(F.role!=='all'&&e.role!==F.role)return false;const s=e.siteId&&e.siteId!=='tpst'?siteOf(e.siteId):null;
+function timList(){const F=timF();return mgEmps().filter(e=>{if(F.role!=='all'&&e.role!==F.role)return false;const s=e.siteId&&e.siteId!=='tpst'?siteOf(e.siteId):null;
   if(F.loc==='all')return true;if(F.loc==='bench')return !e.siteId&&!isAM(e);if(F.loc==='hq')return isAM(e)||e.role==='rm';if(F.loc==='tpst')return e.siteId==='tpst';
   if(F.loc.startsWith('s:'))return e.siteId===F.loc.slice(2);if(F.loc.startsWith('d:'))return !!s&&bById(s.b).dist===F.loc.slice(2);return true})}
 function timFilterBar(){const F=timF();const act=S.sites.filter(s=>s.status!=='putus');const dists=[...new Set(act.map(s=>bById(s.b).dist))].sort();const cnt=f=>S.emps.filter(f).length;
@@ -2960,7 +2961,7 @@ function spawnTenders(d){const open=S.tenders.filter(t=>t.status==='open');if(op
 function bankrupt(){mail('Pengadilan Niaga','Perusahaan dinyatakan pailit','Kas negatif lebih dari 30 hari dengan kewajiban tertunggak. Anda bisa memulai perusahaan baru dari menu Perusahaan (Mulai ulang).');S.speed=0}
 
 /* ============================ PLAYER ACTIONS ============================ */
-const NAV_ACTS=new Set(['hub','tdyTog','tndF','klF','empCard','campCopy','ligaC','hhAM','amkHide','amkReset','pinCmp','autoPause','pastToggle','arrAuto','arrFund','fcSet','fcTender','fcAdd','fcOpen','timReset','chEnter','chJoin','chView','chLeave','chCode','logout','finOpen','finFilter','finHelp','toggleRelHelp','makeCode','copyCode','loadCode','toggleHelp','tab','openTender','backTender','openSite','backSite','layer','bld','readAll','copyRapor','reset','resetNo','resetYes']);
+const NAV_ACTS=new Set(['mgRole','mgHelp','hub','tdyTog','tndF','klF','empCard','campCopy','ligaC','hhAM','amkHide','amkReset','pinCmp','autoPause','pastToggle','arrAuto','arrFund','fcSet','fcTender','fcAdd','fcOpen','timReset','chEnter','chJoin','chView','chLeave','chCode','logout','finOpen','finFilter','finHelp','toggleRelHelp','makeCode','copyCode','loadCode','toggleHelp','tab','openTender','backTender','openSite','backSite','layer','bld','readAll','copyRapor','reset','resetNo','resetYes']);
 function act(a,el){if(typeof FIELD!=='undefined')FIELD.ua=performance.now();const d=el?el.dataset:{};if(!NAV_ACTS.has(a))S.stats.decisions++;
   switch(a){
   case 'arrPay':{const a=arrById(d.id);if(!a){toast('Tunggakan sudah lunas');break}if(d.k==='part'){const n=Math.floor(Math.max(0,S.cash));if(n>0)arrPay(a,n,'manual')}else arrPay(a,arrLeft(a),'manual');break}
@@ -3008,14 +3009,16 @@ function act(a,el){if(typeof FIELD!=='undefined')FIELD.ua=performance.now();cons
     const healthy=t.draft.margin>=.10&&t.draft.margin<=.22&&staff>=.9;if(healthy)S.stats.healthyBids++;
     t.bid=Object.assign(pickRoles(t.draft),{spv:t.draft.spv||0,msm:t.draft.msm||0,props:[...t.draft.props],margin:t.draft.margin,mob:t.draft.mob,top:t.draft.top,price:pr.price,cost:pr.cost,tech,at:day()});t.status='submitted';spend(250e3,'Biaya dokumen penawaran');
     toast(`Penawaran ${b.n} terkirim: ${jt(pr.price)}/bulan`);log(`Ajukan penawaran ${b.n} ${jt(pr.price)}`);checkObjectives();break}
-  case 'hire':{const c=S.cands.find(x=>x.id===d.id);if(c&&isAM(c)&&!featOk('am'))return toast(lockMsg('am'));const cost=hireCost(c);if(S.cash<cost)return toast('Kas tidak cukup');spend(cost,'Rekrut '+c.name);c.joined=day();delete c.cand;try{empX(c);c.pkwt=day()+365}catch(e){}certOnHire(c);S.emps.push(c);S.cands=S.cands.filter(x=>x!==c);startTraining(c,'induksi',true);if(isAM(c))amWelcome(c);toast(`${c.name} bergabung · induksi 1 hari`);try{amBulkSync()}catch(e){}checkObjectives();break}
+  case 'mgRole':rolePicker(true);break;
+  case 'mgHelp':mgIntro();break;
+  case 'hire':{const c=S.cands.find(x=>x.id===d.id);if(c&&isAM(c)&&!featOk('am'))return toast(lockMsg('am'));const cost=hireCost(c);if(S.cash<cost)return toast('Kas tidak cukup');spend(cost,'Rekrut '+c.name);c.joined=day();if(isMgr())c.mgOwn=1;delete c.cand;try{empX(c);c.pkwt=day()+365}catch(e){}certOnHire(c);S.emps.push(c);S.cands=S.cands.filter(x=>x!==c);startTraining(c,'induksi',true);if(isAM(c))amWelcome(c);toast(`${c.name} bergabung · induksi 1 hari`);try{amBulkSync()}catch(e){}checkObjectives();break}
   case 'interview':{const c=S.cands.find(x=>x.id===d.id);c.interviewed=true;const cf=(c.fake||[]).length?` · sertifikat ${c.fake.map(k=>CERTS[k].s).join(', ')} tidak valid`:(c.claim||[]).length?` · sertifikat terverifikasi`:'';toast(`Wawancara ${c.name}: ${c.trait?c.trait:'tidak ada sifat menonjol'}${cf}`);break}
-  case 'bulk':{const n=clamp(Math.round(+(d.n||$('#bulkN').value)||5),1,50);const role=d.role||$('#bulkRole').value;const cost=n*bulkFee();if(S.cash<cost)return toast('Kas tidak cukup');spend(cost,`Rekrut ${n} ${ROLES[role].n} via yayasan`);const bc=($('#bulkCity')||{}).value||'jkt';S.ui.bulkCity=bc;for(let i=0;i<n;i++){const e=localize(newEmp(role,.8),bc);e.joined=day();S.emps.push(e);startTraining(e,'induksi',true)}toast(`${n} ${ROLES[role].n} bergabung dari yayasan penyalur`);checkObjectives();break}
+  case 'bulk':{const n=clamp(Math.round(+(d.n||$('#bulkN').value)||5),1,50);const role=d.role||$('#bulkRole').value;const cost=n*bulkFee();if(S.cash<cost)return toast('Kas tidak cukup');spend(cost,`Rekrut ${n} ${ROLES[role].n} via yayasan`);const bc=($('#bulkCity')||{}).value||'jkt';S.ui.bulkCity=bc;for(let i=0;i<n;i++){const e=localize(newEmp(role,.8),bc);e.joined=day();if(isMgr())e.mgOwn=1;S.emps.push(e);startTraining(e,'induksi',true)}toast(`${n} ${ROLES[role].n} bergabung dari yayasan penyalur`);checkObjectives();break}
   case 'train':{const e=S.emps.find(x=>x.id===d.id);const k=d.mod||$('#tr_'+e.id).value;if(!k)return;const tr=TRAININGS[k];if(S.cash<trCost(tr))return toast('Kas tidak cukup');spend(trCost(tr),`Pelatihan ${tr.n} — ${e.name}`);startTraining(e,k);toast(`${e.name} ikut ${tr.n} (${trDays(tr)} hari)`);break}
   case 'raise':{const e=S.emps.find(x=>x.id===d.id);e.wage=Math.round(e.wage*1.05);e.moral=clamp(e.moral+10,0,100);toast(`Gaji ${e.name} naik 5%`);break}
   case 'fire':{const e=S.emps.find(x=>x.id===d.id);spend(e.wage,`Kompensasi akhir kontrak ${e.name}`);S.emps=S.emps.filter(x=>x!==e);S.emps.forEach(x=>{if(x.siteId===e.siteId)x.moral=clamp(x.moral-3,0,100)});toast(`${e.name} diberhentikan dengan kompensasi 1 bulan upah`);break}
   case 'assign':{const s=siteOf(d.site);const role=d.role;const sc_=siteCity(s);const e=S.emps.find(x=>!x.siteId&&x.role===role&&x.status!=='resign'&&!needMess(x,sc_))||S.emps.find(x=>!x.siteId&&x.role===role&&x.status!=='resign');if(!e)return toast(`Tidak ada ${ROLES[role].n} di standby. Rekrut di tab Team.`);e.siteId=s.id;toast(`${e.name} ditugaskan ke ${bById(s.b).n}`);break}
-  case 'autoAssign':{const s=siteOf(d.site);let n=0;FROLES.forEach(r=>{let need=s.req[r]-empsAt(s,r).length;while(need>0){const e=S.emps.find(x=>!x.siteId&&x.role===r);if(!e)break;e.siteId=s.id;need--;n++}});['supervisor','sm'].forEach(r=>{let need=siteShort(s,r);while(need>0){const e=S.emps.find(x=>!x.siteId&&x.role===r&&!inTraining(x));if(!e)break;e.siteId=s.id;need--;n++}});let x=0;if(featOk('xf'))POSTS.forEach(r=>{let need=(s.req[r]||0)-empsAt(s,r).length;while(need>0){const c=xfBest(s,r);if(!c||c.f<.7)break;c.e.siteId=s.id;setPost(c.e,r,'temp');need--;x++}});toast(n||x?`${n} orang ditugaskan${x?`, ${x} lintas fungsi sementara (kecocokan ≥ 70%)`:''}`:'Standby kosong untuk peran yang kurang');break}
+  case 'autoAssign':{const s=siteOf(d.site);let n=0;FROLES.forEach(r=>{let need=s.req[r]-empsAt(s,r).length;while(need>0){const e=mgEmps().find(x=>!x.siteId&&x.role===r);if(!e)break;e.siteId=s.id;need--;n++}});['supervisor','sm'].forEach(r=>{let need=siteShort(s,r);while(need>0){const e=mgEmps().find(x=>!x.siteId&&x.role===r&&!inTraining(x));if(!e)break;e.siteId=s.id;need--;n++}});let x=0;if(featOk('xf'))POSTS.forEach(r=>{let need=(s.req[r]||0)-empsAt(s,r).length;while(need>0){const c=xfBest(s,r);if(!c||c.f<.7)break;c.e.siteId=s.id;setPost(c.e,r,'temp');need--;x++}});toast(n||x?`${n} orang ditugaskan${x?`, ${x} lintas fungsi sementara (kecocokan ≥ 70%)`:''}`:'Standby kosong untuk peran yang kurang');break}
   case 'unassign':{const e=S.emps.find(x=>x.id===d.id);e.siteId=null;break}
   case 'moveEmp':{const e=S.emps.find(x=>x.id===d.id);const v0=d.v!=null?d.v:$('#mv_'+e.id).value;const [v,pp]=(v0||'').split('|');e.siteId=v||null;if(pp){const lk=xfLock(e,pp);if(lk){toast(lk);break}setPost(e,pp,'temp');break}if(v==='tpst'&&e.role!=='operator')setPost(e,'operator','temp');else if(e.post){const s2=v&&v!=='tpst'?siteOf(v):null;if(!s2||!s2.req[e.post])setPost(e,null)}break}
   case 'postSet':{const e=S.emps.find(x=>x.id===d.id);if(!e)break;if(d.v==='own'){setPost(e,null);toast(`${e.name} kembali ke pos ${ROLES[e.role].n}`);break}const [mode,post]=d.v.split(':');const lk=xfLock(e,post);if(lk)return toast(lk);if(mode==='perm'&&fitOf(e,post)<.7)return toast('Alih fungsi butuh kecocokan minimal 70%');setPost(e,post,mode);if(mode!=='perm')toast(`${e.name} mengisi pos ${ROLES[post].n} sementara s.d. ${dstr(e.postUntil,1)}`);break}
@@ -3669,7 +3672,7 @@ const TABS=[['ringkas','Dashboard'],['kampanye','Campaign'],['tender','Tender'],
 function renderTop(){if(!S)return;try{campBarUpd()}catch(e){}$('#coName').textContent=S.ch?`${S.co.name} · Challenge: ${S.ch.name}`:`${S.co.name} · Mahkota Raya${SYNC.on?' · tersinkron':''}`;const d=day();$('#clkD').textContent=dstr(d);$('#clkT').textContent=hm(S.t);
   const c=$('#stCash');c.textContent=jt(S.cash);c.classList.toggle('neg',S.cash<0);$('#stRep').textContent=Math.round(S.rep);$('#stGreen').textContent=S.green;
   $('#stSites').textContent=S.sites.filter(s=>s.status==='aktif'||s.status==='mobilisasi').length;$('#stEmp').textContent=S.emps.length;
-  {const cur=tierNow(),t=TIERS[cur-1];$('#hdrLvlT').textContent=`Level ${cur} · ${t?t.n:''}`;const bn=S.inbox?S.inbox.filter(x=>!x.read).length:0;const be=$('#hdrBellN');be.textContent=bn>99?'99+':bn;be.hidden=!bn}
+  {const cur=tierNow(),t=TIERS[cur-1];$('#hdrLvlT').textContent=`${isMgr()?MG_LV[S.mgr.lv].n:'Level '+cur+' · '+(t?t.n:'')}`;const bn=S.inbox?S.inbox.filter(x=>!x.read).length:0;const be=$('#hdrBellN');be.textContent=bn>99?'99+':bn;be.hidden=!bn}
   document.querySelectorAll('.speed button').forEach(b=>b.classList.toggle('on',+b.dataset.speed===S.speed));$('.speed').style.display=S.ch?'none':'';
   $('#lgCo').style.background=S.co.color;
   // HUD
@@ -3687,14 +3690,14 @@ function renderTop(){if(!S)return;try{campBarUpd()}catch(e){}$('#coName').textCo
   html+=cityPills();if(wk&&(dow(d)===6||m<11*60))html+=`<span class="pill"><i></i>${wk}</span>`;
   if($('#hud').innerHTML!==html)$('#hud').innerHTML=html;
   const unread=S.inbox.filter(x=>!x.read).length;const openC=S.sites.reduce((a,s)=>a+s.cmps.filter(c=>!c.done).length,0);const openT=S.tenders.filter(t=>t.status==='open').length;
-  const tabsHtml=TABS.filter(([k])=>(k!=='am'||roleAllowed('am'))&&(k!=='admin'||GATE.isAdmin)).map(([k,n])=>{let b='';if(k==='inbox'){const ic_=inbCounts();b=ic_.need||''}if(k==='profil'&&S.pr&&S.pr.newN)b=S.pr.newN;if(k==='am'&&amPending().length)b=amPending().length;if(k==='site'&&openC)b=openC;if(k==='tender'&&openT)b='';const lk_=uxTabLocked(k);return `<button class="tab ${S.ui.tab===k?'on':''} ${lk_?'lk':''}" data-act="tab" data-v="${k}" data-bar="1" role="tab" aria-label="${esc(n)}" title="${esc(lk_?n+' — '+uxTabWhy(k):n)}"><span class="tabI" aria-hidden="true">${TAB_IC[k]||'•'}</span><span class="tabL">${TAB_SHORT[k]||n}</span>${lk_?'<span class="tlk" aria-hidden="true">🔒</span>':''}${(S.ui.newTabs||[]).includes(k)?'<span class="newdot"></span>':''}${b?`<span class="badge">${b}</span>`:k==='tender'&&openT?`<span class="badge acc">${openT}</span>`:''}</button>`}).join('')+'<button class="tab" data-ux="dict" title="Glossary istilah FM" aria-label="Glossary"><span class="tabI" aria-hidden="true">📖</span><span class="tabL">Glossary</span></button>';{const th=hubOn()?hubTabsHtml():tabsHtml;if(th!==renderTop.last){renderTop.last=th;const te=$('#tabs');te.innerHTML=th;te.classList.toggle('hubmode',hubOn())}}}
+  const tabsHtml=TABS.filter(([k])=>mgTabOk(k)&&(k!=='am'||roleAllowed('am'))&&(k!=='admin'||GATE.isAdmin)).map(([k,n])=>{let b='';if(k==='inbox'){const ic_=inbCounts();b=ic_.need||''}if(k==='profil'&&S.pr&&S.pr.newN)b=S.pr.newN;if(k==='am'&&amPending().length)b=amPending().length;if(k==='site'&&openC)b=openC;if(k==='tender'&&openT)b='';const lk_=uxTabLocked(k);return `<button class="tab ${S.ui.tab===k?'on':''} ${lk_?'lk':''}" data-act="tab" data-v="${k}" data-bar="1" role="tab" aria-label="${esc(n)}" title="${esc(lk_?n+' — '+uxTabWhy(k):n)}"><span class="tabI" aria-hidden="true">${TAB_IC[k]||'•'}</span><span class="tabL">${TAB_SHORT[k]||n}</span>${lk_?'<span class="tlk" aria-hidden="true">🔒</span>':''}${(S.ui.newTabs||[]).includes(k)?'<span class="newdot"></span>':''}${b?`<span class="badge">${b}</span>`:k==='tender'&&openT?`<span class="badge acc">${openT}</span>`:''}</button>`}).join('')+'<button class="tab" data-ux="dict" title="Glossary istilah FM" aria-label="Glossary"><span class="tabI" aria-hidden="true">📖</span><span class="tabL">Glossary</span></button>';{const th=hubOn()?hubTabsHtml():tabsHtml;if(th!==renderTop.last){renderTop.last=th;const te=$('#tabs');te.innerHTML=th;te.classList.toggle('hubmode',hubOn())}}}
 function renderLayers(){const L=S.ui.layers;const n={traffic:'Lalu lintas',transit:'Transportasi umum',people:'Orang',waste:'Sampah',staff:'Tim Anda',rival:'Kompetitor'};$('#layers').innerHTML=`<button class="jwbtn" data-jw="open" title="Peta Pulau Arunika (J)">🗺️ Peta Pulau</button>`+Object.keys(n).map(k=>`<button class="${L[k]?'on':''}" data-act="layer" data-k="${k}">${n[k]}</button>`).join('');const lr=$('#lgRiv');if(lr){lr.style.display=L.rival?'contents':'none';if(L.rival&&mkOn())lr.innerHTML=RIV.filter(x=>mkLive(x.id)).map(x=>`<span><i style="background:${x.col};height:8px;width:8px"></i>${esc(S.mk.r[x.id].sn)}</span>`).join('')+`<span><i style="background:${RIV_LOK.col};height:8px;width:8px"></i>Vendor lokal</span>`}}
 
 /* ============================ UI: PANELS ============================ */
 let lastPanel=0,lastPanelHtml='',panelBusyUntil=0;
 function renderPanel(force){if(!S)return;if(!force&&CONFIRM_OPEN)return;const now=performance.now();if(!force&&now-lastPanel<700)return;
   const ae=document.activeElement;if(!force&&ae&&$('#body').contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))return;if(!force&&now<panelBusyUntil)return;
-  lastPanel=now;dirty=false;const f={ringkas:pRingkas,tender:pTender,site:pSite,tim:pTim,hijau:pHijau,uang:pUang,pt:()=>denahHtml()+stokHtml()+ethCard()+pPT(),profil:pProfil,inbox:pInbox,rapor:pRapor,gedung:pGedung,klien:pKlien,am:pAM,challenge:pChallenge,admin:pAdmin,liga:pLiga,kampanye:pKampanye,sop:pSop}[S.ui.tab]||pRingkas;
+  lastPanel=now;dirty=false;if(isMgr()&&!mgTabOk(S.ui.tab))S.ui.tab='ringkas';const f={ringkas:pRingkas,tender:pTender,site:pSite,tim:pTim,hijau:pHijau,uang:pUang,pt:()=>denahHtml()+stokHtml()+ethCard()+pPT(),profil:pProfil,inbox:pInbox,rapor:pRapor,gedung:pGedung,klien:pKlien,am:pAM,challenge:pChallenge,admin:pAdmin,liga:pLiga,kampanye:pKampanye,sop:pSop}[S.ui.tab]||pRingkas;
   const html=uxWrapPanel(f());if(html===lastPanelHtml&&!force){return}lastPanelHtml=html;const sy=$('#body').scrollTop;$('#body').innerHTML=html;try{glWrap($('#body'))}catch(e){console.error(e)}try{applyCollapse()}catch(e){console.error(e)}$('#body').scrollTop=sy;renderTop();drawSparks()}
 function kpi(l,v,cls){return `<div class="kpi"><span>${l}</span><b class="${cls||''}">${v}</b></div>`}
 function bar(v,cls){return `<div class="bar ${cls||''}"><i style="width:${clamp(v,0,100)}%"></i></div>`}
@@ -3702,7 +3705,8 @@ function qcls(q){return q>=70?'q':q>=50?'w':'c'}
 function sk(v){return Math.round(v*5)}
 function satPct(s){return Math.round((s-1)*25)}
 function starStr(s){const f=Math.round(s);return '★'.repeat(f)+'☆'.repeat(5-f)}
-function pRingkas(){const o=OBJ[S.obj];const act=S.sites.filter(s=>s.status==='aktif');const openC=S.sites.reduce((a,s)=>a+s.cmps.filter(c=>!c.done).length,0);
+function pRingkas(){if(isMgr())return pMgr();return `<div class="row" style="justify-content:flex-end"><button class="btn sm" data-act="mgRole" title="Pilih main sebagai Pemilik atau Manajer Operasional">🔁 Ganti peran</button></div>`+pRingkas0()}
+function pRingkas0(){const o=OBJ[S.obj];const act=S.sites.filter(s=>s.status==='aktif');const openC=S.sites.reduce((a,s)=>a+s.cmps.filter(c=>!c.done).length,0);
   const recv=S.invoices.filter(i=>!i.paid).reduce((a,i)=>a+i.amt+i.ppn-i.pph,0);const pay=payrollMonthly();
   const nextPay=(()=>{let d=day();while(dom(d)!==25)d++;return d})();
   const proj=S.cash+S.invoices.filter(i=>!i.paid&&i.due<=nextPay).reduce((a,i)=>a+i.amt+i.ppn-i.pph,0)-pay-arrTotal();
@@ -3789,13 +3793,14 @@ document.addEventListener('change',e=>{const t=e.target;if(!S||!t||!t.dataset)re
   if(t.dataset.bselrole){const r=t.value;if(!r)return;S.emps.filter(x=>!x.siteId&&!isAM(x)&&x.role===r).forEach(x=>BSEL[x.id]=1);renderPanel(true)}},true);
 /* ============ v75: TAMPILAN RINGKAS — 5 kelompok menu, Tugas Hari Ini, notifikasi 3 tingkat ============ */
 function hubOn(){return !!S&&!UXS.full}
-function hubList(){return [
+function hubList(){const L=[
  {k:'home',n:'Home',ic:'🏠',d:'Ringkasan, surat masuk, dan Campaign',tabs:['ringkas','inbox','kampanye']},
  {k:'biz',n:'Business',ic:'💼',d:'Tender, klien, dan persaingan',tabs:['tender','klien','liga']},
  {k:'ops',n:'Operations',ic:'🛠️',d:'Site, tim, SOP otomatis, Area Manager, sampah',tabs:['site','tim','sop','am','hijau']},
  {k:'co',n:'Company',ic:'🏛️',d:'Keuangan dan perusahaan',tabs:['uang','pt']},
- {k:'pro',n:'Progress',ic:'🏆',d:'Level, scorecard, challenge',tabs:['profil','rapor','challenge','admin']}]}
-function hubTabVis(k){return (k!=='am'||roleAllowed('am'))&&(k!=='admin'||GATE.isAdmin)}
+ {k:'pro',n:'Progress',ic:'🏆',d:'Level, scorecard, challenge',tabs:['profil','rapor','challenge','admin']}];return isMgr()?L.filter(h=>h.tabs.some(mgTabOk)):L}
+function hubTabVis(k){return mgTabOk(k)&&(k!=='am'||roleAllowed('am'))&&(k!=='admin'||GATE.isAdmin)}
+function mgTabOk(k){return !isMgr()||['ringkas','inbox','site','tim','sop'].includes(k)}
 function hubOf(k){if(k==='gedung')return 'biz';const H=hubList().find(h=>h.tabs.includes(k));return H?H.k:'home'}
 var UX_WANT=null;
 function hubTarget(hk){const H=hubList().find(h=>h.k===hk);if(!H)return null;const L=H.tabs.filter(hubTabVis);if(UX_WANT&&S.tut&&S.tut.on&&L.includes(UX_WANT)&&!uxTabLocked(UX_WANT))return UX_WANT;const last=(S.ui.hubLast||{})[hk];if(last&&L.includes(last)&&!uxTabLocked(last))return last;return L.find(k=>!uxTabLocked(k))||null}
@@ -3830,10 +3835,10 @@ function tdyGet(){if(!S)return null;const d=day();const nw=performance.now();if(
   return T}
 function tdyBtn(x,cls){const b=x.btn;return `<button class="btn sm ${cls||''}" data-act="${b[0]}" ${b[0]==='tab'?`data-v="${b[1]}"`:`data-id="${b[1]}"`}>${b[2]}</button>`}
 function tdyRows(T){return T.it.map(x=>`<div class="tdyr ${x.done?'done':''} ${x.u>=85&&!x.done?'crit':''}"><span class="tdyc">${x.done?'✓':''}</span><span class="tdyt"><b>${x.t}</b>${x.done?'':`<div class="tiny muted">${esc(x.why||'')}</div>`}</span>${x.done?'':tdyBtn(x,x===T.it.find(y=>!y.done)?'pri':'')}</div>`).join('')}
-function tdyCard(){if(!S||S.over||(S.tut&&S.tut.on))return uxNextCard();const T=tdyGet();if(!T||!T.it.length)return '';const dn=T.it.filter(x=>x.done).length;
+function tdyCard(){if(!S||isMgr()||S.over||(S.tut&&S.tut.on))return uxNextCard();const T=tdyGet();if(!T||!T.it.length)return '';const dn=T.it.filter(x=>x.done).length;
   return `<div class="card tdy full"><div class="spread"><b>📋 Tugas hari ini</b><span class="tiny mono">${dn}/${T.it.length} selesai</span></div>${bar(dn/T.it.length*100,'q')}${dn===T.it.length?`<details class="tdyall"><summary class="tiny muted" style="cursor:pointer;padding:6px 0">✅ Semua tugas selesai · lihat rincian</summary>${tdyRows(T)}</details>`:tdyRows(T)}
    <div class="row tiny" style="justify-content:space-between;gap:6px"><span class="muted">Daftar dibuat tiap pagi dari hal paling mendesak. Selesai = tercentang otomatis.</span><button class="btn sm" data-act="autoPause" title="Jeda otomatis saat krisis">${S.ui.autoPause===false?'Jeda otomatis: mati':'⏸ Jeda otomatis saat krisis'}</button></div></div>`}
-function tdyStrip(){if(!S||S.over||(S.tut&&S.tut.on))return '';const T=tdyGet();if(!T||!T.it.length)return '';const dn=T.it.filter(x=>x.done).length;const nx=T.it.find(x=>!x.done);const op=!!S.ui.tdyOpen;
+function tdyStrip(){if(!S||isMgr()||S.over||(S.tut&&S.tut.on))return '';const T=tdyGet();if(!T||!T.it.length)return '';const dn=T.it.filter(x=>x.done).length;const nx=T.it.find(x=>!x.done);const op=!!S.ui.tdyOpen;
   return `<div class="tdy strip ${op?'open':''}"><div class="tdyh"><button class="tdytg" data-act="tdyTog" aria-expanded="${op}">${op?'▾':'▸'} 📋 <b>Tugas hari ini</b> <span class="mono">${dn}/${T.it.length}</span>${nx?` <span class="tdynx">· ${nx.t}</span>`:' · ✅ semua selesai'}</button>${nx&&!op?tdyBtn(nx,'pri'):''}</div>${op?tdyRows(T):''}</div>`}
 function uxWrapPanel(html){if(!hubOn())return html;try{S.ui.hubLast=S.ui.hubLast||{};if(S.ui.tab!=='gedung')S.ui.hubLast[hubOf(S.ui.tab)]=S.ui.tab;
   if(!UXS.hubSeen){UXS.hubSeen=1;try{uxsSave()}catch(e){}setTimeout(()=>{try{toast('Tampilan baru: menu dikelompokkan jadi 5 + Tugas Hari Ini. Ingin tampilan lama? ⚙ → Tampilan Lengkap')}catch(e){}},400)}
@@ -4001,7 +4006,7 @@ function bidSummary(t,pr){const r=pr.price/t.hps;const warn=pr.price<t.hps*.8?['
   return `<div class="grid2" style="margin-top:6px">${kpi('Harga per bulan',jt(pr.price))}${kpi('Tagihan + PPN 11%',jt(pr.price*1.11))}${kpi(`Nilai ${t.cMonths||12} bulan`,jt(pr.price*(t.cMonths||12)))}${kpi('Laba kotor/bln',jt(pr.mg))}</div><div class="row small" style="margin-top:6px"><span class="chip ${warn[0]}">${warn[1]}</span><span class="muted">Rasio terhadap HPS: <b class="mono">${Math.round(r*100)}%</b> (HPS ${t.status==='open'?'dirahasiakan':'terbuka'})</span></div>`}
 
 function pSite(){if(S.ui.site){const s=siteOf(S.ui.site);if(s)return siteDetail(s)}
-  const list=S.sites.filter(s=>s.status!=='putus');const past=S.sites.filter(s=>s.status==='putus'&&!isClient(s.b)).sort((a,b)=>(b.endDay||b.cEnd||0)-(a.endDay||a.cEnd||0)).filter((s,i,a)=>a.findIndex(x=>x.b===s.b)===i);
+  const list=S.sites.filter(s=>s.status!=='putus'&&mgMine(s));const past=S.sites.filter(s=>s.status==='putus'&&!isClient(s.b)&&mgMine(s)).sort((a,b)=>(b.endDay||b.cEnd||0)-(a.endDay||a.cEnd||0)).filter((s,i,a)=>a.findIndex(x=>x.b===s.b)===i);
   return `<div class="sec"><h3>Site & kontrak</h3>${list.length>3?sitesToolbar(list):''}${sitesFilterSort(list.slice()).map(s=>{const b=bById(s.b);const oc=s.cmps.filter(c=>!c.done).length;const staff=empsAt(s).length;const need=siteNeed(s);
     return `<div class="card click" data-act="openSite" data-id="${s.id}"><div class="spread"><b>${b.n}</b><span class="row">${s.sp?`<span class="chip crit">SP${s.sp}</span>`:''}${kontrakChip(s)}${s.ended?'':`<span class="chip ${s.status==='aktif'?'good':s.status==='mobilisasi'?'data':'crit'}">${s.status}</span>`}</span></div>
     <div class="spread small"><span>Kualitas</span><span class="mono">${Math.round(s.q)}</span></div>${bar(s.q,qcls(s.q))}
@@ -4028,8 +4033,8 @@ function siteDetail(s){const b=bById(s.b);const open=s.cmps.filter(c=>!c.done);c
   <div class="row">${['pilah','bank'].filter(k=>!s.props.includes(k)).map(k=>`<button class="btn sm" data-act="addProp" data-site="${s.id}" data-k="${k}">+ ${PROPOSALS[k].n}</button>`).join('')}</div></div>`:''}
   <div class="sec"><h3>Kualitas 30 hari</h3><canvas class="spark" id="sparkQ" data-site="${s.id}" width="600" height="56"></canvas></div>`}
 
-function pTim(){const bench=S.emps.filter(e=>!e.siteId);const avgM=S.emps.length?Math.round(S.emps.reduce((a,e)=>a+e.moral,0)/S.emps.length):0;const hireCost=hireFee('cleaner');
-  const siteOpts=e=>{const act=S.sites.filter(s=>s.status==='aktif'||s.status==='mobilisasi');const nm=s=>(kotaById(siteCity(s))||{ic:''}).ic+' '+bById(s.b).n;const role=e.role;const mgr=isAM(e)||role==='supervisor'||role==='sm';
+function pTim(){const EM_=mgEmps();const bench=EM_.filter(e=>!e.siteId);const avgM=EM_.length?Math.round(EM_.reduce((a,e)=>a+e.moral,0)/EM_.length):0;const hireCost=hireFee('cleaner');
+  const siteOpts=e=>{const act=S.sites.filter(s=>(s.status==='aktif'||s.status==='mobilisasi')&&mgMine(s));const nm=s=>(kotaById(siteCity(s))||{ic:''}).ic+' '+bById(s.b).n;const role=e.role;const mgr=isAM(e)||role==='supervisor'||role==='sm';
     const short=(s,r)=>siteShort(s,r);const isMg=role==='supervisor'||role==='sm';
     const need=act.filter(s=>short(s,role)>0).sort((a,b)=>short(b,role)-short(a,role));
     const cross=mgr||!featOk('xf')?[]:act.flatMap(s=>POSTS.filter(r=>r!==role&&short(s,r)>0&&!xfLock(e,r)&&fitOf(e,r)>=.5).map(r=>({s,r,n:short(s,r),f:fitOf(e,r)}))).sort((a,b)=>b.f-a.f||b.n-a.n).slice(0,8);
@@ -4043,10 +4048,10 @@ function pTim(){const bench=S.emps.filter(e=>!e.siteId);const avgM=S.emps.length
     ${cross.length?`<optgroup label="Lintas fungsi sementara (pos kosong)">${cross.map(x=>o(x.s.id+'|'+x.r,`${nm(x.s)} · pos ${ROLES[x.r].n} kurang ${x.n} · cocok ${Math.round(x.f*100)}%`)).join('')}</optgroup>`:''}
     ${rest.length?`<optgroup label="Site lain">${rest.map(s=>o(s.id,`${nm(s)} · ${isMg?(()=>{const st=siteStaffN(s),rc=mgRec(st),has=empsAt(s,role).length;const rec=role==='sm'?rc.msm:rc.spv;return (has?`sudah ${has} ${ROLES[role].n}`:rec?`disarankan (${st} staf)`:`opsional (${st} staf)`)+(mgNeedRole(s,role)?' · di kontrak':' · biaya sendiri')})():s.req[role]?`${ROLES[role].n} lengkap`:`tidak ada pos ${ROLES[role].n}`}`)).join('')}</optgroup>`:''}
     ${tpOk?`<optgroup label="TPST 3R">${o('tpst',`TPST 3R · ${tpShort?`kurang ${tpShort} operator`:'operator lengkap'}${role!=='operator'?` · cocok ${fitPct(e,'operator')}%`:''}`)}</optgroup>`:''}</select>`};
-  const gaps=S.sites.filter(s=>s.status==='aktif'||s.status==='mobilisasi').map(s=>({s,g:GAP_ROLES().filter(r=>siteShort(s,r)>0).map(r=>`${siteShort(s,r)} ${ROLES[r].n}${r==='supervisor'||r==='sm'?' on-site (kontrak)':''}`)})).filter(x=>x.g.length);
+  const gaps=S.sites.filter(s=>(s.status==='aktif'||s.status==='mobilisasi')&&mgMine(s)).map(s=>({s,g:GAP_ROLES().filter(r=>siteShort(s,r)>0).map(r=>`${siteShort(s,r)} ${ROLES[r].n}${r==='supervisor'||r==='sm'?' on-site (kontrak)':''}`)})).filter(x=>x.g.length);
   const gapHtml=gaps.length?`<div class="card relcard small"><b>Pos kosong saat ini</b>${gaps.map(x=>`<div>${esc(bById(x.s.b).n)}: <span class="warn-t">kurang ${x.g.join(', ')}</span></div>`).join('')}<div class="tiny muted">Pilih penugasan di kolom Penugasan: site yang kekurangan peran orang itu tampil paling atas, lalu pos lintas fungsi yang cocok. Supervisor & Site Manager adalah orang site: tempatkan lewat kolom Penugasan. Rekomendasi: ≤10 staf cukup Leader · 11–30 + Supervisor · >30 + Site Manager (opsional, sesuai penawaran & kesepakatan klien).</div></div>`:''
-  return `${S.ui.help?attrHelp():''}<div class="grid2">${kpi('Karyawan',S.emps.length)}${kpi('Standby (belum ditugaskan)',bench.length)}${kpi('Attitude rata-rata',avgM||'—')}${kpi('Gaji/bulan',jt(payrollMonthly()))}</div>
-  <div class="sec">${hrCard()}</div>
+  return `${S.ui.help?attrHelp():''}<div class="grid2">${kpi('Karyawan',EM_.length)}${kpi('Standby (belum ditugaskan)',bench.length)}${kpi('Attitude rata-rata',avgM||'—')}${kpi('Gaji/bulan',jt(isMgr()?EM_.reduce((a,e)=>a+e.wage,0):payrollMonthly()))}</div>
+  ${isMgr()?'':`<div class="sec">${hrCard()}</div>`}
   <div class="sec"><div class="spread"><h3>Kandidat minggu ini <button class="qm" data-act="toggleHelp" aria-label="Arti Skill, Green Skill, Attitude, Disiplin">?</button></h3><span class="tiny muted">Rekrut langsung ${jt(hireCost)} · yayasan ${jt(bulkFee())} · kandidat baru tiap hari, lamaran berlaku 5 hari</span></div>
   ${S.cands.map(c=>`<div class="card"><div class="spread"><b><a href="#" data-act="empCard" data-id="${c.id}">${c.name}</a>${c.interviewed?' '+empStars(c):''}</b><span>${c.hh?'<span class="chip acc">via headhunter</span> ':''}${cityChip(c)}<span class="chip ${isAM(c)?'data':''}">${ROLES[c.role].n}${isAM(c)?' · '+c.style:''}</span></span></div>
    <div class="row tiny muted"><span>Skill ${c.interviewed?`<b class="mono">${sk(c.kerja)}</b>`:`<span class="mono">${sk(Math.max(1,c.kerja-3))}–${sk(Math.min(20,c.kerja+3))}</span>`}</span><span>Green Skill ${c.interviewed?`<b class="mono">${sk(c.hijau)}</b>`:'?'}</span><span>Disiplin ${c.interviewed?c.disiplin:'?'}</span><span>${c.home} · ${c.commute}${c.at!=null?` · melamar ${day()-c.at===0?'hari ini':(day()-c.at)+' hari lalu'}`:''}</span>${c.interviewed?`<span class="chip ${c.trait==='Sering Telat'||c.trait==='Pemicu Konflik'?'warn':'acc'}">${c.trait||'tanpa sifat menonjol'}</span>`:''}</div>${candCertRow(c)}
@@ -4180,7 +4185,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!S)return;
   if(t.dataset.bind==='margin')renderPanel(true)});
 /* ============================ CONFIRMATION ============================ */
 let CONFIRM_OPEN=false;
-const NO_CONFIRM=new Set(['sopT','hub','tdyTog','tndF','klF','empCard','stokRush','campCopy','ligaC','hhAM','amkHide','amkReset','fieldGo','pinCmp','autoPause','pastToggle','arrAuto','arrFund','fcSet','fcTender','fcAdd','fcOpen','timReset','chEnter','chJoin','chView','chLeave','chCode','logout','finOpen','finFilter','finHelp','toggleRelHelp','makeCode','copyCode','toggleHelp','tab','openTender','backTender','openSite','backSite','layer','bld','readAll','copyRapor','bidStep','bidProp']);
+const NO_CONFIRM=new Set(['mgRole','mgHelp','sopT','hub','tdyTog','tndF','klF','empCard','stokRush','campCopy','ligaC','hhAM','amkHide','amkReset','fieldGo','pinCmp','autoPause','pastToggle','arrAuto','arrFund','fcSet','fcTender','fcAdd','fcOpen','timReset','chEnter','chJoin','chView','chLeave','chCode','logout','finOpen','finFilter','finHelp','toggleRelHelp','makeCode','copyCode','toggleHelp','tab','openTender','backTender','openSite','backSite','layer','bld','readAll','copyRapor','bidStep','bidProp']);
 function request(a,d){if(typeof FIELD!=='undefined')FIELD.ua=performance.now();if(S&&S.over&&!NAV_ACTS.has(a)){toast('Perusahaan sudah pailit. Mulai perusahaan baru dari Dashboard.');return}if(!NAV_ACTS.has(a)&&!syncCan())return;if(!chGuard(a))return;if(NO_CONFIRM.has(a)){act(a,{dataset:d});return}
   if(a==='train'){d.mod=($('#tr_'+d.id)||{}).value;if(!d.mod)return toast('Pilih jenis pelatihan dulu di daftar "Latih…"')}
   if(a==='bulk'&&!d.role){d.n=$('#bulkN').value;d.role=$('#bulkRole').value}
@@ -5164,7 +5169,7 @@ async function syncInit(){if(!window.claude||typeof window.claude.use!=='functio
 async function syncAdopt(c){const s=await readSaveCode(c.code);$('#modalRoot').innerHTML='';s.sync={rev:c.rev,t:s.t};SYNC.rev=c.rev;SYNC.revs[slotOf(s)]=c.rev;applyLoaded(s);S.sync={rev:c.rev,t:S.t};await syncTakeLock();save();SYNC.status='aktif';SYNC.at=Date.now()}
 async function syncTakeLock(){if(!SYNC.lockRef)return;await SYNC.lockRef.set({holder:SYNC.dev,at:Date.now()});SYNC.passive=false;hidePassive();tabClaim()}
 function syncListen(){if(SYNC.unsub||!SYNC.lockRef)return;SYNC.unsub=SYNC.lockRef.onSnapshot(snap=>{const d=snap.exists?snap.data():null;if(d&&d.holder&&d.holder!==SYNC.dev&&!SYNC.passive)goPassive('dev')},()=>{SYNC.unsub=null})}
-async function syncPush(force){if(!SYNC.on||SYNC.passive||SYNC.busy||!S||!SYNC.db)return;const S0=S,slot=slotOf(S0),ref=curRef(S0);const now=Date.now();if(!force&&now-SYNC.lastPush<(sbOn()?60000:30000)&&!(SYNC.soon&&now>=SYNC.soon))return;
+async function syncPush(force){if(!SYNC.on||SYNC.passive||SYNC.busy||!S||!SYNC.db||S.role==='mgr')return;const S0=S,slot=slotOf(S0),ref=curRef(S0);const now=Date.now();if(!force&&now-SYNC.lastPush<(sbOn()?60000:30000)&&!(SYNC.soon&&now>=SYNC.soon))return;
   SYNC.busy=true;SYNC.soon=0;
   try{const lk=await SYNC.lockRef.get();const ld=lk.exists?lk.data():null;if(ld&&ld.holder&&ld.holder!==SYNC.dev){goPassive('dev');return}
     const known=SYNC.revs[slot]||0;const cur=await (ref.getMeta?ref.getMeta():ref.get());if(cur.exists){const c=cur.data();if((c.rev||0)!==known&&c.dev!==SYNC.dev){SYNC.revs[slot]=c.rev;goPassive('dev');return}}
@@ -5449,7 +5454,7 @@ function uxObjItem(){const o=OBJ[S.obj];if(!o)return null;let btn=OBJ_GO[S.obj]|
 function uxNext(){let L=[];try{L=decList().filter(x=>x.u>=55)}catch(e){}const o=uxObjItem();if(o)L.push(o);
   if(!L.length)L.push({u:0,t:'Tidak ada yang mendesak',why:'Waktu yang baik untuk mengunjungi klien, melatih tim, atau menawarkan OOJ.',btn:['tab','klien','Buka Clients']});return L}
 function uxBtn(x,cls){const b=x.btn;return `<button class="btn sm ${cls||''}" data-act="${b[0]}" ${b[0]==='tab'?`data-v="${b[1]}"`:`data-id="${b[1]}"`}>${b[2]}</button>`}
-function uxNextCard(){if(!S||S.over||(S.tut&&S.tut.on))return '';const x=uxNext()[0];if(!x||!x.u)return '';
+function uxNextCard(){if(!S||isMgr()||S.over||(S.tut&&S.tut.on))return '';const x=uxNext()[0];if(!x||!x.u)return '';
   return `<div class="card uxnext"><span class="uxpill">⭐ Langkah berikutnya</span><b style="font-size:15px">${x.t}</b><div class="small muted">${esc(x.why)}</div><div class="row">${uxBtn(x,'pri')}</div></div>`}
 function uxPopOpen(){const el=$('#uxPop');if(el.classList.contains('on')){el.classList.remove('on');return}const L=uxNext().slice(0,3);
   el.innerHTML=`<div class="spread"><b>💡 Yang sebaiknya dilakukan sekarang</b><button class="btn sm" data-ux="popx" aria-label="Tutup">✕</button></div>
@@ -6911,7 +6916,7 @@ function pKampanye(){if(S.ch)return '<div class="empty">Campaign tidak berlaku d
    ${act.length||C.fin.st==='aktif'?`<div class="sec"><h3>Sedang berjalan</h3>${C.fin.st==='aktif'?campFinCard():''}${act.map(k=>campCard(k.id)).join('')}</div>`:''}
    <div class="sec"><h3>Jalur Campaign</h3>${campKota().filter(k=>C.ch[k.id].st!=='aktif').map(k=>campCard(k.id)).join('')}${C.fin.st!=='aktif'?campFinCard():''}
    <div class="tiny muted">Poin liga: klien mikro 1 · menengah 2 · besar 3. ★★★ dihitung sejak chapter dimulai.</div></div>`}
-function campBarHtml(){if(!campOn())return '';const C=S.camp;if(C.done)return '';if(C.fin.st==='aktif'){const rk=mkRank(null);return `⚔️ <b>Final Chapter</b> · Anda #${rk.pos} pulau · #1 selama ${C.fin.run||0}/${FIN_MONTHS} bulan`}
+function campBarHtml(){if(!campOn()||isMgr())return '';const C=S.camp;if(C.done)return '';if(C.fin.st==='aktif'){const rk=mkRank(null);return `⚔️ <b>Final Chapter</b> · Anda #${rk.pos} pulau · #1 selama ${C.fin.run||0}/${FIN_MONTHS} bulan`}
   const act=campKota().filter(k=>C.ch[k.id].st==='aktif');if(!act.length)return '';const k=act[0],D=CAMP[k.id],g=campGoal(k.id);
   return `📘 <b>Chapter ${D.bab} · ${k.n}</b> · target ${campNeedTxt(k.id)} · Anda #${g.pos} (${g.pts} poin)${g.pos>g.need?` · ${g.need>1?'#'+g.need:'pemimpin'} ${g.tgt??0} poin`:''}${act.length>1?` · +${act.length-1} chapter lain`:''}`}
 function campBarUpd(){const el=$('#campBar');if(!el)return;const now=performance.now();if(campBarUpd.t&&now-campBarUpd.t<1500)return;campBarUpd.t=now;let h='';try{h=campBarHtml()}catch(e){}el.hidden=!h;if(h&&el.dataset.h!==h){el.dataset.h=h;el.innerHTML=`<span>${h}</span><span class="cbgo">Campaign ›</span>`}}
@@ -7245,7 +7250,7 @@ const REG_JAB=['Cleaner / Operator','Leader','Supervisor','Site Manager','Area M
 .gate .gnote{background:var(--warn-soft);border:1px solid var(--warn);border-radius:12px;padding:12px;font-size:14px}
 .gbox{max-width:580px;margin:24px auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;gap:12px}
 .gbox label.f{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--ink-2)}
-.gbox input[type=text],.gbox select{font:15px var(--body);padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);width:100%}
+.gbox input[type=password],.gbox input[type=text],.gbox select{font:15px var(--body);padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);width:100%}
 .gbox .f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .gbox .agree{background:var(--surface-2);border-radius:12px;padding:12px;display:grid;gap:10px}
 .gbox .chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}.gbox .chk input{margin-top:2px;width:20px;height:20px;flex:none;accent-color:var(--accent)}
@@ -7629,6 +7634,242 @@ function lgDo(){const name=S&&S.co?S.co.name:'';S=null;
   try{$('#body').innerHTML=''}catch(e){}
   GATE.lock=true;GATE.kVal='';GATE.kErr='';gateShow('landing');toast(name?`Anda sudah keluar. ${name} tersimpan di kode Anda.`:'Anda sudah keluar.')}
 
+/* ===== v83: MODE MANAJER OPERASIONAL =====
+   Pemain menjadi manajer operasional di perusahaan FM yang sudah berjalan (data awal = kota yang sudah berkembang).
+   Pemain memegang portofolio site; keuangan perusahaan, tender, dan keputusan komersial dijalankan "pemilik" otomatis.
+   Sasaran: nilai bulanan dari pemilik -> promosi (Site Manager -> Senior SM -> Area Manager -> Direktur Operasional).
+   State: S.role='mgr', S.mgr={...}. Simpan lokal terpisah (kunci _mgr), tidak ikut sinkron akun. */
+const MG_LV=[
+ {n:'Site Manager',sites:1,gaji:12e6,need:0,d:'Memegang 1 site'},
+ {n:'Senior Site Manager',sites:2,gaji:18e6,need:78,d:'Memegang 2 site'},
+ {n:'Area Manager',sites:4,gaji:28e6,need:82,d:'Memegang 4 site (1 area)'},
+ {n:'Direktur Operasional',sites:7,gaji:55e6,need:85,d:'Memegang 7 site, mengatur seluruh operasi'}];
+const MG_AI_NAMES=['Rudi Hartono','Maya Kusuma','Bayu Prasetyo','Lina Wijaya','Dimas Saputra','Retno Anggraini'];
+const MG_MGR_KINDS=['poach','post','v53meet','v53k3','devsp','train','equip','bulk','ooj','svc'];
+const MG_AUTO={renew:['same','up5'],ann:['simple'],arr:['paynow'],payroll:['paynow'],comm:['sebagian','d2','tangani'],v53pk:['good'],v56tal:['tolak'],poach:['counter'],v53meet:['hadir'],v53k3:['rca']};
+function isMgr(){return !!(S&&S.role==='mgr'&&S.mgr)}
+function mgMine(s){return !isMgr()||S.mgr.sites.includes(s.id)}
+function mgSites(){return isMgr()?S.sites.filter(s=>S.mgr.sites.includes(s.id)&&s.status!=='putus'):[]}
+function mgEmps(){if(!isMgr())return S.emps;const ids=S.mgr.sites;return S.emps.filter(e=>e.mgOwn||(e.siteId&&ids.includes(e.siteId)))}
+function mgGrade(x){return x>=88?'A':x>=76?'B':x>=62?'C':'D'}
+function mgGradeCls(g){return g==='A'||g==='B'?'good':g==='C'?'warn':'crit'}
+function mgSiteCost(s){try{const b=bById(s.b);return empsAt(s).reduce((a,e)=>a+empCost(e.role,e.wage),0)+(s.extraCost||0)+priceOf(b,s.svc,ZR(),[],0,0).cost}catch(e){return (s.value||0)*.8}}
+function mgMetrics(sites,snap){
+  if(!sites||!sites.length)return null;
+  let wq=0,ws=0,wf=0,wv=0,on=0,late=0,mar=0,open=0,mo=0,mn=0,vac=0;
+  sites.forEach(s=>{const v=s.value||1;wv+=v;wq+=s.q*v;ws+=satPct(s.sat)*v;wf+=(s.fill||0)*100*v;
+    const sn=(snap&&snap[s.id])||{on:0,late:0};on+=Math.max(0,(s.cOn||0)-sn.on);late+=Math.max(0,(s.cLate||0)-sn.late);
+    mar+=v-mgSiteCost(s);open+=s.cmps.filter(c=>!c.done).length;
+    empsAt(s).forEach(e=>{mo+=e.moral;mn++});try{vac+=GAP_ROLES().reduce((a,r)=>a+siteShort(s,r),0)}catch(e){}});
+  const q=wq/wv,sat=ws/wv,fill=wf/wv,n=on+late,sla=n?on/n*100:85,mgp=mar/wv*100,moral=mn?mo/mn:60;
+  const P={q:clamp((q-40)/45*100,0,100),sat:clamp((sat-30)/55*100,0,100),sla:clamp(sla,0,100),fill:clamp(fill,0,100),mar:clamp((mgp-5)/20*100,0,100),moral:clamp((moral-30)/55*100,0,100)};
+  const score=P.q*.25+P.sat*.25+P.sla*.15+P.fill*.10+P.mar*.15+P.moral*.10;
+  return {q,sat,sla,fill,mar:mgp,moral,open,vac,n,score,grade:mgGrade(score),P,wv};
+}
+function mgPickStartSite(ex){
+  const act=S.sites.filter(s=>s.status==='aktif'&&s.value>0&&!(ex&&ex.includes(s.id)));
+  const ok=act.filter(s=>{const n=empsAt(s).length;return n>=4&&n<=16&&s.q>=45&&s.q<=82});
+  const pool=(ok.length?ok:act).slice().sort((a,b)=>Math.abs(a.q-62)-Math.abs(b.q-62)).slice(0,6);
+  return pool[Math.floor(R()*pool.length)]||act[0];
+}
+function mgAssign(n,silent){
+  const M=S.mgr;const mine=new Set(M.sites);
+  const cand=S.sites.filter(s=>s.status==='aktif'&&!mine.has(s.id)).sort((a,b)=>a.q-b.q);
+  const got=[];
+  for(const s of cand){if(got.length>=n)break;got.push(s)}
+  got.forEach(s=>{M.sites.push(s.id);M.ai.forEach(t=>{t.sites=t.sites.filter(id=>id!==s.id)})});
+  if(!silent&&got.length)mail('Pemilik',`Site baru untuk Anda: ${got.map(s=>bById(s.b).n).join(', ')}`,`Pemilik menambahkan ${got.length} site ke portofolio Anda. Site-site ini baru diserahkan dari manajer lain dan kualitasnya perlu perhatian.\n\n${got.map(s=>`• ${bById(s.b).n} — kualitas ${Math.round(s.q)}, kepuasan klien ${satPct(s.sat)}`).join('\n')}`);
+  return got;
+}
+function mgPrepSite(s){
+  // lepas dari otomatisasi perusahaan supaya pekerjaan manajer terasa
+  try{(S.emps||[]).forEach(e=>{if(e.accts&&e.accts.length)e.accts=e.accts.filter(x=>x!==s.b)})}catch(e){}
+  try{S.sop=S.sop||{on:{},p:{},log:[]};S.sop.on={};}catch(e){}
+  try{S.co.policy=Object.assign(S.co.policy||{},{autoLeader:false,reliever:false})}catch(e){}
+  // site mulai dalam kondisi perlu dibenahi
+  const staff=empsAt(s);const drop=Math.max(2,Math.round(staff.length*.3));
+  staff.slice(0,drop).forEach(e=>{e.siteId=null;e.post=null;e.mgOwn=0});
+  empsAt(s).forEach(e=>{e.moral=Math.max(25,e.moral-18)});
+  s.q=Math.min(s.q,56);s.sat=Math.min(s.sat,3);if(s.qHist)s.qHist=[Math.round(s.q)];
+  try{s.sp=0}catch(e){}
+}
+function mgSetSM(site){
+  let sm=empsAt(site).find(e=>e.role==='sm');
+  if(!sm){const c=empsAt(site).filter(e=>!['sm','am'].includes(e.role)).sort((a,b)=>(b.wage||0)-(a.wage||0));sm=c[0];if(sm)sm.role='sm'}
+  if(sm){sm.moral=Math.max(sm.moral,55);sm.mgSm=1}
+  return sm;
+}
+function mgStart(name){
+  const done=async()=>{
+    try{
+      const code=await demoLoadSeed();const s=await readSaveCode(code);
+      delete s.sbUid;delete s.sync;delete s.ch;s.lastReal=Date.now();s.ui=s.ui||{};
+      S=s;S.role='mgr';
+      const first=mgPickStartSite();const second=mgPickStartSite([first.id]);const mine=[first,second].filter(Boolean);
+      const names=MG_AI_NAMES.slice().sort(()=>R()-.5).slice(0,5);
+      S.mgr={name:name||'Manajer',lv:2,sites:mine.map(x=>x.id),ai:names.map(n=>({n,sites:[],hist:[]})),hist:[],snap:{},wealth:0,start:Math.floor(S.t/1440),last:Math.floor(S.t/1440),bad:0,lvSince:0,state:'aktif',win:false,seenIntro:false,sp:0};
+      S.sites.forEach(x=>{if(x.status==='putus'||mine.some(m=>m.id===x.id))return;S.mgr.ai.slice().sort((a,b)=>a.sites.length-b.sites.length)[0].sites.push(x.id)});
+      S.sites.forEach(x=>{S.mgr.snap[x.id]={on:x.cOn||0,late:x.cLate||0}});
+      mine.forEach(x=>{mgPrepSite(x);mgSetSM(x)});
+      S.tut={on:false,done:true};S.speed=10;
+      S.co.owner=S.co.owner||'Pemilik';
+      try{localStorage.setItem('ifml_role','mgr')}catch(e){}
+      $('#modalRoot').innerHTML='';
+      applyLoaded(S);S.ui.tab='ringkas';
+      mail('Pemilik',`Selamat bergabung, ${S.mgr.name}`,`Selamat datang di ${S.co.name}. Mulai hari ini Anda menjadi Area Manager yang memegang ${mine.map(x=>bById(x.b).n).join(' dan ')}. Di tiap site sudah ada Site Manager yang melapor kepada Anda: ${mine.map(x=>{const m=empsAt(x).find(e=>e.role==='sm');return m?m.name+' ('+bById(x.b).n+')':''}).filter(Boolean).join(', ')}.\n\nTugas Anda: menjaga kualitas layanan, kepuasan klien, SLA komplain, kelengkapan tim, semangat kerja, dan margin site. Keuangan perusahaan, tender, dan harga kontrak saya yang urus.\n\nSetiap awal bulan saya menilai kinerja Anda. Nilai bagus membawa bonus dan promosi; nilai buruk berturut-turut berujung peringatan dan pemberhentian.\n\nBuka tab Dashboard untuk melihat apa yang perlu Anda tangani hari ini.`);
+      save();renderTop();renderPanel(true);mgIntro();
+    }catch(e){const m=$('#mgMsg');if(m)m.textContent='Gagal memuat data awal ('+(e&&e.message||'galat')+'). Muat ulang halaman dan coba lagi.';const b=$('#mgGo');if(b){b.disabled=false;b.textContent='Mulai karier'}}
+  };
+  return done();
+}
+function mgIntro(){
+  const r=$('#modalRoot');if(!r)return;const M=S&&S.mgr;
+  r.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mgIT"><div class="box" style="max-width:560px"><span class="eyebrow">Mode Manajer Operasional</span><h2 id="mgIT" style="font-size:24px;margin-top:4px">Cara bermain</h2>
+  <div class="sec"><b>1 · Peran Anda</b><div class="small muted">Anda manajer operasional, bukan pemilik. Anda memegang beberapa site, mengatur tim, menangani komplain, dan menjaga hubungan dengan klien. Pemilik mengurus uang perusahaan, tender, dan harga kontrak.</div></div>
+  <div class="sec"><b>2 · Cara dinilai</b><div class="small muted">Tiap awal bulan pemilik menilai: kualitas 25%, kepuasan klien 25%, SLA komplain 15%, pos terisi 10%, margin 15%, semangat tim 10%. Nilai A–D menentukan bonus.</div></div>
+  <div class="sec"><b>3 · Karier</b><div class="small muted">Tiga bulan berturut-turut bernilai bagus membuka promosi: Site Manager → Senior Site Manager → Area Manager → Direktur Operasional. Tiga nilai D berturut-turut berarti diberhentikan.</div></div>
+  <div class="sec"><b>4 · Mulai dari mana</b><div class="small muted">Buka tab <b>Dashboard</b>: daftar “perlu perhatian” memberi tahu apa yang harus dikerjakan. Alat kerja ada di <b>Sites</b> (komplain, kontrak), <b>Team</b> (rekrut, tempatkan, latih), dan <b>Inbox</b> (keputusan).</div></div>
+  <div class="row" style="justify-content:flex-end"><button class="btn pri" id="mgOk">Mengerti, mulai bekerja</button></div></div></div>`;
+  $('#mgOk').onclick=()=>{r.innerHTML='';if(M)M.seenIntro=true;try{save()}catch(e){}}
+}
+function rolePicker(fromGame){
+  const r=$('#modalRoot');if(!r)return;
+  let hasOwner=false,hasMgr=false,mgInfo='';
+  try{hasOwner=!!localStorage.getItem(SAVE_KEY);const m=localStorage.getItem(SAVE_KEY+'_mgr');if(m){hasMgr=true;try{const j=JSON.parse(m);if(j&&j.mgr)mgInfo=`${j.mgr.name} · ${MG_LV[j.mgr.lv].n}`}catch(e){}}}catch(e){}
+  let own='';try{own=localStorage.getItem('ifml_pname')||''}catch(e){}
+  r.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="rpT"><div class="box" style="max-width:640px"><div style="text-align:center"><div class="logofull" role="img" aria-label="Logo IFM Land" style="width:180px;margin:0 auto 8px"></div><span class="eyebrow">${fromGame?'Beranda IFM Land':'IFM Land'}</span><h2 id="rpT" style="font-size:26px;margin-top:4px">${fromGame?'Pilih atau tukar peran':'Pilih peran Anda'}</h2><p class="small muted" style="margin:6px 0 0">Satu dunia, dua cara bermain. Progres tiap peran disimpan terpisah.${fromGame&&S?` Sekarang Anda bermain sebagai <b>${S.role==='mgr'?'Manajer Operasional':'Pemilik'}</b>.`:''}</p></div>
+  <div class="grid2" style="gap:12px;margin-top:10px">
+   <div class="card" style="display:flex;flex-direction:column;gap:8px"><div style="font-size:30px">🏢</div><b style="font-size:18px">Pemilik</b><div class="small muted" style="flex:1">Dirikan dan besarkan perusahaan facility management: modal, tender, utang, rekrutmen, ekspansi antarkota, sampai IPO.</div><div class="tiny muted">Fokus: strategi dan keuangan</div><button class="btn pri" id="rpOwn">${hasOwner?'Lanjutkan sebagai Pemilik':'Main sebagai Pemilik'}</button></div>
+   <div class="card" style="display:flex;flex-direction:column;gap:8px"><div style="font-size:30px">🦺</div><b style="font-size:18px">Manajer Operasional</b><div class="small muted" style="flex:1">Pegang site di perusahaan yang sudah berjalan: kelola tim, komplain, klien, dan SLA. Dinilai pemilik tiap bulan, naik jabatan sampai Direktur Operasional.</div><div class="tiny muted">Fokus: operasional dan karier</div>
+    ${hasMgr?`<div class="tiny">Progres: <b>${esc(mgInfo)}</b></div><button class="btn pri" id="rpMgrC">Lanjutkan sebagai Manajer</button><button class="btn sm" id="rpMgrN">Karier baru…</button>`:`<input id="mgName" placeholder="Nama Anda" maxlength="24" value="${esc(own)}" aria-label="Nama Anda" style="width:100%"><button class="btn pri" id="mgGo">Mulai karier</button>`}</div></div>
+  <div class="tiny muted" id="mgMsg" role="alert" style="color:var(--crit)"></div><div class="row" style="justify-content:space-between;align-items:center">${(typeof sbOn==='function'&&sbOn()&&SBK.uid)?`<span class="tiny muted">Akun: <b>${esc(sbShow())}</b></span><button class="btn sm" id="rpOut">Keluar dari akun</button>`:'<span></span>'}${fromGame?'<button class="btn sm" id="rpX">Batal</button>':''}</div></div></div>`;
+  const sw=role=>{try{if(S)save()}catch(e){}try{localStorage.setItem('ifml_role',role)}catch(e){}};
+  $('#rpOwn').onclick=()=>{if(fromGame&&S&&S.role!=='mgr'){r.innerHTML='';return}sw('owner');r.innerHTML='';const s=load();if(s){applyLoaded(s);toast('Melanjutkan sebagai Pemilik')}else{S=null;DEMO?demoPicker():showSetup()}};
+  const ask=()=>{const nm=($('#mgName')&&$('#mgName').value.trim())||'Manajer';try{localStorage.setItem('ifml_pname',nm)}catch(e){}return nm};
+  if($('#mgGo'))$('#mgGo').onclick=()=>{const b=$('#mgGo');b.disabled=true;b.textContent='Menyiapkan perusahaan…';try{if(S)save()}catch(e){}mgStart(ask())};
+  if($('#rpMgrC'))$('#rpMgrC').onclick=()=>{if(fromGame&&S&&S.role==='mgr'){r.innerHTML='';return}sw('mgr');r.innerHTML='';const s=load();if(s){applyLoaded(s);toast('Melanjutkan karier manajer')}else mgStart('Manajer')};
+  if($('#rpMgrN'))$('#rpMgrN').onclick=()=>{r.querySelector('.card:last-child').innerHTML=`<b>Mulai karier baru?</b><div class="small muted">Karier manajer yang tersimpan akan diganti.</div><input id="mgName" placeholder="Nama Anda" maxlength="24" value="${esc(own)}" aria-label="Nama Anda" style="width:100%"><button class="btn pri" id="mgGo">Ya, mulai karier baru</button>`;$('#mgGo').onclick=()=>{const b=$('#mgGo');b.disabled=true;b.textContent='Menyiapkan perusahaan…';mgStart(ask())}};
+  if($('#rpX'))$('#rpX').onclick=()=>{r.innerHTML=''};
+  if($('#rpOut'))$('#rpOut').onclick=()=>{sbLogoutModal()};
+}
+function mgOwnerDay(){
+  const M=S.mgr;
+  S.inbox.forEach(m=>{if(m.done||!m.choices||!m.choices.length)return;
+    if(MG_MGR_KINDS.includes(m.kind)&&mgMailMine(m))return;
+    const pref=MG_AUTO[m.kind]||[];const ch=pref.map(k=>m.choices.find(c=>c.k===k)).find(Boolean)||m.choices[0];
+    try{handleChoice(m,ch.k)}catch(e){m.done=true;m.read=true}});
+  (S.amq||[]).forEach(q=>{if(q.status!=='menunggu')return;if(mgQMine(q))return;try{amApprove(q)}catch(e){q.status='ditolak'}});
+  if(S.cash<3e8){const add=Math.round((9e8-S.cash)/1e7)*1e7;S.cash+=add;S.negDays=0;log('Pemilik menyuntik modal '+jt(add))}
+  if(S.arrears&&S.arrears.length){try{S.arrears.forEach(a=>{if(typeof payArrear==='function')payArrear(a,'auto')})}catch(e){}}
+}
+function mgMailMine(m){if(m.site){const s=siteOf(m.site);return !!(s&&S.mgr.sites.includes(s.id))}if(m.emp){const e=S.emps.find(x=>x.id===m.emp);return !!(e&&(e.mgOwn||S.mgr.sites.includes(e.siteId)))}return false}
+function mgQMine(q){if(q.site){const s=siteOf(q.site);return !!(s&&S.mgr.sites.includes(s.id))}if(q.emp){const e=S.emps.find(x=>x.id===q.emp);return !!(e&&(e.mgOwn||S.mgr.sites.includes(e.siteId)))}return false}
+function mgDay(d){
+  const M=S.mgr;if(!M||M.state!=='aktif')return;
+  mgOwnerDay();
+  M.sites=M.sites.filter(id=>{const s=siteOf(id);return s&&s.status!=='putus'});
+  M.ai.forEach(t=>{t.sites=t.sites.filter(id=>{const s=siteOf(id);return s&&s.status!=='putus'&&!M.sites.includes(id)})});
+  S.sites.forEach(s=>{if(s.status==='putus')return;if(M.sites.includes(s.id)||M.ai.some(t=>t.sites.includes(s.id)))return;M.ai.slice().sort((a,b)=>a.sites.length-b.sites.length)[0].sites.push(s.id)});
+  if(!M.sites.length)mgAssign(MG_LV[M.lv].sites,false);
+  if(dom(d)===1){M.wealth+=MG_LV[M.lv].gaji;if(d-M.last>=20)mgReview(d)}
+}
+function mgReview(d){
+  const M=S.mgr,sites=mgSites();const m=mgMetrics(sites,M.snap);if(!m)return;
+  M.ai.forEach(t=>{const ss=t.sites.map(id=>siteOf(id)).filter(Boolean);const x=ss.length?mgMetrics(ss,M.snap):null;t.hist.push(x?Math.round(x.score):null);if(t.hist.length>12)t.hist.shift()});
+  const lv=MG_LV[M.lv],g=m.grade,sc=Math.round(m.score);
+  const bonus=M.hist.length&&(g==='A'||g==='B')?(g==='A'?Math.round(lv.gaji*1.5):Math.round(lv.gaji*.6)):0;M.wealth+=bonus;
+  const orient=!M.hist.length;M.hist.push({d,score:sc,grade:g,orient,lv:M.lv,bonus,m:{q:Math.round(m.q),sat:Math.round(m.sat),sla:Math.round(m.sla),fill:Math.round(m.fill),mar:Math.round(m.mar),moral:Math.round(m.moral)}});if(M.hist.length>36)M.hist.shift();
+  M.bad=(g==='D'&&!orient)?M.bad+1:0;M.last=d;if(!orient)M.lvSince++;
+  M.snap={};S.sites.forEach(s=>{M.snap[s.id]={on:s.cOn||0,late:s.cLate||0}});
+  const weak=Object.entries({'kualitas layanan':m.P.q,'kepuasan klien':m.P.sat,'SLA komplain':m.P.sla,'kelengkapan tim':m.P.fill,'margin site':m.P.mar,'semangat tim':m.P.moral}).sort((a,b)=>a[1]-b[1])[0][0];
+  let note=g==='A'?'Kinerja sangat baik. Pertahankan.':g==='B'?'Kinerja baik, masih ada ruang naik.':g==='C'?`Cukup, tapi perlu perbaikan, terutama ${weak}.`:`Di bawah standar. Perbaiki ${weak} segera.`;
+  mail('Pemilik',`Penilaian ${dstr(d,1)}: nilai ${g} (${sc})`,`Hasil penilaian bulan lalu untuk portofolio Anda (${sites.length} site):\n\n• Kualitas layanan ${Math.round(m.q)}\n• Kepuasan klien ${Math.round(m.sat)}/100\n• SLA komplain tepat waktu ${Math.round(m.sla)}%\n• Pos terisi ${Math.round(m.fill)}%\n• Margin site ${Math.round(m.mar)}%\n• Semangat tim ${Math.round(m.moral)}\n\nNilai akhir ${sc} (${g}). ${note}${orient?'\n\nIni penilaian orientasi: bulan pertama tidak dihitung untuk bonus, peringatan, atau promosi. Mulai bulan depan nilai Anda dihitung penuh.':''}${bonus?`\nBonus kinerja: ${jt(bonus)}.`:''}`);
+  if(M.bad===2){M.sp++;mail('HR',`Surat Peringatan ${M.sp}`,`Dua bulan berturut-turut nilai Anda D. Ini Surat Peringatan ${M.sp}. Bila bulan depan masih D, perusahaan akan memberhentikan Anda.`)}
+  if(M.bad>=3){mgEnd('phk');return}
+  // promosi
+  if(M.lv<MG_LV.length-1){const nx=MG_LV[M.lv+1];const h=M.hist.filter(x=>x.lv===M.lv&&!x.orient).slice(-3);
+    if(h.length>=3&&h.every(x=>x.grade!=='D')&&h.reduce((a,x)=>a+x.score,0)/3>=nx.need){
+      M.lv++;M.lvSince=0;const add=MG_LV[M.lv].sites-M.sites.length;const got=add>0?mgAssign(add,true):[];
+      mail('Pemilik',`Promosi: ${MG_LV[M.lv].n}`,`Selamat! Kinerja tiga bulan terakhir membuat Anda dipromosikan menjadi ${MG_LV[M.lv].n}. Gaji Anda naik menjadi ${jt(MG_LV[M.lv].gaji)}/bulan dan portofolio Anda bertambah ${got.length} site:\n${got.map(s=>'• '+bById(s.b).n+' (kualitas '+Math.round(s.q)+')').join('\n')}`);
+      toast('Promosi! Anda kini '+MG_LV[M.lv].n);try{mgPromoModal()}catch(e){}}}
+  else if(!M.win){const h=M.hist.filter(x=>x.lv===M.lv&&!x.orient).slice(-6);if(h.length>=6&&h.reduce((a,x)=>a+x.score,0)/6>=80){M.win=true;mgEnd('tamat')}}
+}
+function mgPromoModal(){const r=$('#modalRoot');if(!r||r.innerHTML)return;const M=S.mgr,lv=MG_LV[M.lv];r.innerHTML=`<div class="modal" role="dialog" aria-modal="true"><div class="box cfbox" style="max-width:480px;text-align:center"><div style="font-size:42px">🎉</div><span class="eyebrow">Promosi</span><h2 style="font-size:24px">${lv.n}</h2><div class="small muted">${lv.d}. Gaji ${jt(lv.gaji)}/bulan. Portofolio Anda bertambah; periksa tab Sites.</div><div class="row" style="justify-content:center"><button class="btn pri" id="mgPk">Lanjut bekerja</button></div></div></div>`;$('#mgPk').onclick=()=>{r.innerHTML=''}}
+function mgEnd(kind){
+  const M=S.mgr;M.state=kind;S.speed=0;try{renderTop()}catch(e){}
+  const r=$('#modalRoot');const avg=M.hist.length?Math.round(M.hist.reduce((a,x)=>a+x.score,0)/M.hist.length):0;
+  const ttl=kind==='phk'?'Anda diberhentikan':'Karier puncak tercapai';
+  const body=kind==='phk'?`Tiga penilaian D berturut-turut. Perusahaan memutuskan mengakhiri kerja sama dengan Anda.`:`Anda mempertahankan nilai rata-rata ≥80 selama enam bulan sebagai Direktur Operasional. Pemilik mengundang Anda menjadi mitra.`;
+  r.innerHTML=`<div class="modal" role="dialog" aria-modal="true"><div class="box cfbox" style="max-width:520px"><div style="font-size:42px;text-align:center">${kind==='phk'?'📦':'🏆'}</div><h2 style="font-size:24px;text-align:center">${ttl}</h2><div class="small muted" style="text-align:center">${body}</div>
+  <div class="grid2">${kpi('Jabatan terakhir',MG_LV[M.lv].n)}${kpi('Lama bekerja',Math.round((Math.floor(S.t/1440)-M.start)/30)+' bulan')}${kpi('Nilai rata-rata',avg)}${kpi('Tabungan',jt(M.wealth))}</div>
+  <div class="row" style="justify-content:flex-end">${kind==='tamat'?'<button class="btn" id="mgCont">Lanjut bermain</button>':''}<button class="btn pri" id="mgNew">${kind==='phk'?'Mulai karier baru':'Pilih peran lain'}</button></div></div></div>`;
+  if($('#mgCont'))$('#mgCont').onclick=()=>{M.state='aktif';S.speed=10;r.innerHTML='';renderTop()};
+  $('#mgNew').onclick=()=>{r.innerHTML='';try{localStorage.removeItem(SAVE_KEY+'_mgr')}catch(e){}S=null;rolePicker(false)};
+  save();
+}
+function mgAttention(){
+  const M=S.mgr,out=[],sites=mgSites();
+  sites.forEach(s=>{const b=bById(s.b);const oc=s.cmps.filter(c=>!c.done);
+    if(oc.length)out.push({w:oc.length>2?90:70,t:`${oc.length} komplain terbuka di ${b.n}`,d:'Tangani sebelum lewat SLA agar kepuasan klien tidak turun.',a:['openSite',s.id,'Buka site']});
+    let vac=0;try{vac=GAP_ROLES().reduce((a,r)=>a+siteShort(s,r),0)}catch(e){}
+    if(vac>0)out.push({w:65,t:`${b.n}: ${vac} pos kosong`,d:'Rekrut dan tempatkan staf agar pos terisi.',a:['tab','tim','Ke Team']});
+    if(s.q<55)out.push({w:80,t:`Kualitas ${b.n} rendah (${Math.round(s.q)})`,d:'Periksa kelengkapan tim, pelatihan, dan semangat kerja.',a:['openSite',s.id,'Buka site']});
+    const left=(s.cEnd||0)-day();if(s.cEnd&&left>0&&left<60)out.push({w:40,t:`Kontrak ${b.n} berakhir ${left} hari lagi`,d:'Hasil perpanjangan sangat bergantung pada kepuasan klien Anda.',a:['openSite',s.id,'Buka site']})});
+  const low=mgEmps().filter(e=>e.siteId&&e.moral<45);if(low.length)out.push({w:60,t:`${low.length} staf bersemangat rendah`,d:'Semangat rendah memicu absen, penurunan kualitas, dan resign.',a:['tab','tim','Ke Team']});
+  const q=(S.amq||[]).filter(x=>x.status==='menunggu'&&mgQMine(x));if(q.length)out.push({w:55,t:`${q.length} usulan menunggu persetujuan Anda`,d:'Usulan dari tim area untuk site Anda.',a:['tab','ringkas','Lihat di bawah']});
+  const dec=S.inbox.filter(m=>m.choices&&!m.done&&m.kind!=='arr'&&m.kind!=='payroll'&&mgMailMine(m));if(dec.length)out.push({w:75,t:`${dec.length} keputusan menunggu di Inbox`,d:dec.slice(0,2).map(m=>m.subj).join(' · '),a:['tab','inbox','Buka Inbox']});
+  return out.sort((a,b)=>b.w-a.w);
+}
+function mgRank(){
+  const M=S.mgr;const avg=h=>{const v=h.filter(x=>x!=null).slice(-3);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null};
+  const rows=M.ai.map(t=>({n:t.n,me:0,s:avg(t.hist),k:t.sites.length}));
+  const my=M.hist.length?Math.round(M.hist.slice(-3).reduce((a,x)=>a+x.score,0)/Math.min(3,M.hist.length)):null;
+  rows.push({n:M.name,me:1,s:my,k:M.sites.length});
+  return rows.sort((a,b)=>(b.s==null?-1:b.s)-(a.s==null?-1:a.s));
+}
+function pMgr(){
+  const M=S.mgr;if(!M)return '<div class="sec">Belum ada karier manajer.</div>';
+  const lv=MG_LV[M.lv],sites=mgSites(),m=mgMetrics(sites,M.snap);
+  const rank=mgRank();const pos=rank.findIndex(x=>x.me)+1;
+  const nx=MG_LV[M.lv+1];const h=M.hist.filter(x=>x.lv===M.lv&&!x.orient).slice(-3);const havg=h.length?Math.round(h.reduce((a,x)=>a+x.score,0)/h.length):0;
+  const att=mgAttention();
+  const bars=m?[['Kualitas layanan',m.P.q,Math.round(m.q),'25%'],['Kepuasan klien',m.P.sat,Math.round(m.sat),'25%'],['SLA komplain',m.P.sla,Math.round(m.sla)+'%','15%'],['Pos terisi',m.P.fill,Math.round(m.fill)+'%','10%'],['Margin site',m.P.mar,Math.round(m.mar)+'%','15%'],['Semangat tim',m.P.moral,Math.round(m.moral),'10%']]:[];
+  const q=(S.amq||[]).filter(x=>x.status==='menunggu'&&mgQMine(x));
+  const nextRev=(()=>{let d=day()+1;for(let i=0;i<40;i++,d++)if(dom(d)===1&&d-M.last>=20)return d;return d})();
+  return `<div class="sec"><span class="eyebrow">${esc(S.co.name)}</span><h3 style="font-size:20px">${esc(M.name)} · ${lv.n}</h3>
+   <div class="grid2">${kpi('Gaji / bulan',jt(lv.gaji))}${kpi('Tabungan Anda',jt(M.wealth))}${kpi('Site dipegang',sites.length+' / '+lv.sites)}${kpi('Peringkat manajer',pos+' dari '+rank.length)}</div>
+   ${M.sp?`<div class="card relcard small"><b>Surat Peringatan ${M.sp}</b> aktif. Nilai D sekali lagi bisa berujung pemberhentian.</div>`:''}</div>
+  <div class="sec"><div class="spread"><h3>Nilai bulan berjalan</h3><span class="tiny muted">Penilaian berikutnya ${dstr(nextRev,1)}</span></div>
+   ${m?`<div class="card"><div class="spread"><b style="font-size:30px" class="mono">${Math.round(m.score)}</b><span class="chip ${mgGradeCls(m.grade)}" style="font-size:16px">Nilai ${m.grade}</span></div>
+   ${bars.map(x=>`<div class="spread small" style="margin-top:6px"><span>${x[0]} <span class="tiny muted">(bobot ${x[3]})</span></span><span class="mono">${x[2]}</span></div>${bar(x[1],qcls(x[1]))}`).join('')}
+   <div class="tiny muted" style="margin-top:6px">Nilai A ≥88, B ≥76, C ≥62, di bawah itu D. Kualitas dan kepuasan penuh di ≥85, margin penuh di 25%. Margin 15% dihitung penuh.</div></div>`:'<div class="card small">Portofolio kosong.</div>'}</div>
+  <div class="sec"><h3>Perlu perhatian Anda</h3>${att.length?att.slice(0,6).map(x=>`<div class="card"><div class="spread"><b>${esc(x.t)}</b><button class="btn sm pri" data-act="${x.a[0]}" ${x.a[0]==='tab'?`data-v="${x.a[1]}"`:`data-id="${x.a[1]}"`}>${x.a[2]}</button></div><div class="small muted">${esc(x.d)}</div></div>`).join(''):'<div class="card small">Tidak ada yang mendesak. Pantau tren kualitas dan kepuasan klien.</div>'}</div>
+  ${q.length?`<div class="sec"><h3>Menunggu persetujuan Anda</h3>${q.slice(0,5).map(x=>`<div class="card"><div class="spread"><b class="small">${esc(x.t)}</b><span class="row"><button class="btn sm pri" data-act="amqOk" data-id="${x.id}">Setujui</button><button class="btn sm" data-act="amqNo" data-id="${x.id}">Tolak</button></span></div><div class="small muted">${esc(x.why||'')}</div></div>`).join('')}</div>`:''}
+  <div class="sec"><h3>Karier</h3><div class="card"><div class="small">${nx?`Syarat naik ke <b>${nx.n}</b>: tiga penilaian terakhir tanpa nilai D dan rata-rata ≥${nx.need}.`:`Anda sudah di puncak. Pertahankan rata-rata ≥80 selama enam bulan untuk menamatkan karier.`}</div>
+   ${nx?`<div class="spread small" style="margin-top:6px"><span>Rata-rata 3 penilaian di jabatan ini (${h.length}/3)</span><span class="mono">${h.length?havg:'—'} / ${nx.need}</span></div>${bar(h.length?clamp(havg/nx.need*100,0,100):0,havg>=nx.need?'q':'w')}`:''}</div></div>
+  <div class="sec"><h3>Peringkat manajer</h3><div class="card"><table class="tbl small" style="width:100%"><tr><th>#</th><th>Manajer</th><th class="r">Site</th><th class="r">Nilai (3 bln)</th></tr>${rank.map((x,i)=>`<tr ${x.me?'style="font-weight:700;background:rgba(255,211,107,.12)"':''}><td>${i+1}</td><td>${esc(x.n)}${x.me?' (Anda)':''}</td><td class="r mono">${x.k}</td><td class="r mono">${x.s==null?'—':x.s}</td></tr>`).join('')}</table></div></div>
+  ${M.hist.length?`<div class="sec"><h3>Riwayat penilaian</h3>${M.hist.slice(-6).reverse().map(x=>`<div class="spread small card"><span>${dstr(x.d,1)} · ${MG_LV[x.lv].n}</span><span>${x.orient?'<span class="tiny muted">orientasi</span> ':''}<span class="chip ${mgGradeCls(x.grade)}">${x.grade}</span> <span class="mono">${x.score}</span>${x.bonus?` · bonus ${jt(x.bonus)}`:''}</span></div>`).join('')}</div>`:''}
+  <div class="row" style="margin:8px 0"><button class="btn sm" data-act="mgHelp">Cara bermain</button><button class="btn sm" data-act="mgRole">Ganti peran</button></div>`;
+}
+/* sambungan ke engine */
+(function(){
+  const _nd=newDay;newDay=function(d){_nd(d);if(isMgr()){try{mgDay(d)}catch(e){reportErr('mgr',e)}}};
+  const _rt=renderTop;renderTop=function(){_rt.apply(this,arguments);if(!S)return;const mg=isMgr();document.body.classList.toggle('mgr',mg);
+    const L=(id,lab,tit)=>{const b=$(id);if(!b||!b.parentNode)return null;const st=b.parentNode;const sp=st.querySelector('span');if(sp&&lab)sp.textContent=lab;if(tit)st.title=tit;return st};
+    if(mg){const M=S.mgr;let m=null;try{m=mgMetrics(mgSites(),M.snap)}catch(e){}
+      L('#stCash','Tabungan','Tabungan Anda');$('#stCash').textContent=jt(M.wealth);$('#stCash').classList.remove('neg');
+      L('#stRep','Nilai','Nilai kinerja bulan berjalan');$('#stRep').textContent=m?Math.round(m.score)+' '+m.grade:'—';
+      const g=L('#stGreen');if(g)g.style.display='none';
+      L('#stSites','Site','Site yang Anda pegang');$('#stSites').textContent=mgSites().length;
+      L('#stEmp','Tim','Karyawan di site Anda');$('#stEmp').textContent=mgEmps().length;
+      const hl=$('#hdrLvl');if(hl)hl.title='Jabatan Anda';
+    }else if(document.body.dataset.mgd){L('#stCash','Kas','Kas');L('#stRep','Reputasi','Reputasi');const g=L('#stGreen');if(g)g.style.display='';L('#stSites','Kontrak','Kontrak');L('#stEmp','Karyawan','Karyawan');const hl=$('#hdrLvl');if(hl)hl.title='Level perusahaan — buka Profile'}
+    document.body.dataset.mgd=mg?'1':''};
+  const goHome=e=>{const t=e.target&&e.target.closest&&e.target.closest('#brandHome');if(!t)return;if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;if(!S||(typeof GATE!=='undefined'&&GATE.lock))return;e.preventDefault();rolePicker(true)};
+  document.addEventListener('click',goHome);document.addEventListener('keydown',goHome);
+  const _if=inbFiltered;inbFiltered=function(){const L=_if.apply(this,arguments);if(!isMgr())return L;return L.filter(m=>{if(m.site){const x=siteOf(m.site);if(x&&!S.mgr.sites.includes(x.id))return false}if(m.emp){const e=S.emps.find(y=>y.id===m.emp);if(e&&!(e.mgOwn||S.mgr.sites.includes(e.siteId)))return false}return true})};
+})();
+
 /* ===== v65: MODE SUPABASE (versi GitHub Pages) =====
    Aktif hanya bila halaman mendefinisikan window.IFM_SB={url,key} dan memuat supabase-js.
    Strategi: menyediakan window.claude.use('db'|'user') tiruan yang dipetakan ke tabel Supabase,
@@ -7735,13 +7976,13 @@ async function sbGateBoot(){GATE.lock=true;gateShow('cek');await SBK.ready;
   if(!SBK.prof.consent_at||!SBK.prof.instansi){gateShow('sbprof');return}
   gateUnlock();sbSeen(true);markDirty()}
 function sbInfoHtml(){return `<div class="gbox gcenter"><div class="logofull" role="img" aria-label="Logo IFM Land" style="width:160px"></div><h2 style="font-size:22px;margin:0">Akun belum siap</h2><div class="small muted">Profil Anda belum terbaca dari server. Muat ulang halaman dalam beberapa detik. Jika tetap muncul, keluar lalu masuk lagi.</div><div class="row" style="justify-content:center"><button class="btn" data-g="sbkeluar">Keluar</button><button class="btn pri" onclick="location.reload()">Muat ulang</button></div></div>`}
-function sbNonHtml(){return `<div class="gbox gcenter"><div class="logofull" role="img" aria-label="Logo IFM Land" style="width:160px"></div><h2 style="font-size:22px;margin:0">Akun Anda dinonaktifkan</h2><span class="chip crit">Nonaktif</span><div class="small muted" style="max-width:420px">Admin IFM Land menonaktifkan akun ${esc(SBK.email)}. Progres Anda tetap tersimpan. Hubungi admin atau trainer Anda untuk mengaktifkannya kembali.</div><div class="row" style="justify-content:center"><button class="btn" data-g="sbkeluar">Keluar</button></div></div>`}
+function sbNonHtml(){return `<div class="gbox gcenter"><div class="logofull" role="img" aria-label="Logo IFM Land" style="width:160px"></div><h2 style="font-size:22px;margin:0">Akun Anda dinonaktifkan</h2><span class="chip crit">Nonaktif</span><div class="small muted" style="max-width:420px">Admin IFM Land menonaktifkan akun ${esc(sbShow())}. Progres Anda tetap tersimpan. Hubungi admin atau trainer Anda untuk mengaktifkannya kembali.</div><div class="row" style="justify-content:center"><button class="btn" data-g="sbkeluar">Keluar</button></div></div>`}
 const SB_CONSENT=['Saya menyetujui aturan main: satu akun untuk satu peserta dan tidak memanipulasi skor dengan cara apa pun.',
   'Nama, email, instansi, progres, dan skor saya boleh dilihat admin/trainer IFM Land dan diekspor untuk keperluan penilaian pelatihan.',
   'Nama saya dan nama perusahaan game saya boleh tampil di papan peringkat challenge yang dilihat peserta lain.'];
 function sbProfHtml(){const p=SBK.prof||{};const f=GATE.sbf||(GATE.sbf={nama:p.owner_name||SBK.gname||'',inst:p.instansi||'',kelas:p.kelas||'',c:[0,0,0]});const ok=f.nama.trim()&&f.inst.trim()&&f.c.every(Boolean);
   return `<div class="gbox"><div class="logofull" role="img" aria-label="Logo IFM Land" style="width:140px"></div><span class="eyebrow">Langkah terakhir</span><h2 style="font-size:24px;margin:0">Lengkapi profil Anda</h2>
-  <div class="small muted">Masuk sebagai <b>${esc(SBK.email)}</b>. Data ini dipakai untuk papan peringkat dan laporan pelatihan.</div>
+  <div class="small muted">Masuk sebagai <b>${esc(sbShow())}</b>. Data ini dipakai untuk papan peringkat dan laporan pelatihan.</div>
   <label class="f"><span>Nama lengkap <span style="color:var(--crit)">*</span></span><input type="text" data-sbf="nama" maxlength="60" value="${esc(f.nama)}" placeholder="Tri Nugroho Kusumo" autocomplete="name"></label>
   <label class="f"><span>Instansi / perusahaan asal <span style="color:var(--crit)">*</span></span><input type="text" data-sbf="inst" maxlength="80" value="${esc(f.inst)}" placeholder="PT Manajemen Fasilitas Integrasi" autocomplete="organization"></label>
   <label class="f">Kode kelas / angkatan (opsional)<input type="text" data-sbf="kelas" maxlength="24" value="${esc(f.kelas)}" placeholder="mis. FM-OKT-26"></label>
@@ -7762,7 +8003,7 @@ async function sbLogout(){toast('Menyimpan progres ke akun…');try{if(SYNC.on&&
   try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k===SAVE_KEY||/^ifml_ch_/.test(k)||['ifml_mode','ifml_lp','ifml_pname','ifml_pid'].includes(k)))ks.push(k)}ks.forEach(k=>localStorage.removeItem(k))}catch(e){}
   S=null;location.reload()}
 function sbLogoutModal(){const root=$('#modalRoot');root.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="sbLoT"><div class="box"><span class="eyebrow">Keluar dari akun</span><h2 id="sbLoT" style="font-size:22px;margin:0">Keluar dari IFM Land?</h2>
-  <div class="small muted">Progres ${S?'<b>'+esc(S.co.name)+'</b>':''} disimpan ke akun <b>${esc(SBK.email)}</b> sebelum keluar, lalu dihapus dari browser ini. Masuk lagi dengan akun Google yang sama untuk melanjutkan, di perangkat mana pun.</div>
+  <div class="small muted">Progres ${S?'<b>'+esc(S.co.name)+'</b>':''} disimpan ke akun <b>${esc(sbShow())}</b> sebelum keluar, lalu dihapus dari browser ini. Masuk lagi dengan akun Google yang sama untuk melanjutkan, di perangkat mana pun.</div>
   <div class="row" style="justify-content:flex-end"><button class="btn" id="sbLoNo">Batal</button><button class="btn pri" id="sbLoGo">Simpan & keluar</button></div></div></div>`;
   $('#sbLoNo').onclick=()=>{root.innerHTML=''};$('#sbLoGo').onclick=()=>{$('#sbLoGo').disabled=true;$('#sbLoGo').textContent='Menyimpan…';sbLogout()}}
 /* aktivitas pemain: terakhir aktif & menit bermain */
@@ -7786,14 +8027,14 @@ function sbAdminHtml(){const T=SBK.adm.tab;if(!SBK.adm.at||Date.now()-SBK.adm.at
   let body='';
   if(T==='pemain'){const q=(SBK.adm.q||'').toLowerCase();const L=P.filter(p=>!q||[p.owner_name,p.email,p.instansi,p.kelas].join(' ').toLowerCase().includes(q));
     body=`<div class="row" style="gap:8px;align-items:center"><input type="text" data-sbq="1" value="${esc(SBK.adm.q||'')}" placeholder="Cari nama, email, instansi, kelas" style="flex:1;min-width:180px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)"><button class="btn sm pri" data-sba="csv">Ekspor CSV</button></div>
-    ${L.map(p=>`<div class="admrow"><div style="min-width:0">${who(p)}<div class="tiny muted">${p.active?'Aktif':'<span style="color:var(--crit)">Nonaktif</span>'} · terakhir main ${sbAgo(p.last_seen)} · ${Math.round((p.play_minutes||0)/60*10)/10} jam bermain · daftar ${new Date(p.created_at).toLocaleDateString('id-ID')}${B[p.id]?' · indeks '+B[p.id].idx:''}</div></div><div class="act">${p.email===SBK.email?'<span class="tiny muted">Anda</span>':p.active?`<button class="btn sm" data-sba="set" data-id="${p.id}" data-v="0">Nonaktifkan</button>`:`<button class="btn sm pri" data-sba="set" data-id="${p.id}" data-v="1">Aktifkan</button>`}</div></div>`).join('')||'<div class="empty">Tidak ada pemain yang cocok.</div>'}`}
+    ${L.map(p=>`<div class="admrow"><div style="min-width:0">${who(p)}<div class="tiny muted">${p.active?'Aktif':'<span style="color:var(--crit)">Nonaktif</span>'} · terakhir main ${sbAgo(p.last_seen)} · ${Math.round((p.play_minutes||0)/60*10)/10} jam bermain · daftar ${new Date(p.created_at).toLocaleDateString('id-ID')}${B[p.id]?' · indeks '+B[p.id].idx:''}</div></div><div class="act">${p.email===SBK.email?'<span class="tiny muted">Anda</span>':(String(p.email||'').endsWith(AK_DOM)?`<button class="btn sm" data-sba="pw" data-id="${p.id}" data-n="${esc(p.owner_name||p.email)}">Reset password</button> `:'')+(p.active?`<button class="btn sm" data-sba="set" data-id="${p.id}" data-v="0">Nonaktifkan</button>`:`<button class="btn sm pri" data-sba="set" data-id="${p.id}" data-v="1">Aktifkan</button>`)}</div></div>`).join('')||'<div class="empty">Tidak ada pemain yang cocok.</div>'}`}
   else if(T==='skor'){body=`<div class="row"><button class="btn sm pri" data-sba="csv">Ekspor CSV</button></div><div class="tbl"><table><thead><tr><th>#</th><th>Pemain</th><th class="r">Indeks</th><th class="r">Keu</th><th class="r">Klien</th><th class="r">Tumbuh</th><th class="r">SDM</th><th class="r">Integ.</th></tr></thead><tbody>${rows.map((r,i)=>{const p=pById[r.id]||{owner_name:r.pn};return `<tr><td class="mono">${i+1}</td><td style="min-width:170px">${who(p)}<div class="tiny muted">${esc(r.co||'')} · ${esc(r.chap||'—')}${r.pkpu?' · pernah PKPU':''}${r.pailit?' · pailit':''}</div></td><td class="r mono"><b>${r.idx}</b></td><td class="r mono">${r.p?r.p.keu:'—'}</td><td class="r mono">${r.p?r.p.kli:'—'}</td><td class="r mono">${r.p?r.p.tum:'—'}</td><td class="r mono">${r.p?r.p.sdm:'—'}</td><td class="r mono">${r.p?r.p.int:'—'}</td></tr>`}).join('')||'<tr><td colspan="8" class="empty">Belum ada skor.</td></tr>'}</tbody></table></div><div class="tiny muted">Indeks Manajer FM (0–100): keuangan 30 · kualitas & klien 25 · pertumbuhan 20 · SDM & K3 15 · integritas 10; pailit −30. Dikirim dari perangkat pemain tiap ±5 menit.</div>`}
   else if(T==='hasil'){GATE.adm='hasil';let h=(sbAdminHtml.inner?sbAdminHtml.inner():'');h=(h.split('<div class="admtabs" role="tablist">')[1]||'').replace(/^[\s\S]*?<\/div>/,'');const a=h.indexOf('<div class="sec"><h3>Tempel kode hasil</h3>'),z=h.indexOf('<div class="tiny muted">Peringkat memakai valuasi');if(a>=0&&z>a)h=h.slice(0,a)+h.slice(z);body=h||'<div class="empty">Belum ada challenge.</div>'}
   else{const run=CH.list.filter(c=>chState(c)==='berjalan'&&c.status!=='arsip');
     body=`<div class="admk">${kpi('Pemain terdaftar',P.length)}${kpi('Aktif 24 jam',act(24))}${kpi('Aktif 7 hari',act(24*7))}${kpi('Challenge berjalan',run.length)}</div>
     <div class="sec"><div class="spread"><h3>Baru main</h3><button class="btn sm" data-sba="tab" data-v="pemain">Semua pemain</button></div>${P.slice(0,5).map(p=>`<div class="admrow"><div style="min-width:0">${who(p)}</div><span class="tiny muted">${sbAgo(p.last_seen)}</span></div>`).join('')||'<div class="empty">Belum ada pemain.</div>'}</div>
     <div class="sec"><div class="spread"><h3>Indeks tertinggi</h3><button class="btn sm" data-sba="tab" data-v="skor">Papan skor</button></div>${rows.slice(0,5).map((r,i)=>`<div class="admrow"><div style="min-width:0"><span class="mono">#${i+1}</span> ${who(pById[r.id]||{owner_name:r.pn})}</div><b class="mono" style="font-size:18px">${r.idx}</b></div>`).join('')||'<div class="empty">Belum ada skor.</div>'}</div>`}
-  return `<div class="sec"><span class="eyebrow">Khusus admin</span><h3 style="font-size:19px">Admin IFM Land</h3><div class="small muted">Masuk sebagai ${esc(SBK.email)}. Data pemain dari Supabase, diperbarui tiap menit.</div></div><div class="admtabs" role="tablist">${tabs}</div>${body}`}
+  return `<div class="sec"><span class="eyebrow">Khusus admin</span><h3 style="font-size:19px">Admin IFM Land</h3><div class="small muted">Masuk sebagai ${esc(sbShow())}. Data pemain dari Supabase, diperbarui tiap menit.</div></div><div class="admtabs" role="tablist">${tabs}</div>${body}`}
 function sbCsv(){const B=SBK.adm.B,P=SBK.adm.P;const q=v=>{v=v==null?'':String(v);if(/^[=+\-@]/.test(v)&&!/^-?\d/.test(v))v="'"+v;return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};const d=t=>t?new Date(t).toLocaleString('sv-SE').slice(0,16):'';
   const ranked=Object.entries(B).sort((a,b)=>b[1].idx-a[1].idx).map(x=>x[0]);
   const head=['peringkat','nama','email','instansi','kelas','status','terdaftar','terakhir_main','jam_bermain','perusahaan_game','indeks','keuangan_30','kualitas_klien_25','pertumbuhan_20','sdm_k3_15','integritas_10','progres','bintang','hari_game','pernah_pkpu','pailit'];
@@ -7801,24 +8042,72 @@ function sbCsv(){const B=SBK.adm.B,P=SBK.adm.P;const q=v=>{v=v==null?'':String(v
   return '﻿'+[head.join(',')].concat(L).join('\r\n')}
 function sbCsvSave(){const data=sbCsv();const fn=`ifm-land-pemain-${new Date().toISOString().slice(0,10)}.csv`;try{const u=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('CSV diunduh')}catch(e){toast('CSV tidak bisa diunduh')}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sba]');if(!b||!SBK.admin)return;const a=b.dataset.sba;
-  if(a==='tab'){SBK.adm.tab=b.dataset.v;renderPanel(true)}else if(a==='set')sbSetActive(b.dataset.id,b.dataset.v==='1');else if(a==='csv')sbCsvSave()});
+  if(a==='tab'){SBK.adm.tab=b.dataset.v;renderPanel(true)}else if(a==='set')sbSetActive(b.dataset.id,b.dataset.v==='1');else if(a==='pw')sbResetPwAsk(b.dataset.id,b.dataset.n);else if(a==='csv')sbCsvSave()});
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.sbq){SBK.adm.q=t.value;clearTimeout(sbCsv.tq);sbCsv.tq=setTimeout(()=>{const pos=t.selectionStart;renderPanel(true);const n=document.querySelector('[data-sbq]');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}},350)}});
 
 /* ---------- pemasangan ke fungsi yang ada ---------- */
+
+function sbTempPw(){const c='abcdefghjkmnpqrstuvwxyz23456789';const a=crypto.getRandomValues(new Uint8Array(8));return [...a].map(x=>c[x%c.length]).join('')}
+function sbResetPwAsk(id,nm){const r=$('#modalRoot');if(!r||!GATE.isAdmin)return;
+  r.innerHTML=`<div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="rpwT"><div class="box cfbox" style="max-width:460px"><span class="eyebrow">Admin</span><h2 id="rpwT" style="font-size:22px">Reset password ${esc(nm)}?</h2><div class="small muted" id="rpwB">Password lama tidak berlaku lagi. Dibuat password sementara yang harus Anda sampaikan ke pemain.</div><div id="rpwR"></div><div class="row" style="justify-content:flex-end" id="rpwA"><button class="btn" id="rpwX">Batal</button><button class="btn pri" id="rpwGo">Buat password sementara</button></div></div></div>`;
+  $('#rpwX').onclick=()=>{r.innerHTML=''};
+  $('#rpwGo').onclick=async()=>{const b=$('#rpwGo');b.disabled=true;b.textContent='Memproses…';const pw=sbTempPw();
+    try{const x=await SBK.cli.rpc('admin_reset_password',{target:id,new_password:pw});if(x.error)throw x.error;if(!x.data)throw new Error('akun bukan User ID');
+      $('#rpwB').textContent='Berhasil. Sampaikan password sementara ini ke '+nm+'. Password ini hanya tampil sekali.';$('#rpwR').innerHTML=`<div class="card" style="text-align:center"><b class="mono" style="font-size:26px;letter-spacing:2px" id="rpwPw">${pw}</b></div>`;
+      $('#rpwA').innerHTML='<button class="btn" id="rpwCp">Salin</button><button class="btn pri" id="rpwDone">Selesai</button>';
+      $('#rpwCp').onclick=()=>{try{navigator.clipboard.writeText(pw);toast('Password disalin')}catch(e){toast('Salin manual')}};$('#rpwDone').onclick=()=>{r.innerHTML=''}}
+    catch(e){console.warn(e);$('#rpwB').textContent='Gagal mereset password. Pastikan akun ini dibuat dengan User ID, lalu coba lagi.';b.disabled=false;b.textContent='Coba lagi'}}}
+
+/* ===== v84: MASUK DENGAN USER ID + PASSWORD (tanpa email) =====
+   User ID dipetakan ke email internal <id>@ifmland.app (tidak pernah dikirimi surat; butuh "Confirm email" MATI di Supabase).
+   Lupa password: admin mengatur ulang lewat Supabase. */
+const AK_DOM='@ifmland.app';
+function sbShow(){const e=SBK.email||'';return e.endsWith(AK_DOM)?e.slice(0,-AK_DOM.length):e}
+function sbAkunHtml(){const A=GATE.ak||(GATE.ak={mode:'masuk',uid:'',pw:'',pw2:'',c:0,show:0,err:'',busy:0});const d=A.mode==='daftar';
+  const tab=(m,t)=>`<button type="button" role="tab" aria-selected="${A.mode===m}" data-g="akunTab" data-v="${m}" class="btn ${A.mode===m?'pri':''}" style="flex:1">${t}</button>`;
+  return `<div class="gbox"><div class="logofull" role="img" aria-label="Logo IFM Land" style="width:150px"></div><span class="eyebrow">IFM Land</span><h2 style="font-size:24px;margin:0">${d?'Daftar dan langsung main':'Masuk ke permainan'}</h2>
+  <div class="row" role="tablist" style="gap:8px">${tab('masuk','Masuk')}${tab('daftar','Daftar')}</div>
+  <label class="f"><span>User ID</span><input type="text" data-akf="uid" maxlength="20" value="${esc(A.uid)}" placeholder="${d?'huruf/angka, 3–20 karakter':'User ID Anda'}" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+  <label class="f"><span>Password</span><input type="${A.show?'text':'password'}" data-akf="pw" maxlength="72" value="${esc(A.pw)}" placeholder="${d?'minimal 6 karakter':'Password Anda'}" autocomplete="${d?'new-password':'current-password'}"></label>
+  ${d?`<label class="f"><span>Ulangi password</span><input type="${A.show?'text':'password'}" data-akf="pw2" maxlength="72" value="${esc(A.pw2)}" autocomplete="new-password"></label>`:''}
+  <label class="chk"><input type="checkbox" data-akf="show" ${A.show?'checked':''}><span>Tampilkan password</span></label>
+  ${d?`<label class="chk"><input type="checkbox" data-akf="c" ${A.c?'checked':''}><span>Saya setuju dengan aturan main dan <a href="https://trinugrohokusumo.github.io/ifmland/privasi.html" target="_blank" rel="noopener">kebijakan privasi</a>. Satu akun untuk satu peserta.</span></label>`:''}
+  ${A.err?`<div class="small" role="alert" style="color:var(--crit)">${esc(A.err)}</div>`:''}
+  <button class="btn pri" data-g="akunGo" ${A.busy?'disabled':''}>${A.busy?'Memproses…':d?'Daftar & langsung main':'Masuk'}</button>
+  <div class="tiny muted">${d?'Daftar sekali, langsung main, tanpa email dan tanpa persetujuan. Progres tersimpan di server dan bisa dilanjutkan dari perangkat mana pun.':'Lupa password? Tanyakan ke admin IFM Land untuk diatur ulang.'}</div>
+  <div class="spread" style="flex-wrap:wrap;gap:10px"><button class="btn" data-g="kembali">Kembali</button>${/[?&]google\b/.test(location.search)?'<button class="lnk" data-g="google" style="background:none;border:0;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer;padding:0">Masuk dengan Google</button>':''}</div></div>`}
+function sbAkunInput(e){const t=e.target,k=t&&t.dataset&&t.dataset.akf;if(!k||!GATE.ak)return;const A=GATE.ak;
+  if(k==='show'||k==='c'){A[k]=t.checked?1:0;if(k==='show'){const pos=A.show?'text':'password';document.querySelectorAll('[data-akf=pw],[data-akf=pw2]').forEach(x=>x.type=pos)}}else A[k]=t.value;if(A.err){A.err='';const x=document.querySelector('#gateRoot [role=alert]');if(x)x.remove()}}
+async function sbAkunGo(){const A=GATE.ak;if(!A||A.busy)return;const uid=(A.uid||'').trim().toLowerCase(),d=A.mode==='daftar';
+  const bad=!/^[a-z0-9._]{3,20}$/.test(uid)?'User ID: 3–20 karakter, hanya huruf, angka, titik, atau garis bawah.':(A.pw||'').length<6?'Password minimal 6 karakter.':d&&A.pw!==A.pw2?'Ulangi password tidak sama.':d&&!A.c?'Centang persetujuan dulu.':'';
+  if(bad){A.err=bad;gateShow('akun');return}
+  A.uid=uid;A.err='';A.busy=1;gateShow('akun');const email=uid+AK_DOM;
+  try{
+    if(d){const r=await SBK.cli.auth.signUp({email,password:A.pw,options:{data:{full_name:uid,user_id:uid}}});if(r.error)throw r.error;
+      if(!r.data||!r.data.session){A.err='Pendaftaran belum bisa selesai: server masih meminta konfirmasi email. Hubungi admin IFM Land.';A.busy=0;gateShow('akun');return}
+      const id=r.data.user.id;let ok=false;
+      for(let i=0;i<5&&!ok;i++){try{const u=await SBK.cli.from('profiles').update({owner_name:uid,instansi:'Umum',consent_at:new Date().toISOString()}).eq('id',id).select('id').maybeSingle();if(u.data)ok=true;else await new Promise(z=>setTimeout(z,600))}catch(e){await new Promise(z=>setTimeout(z,600))}}
+    }else{const r=await SBK.cli.auth.signInWithPassword({email,password:A.pw});if(r.error)throw r.error}
+    A.pw=A.pw2='';location.reload()
+  }catch(e){const m=String(e&&e.message||'');A.busy=0;
+    A.err=/already|registered|exists/i.test(m)?'User ID sudah dipakai. Pilih User ID lain atau masuk.':/invalid login|credentials/i.test(m)?'User ID atau password salah. Lupa password? Tanyakan ke admin.':/rate|many/i.test(m)?'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.':/network|fetch/i.test(m)?'Tidak bisa terhubung ke server. Periksa koneksi internet.':'Gagal memproses. Coba lagi.';
+    gateShow('akun')}}
 if(sbOn()){
   const _gl=gLanding;gLanding=function(){let h=_gl();
     const rep=(a,b)=>{h=h.split(a).join(b)};
-    rep(`<button class="cta" data-g="mulai">Mulai bermain</button>`,`<button class="cta" data-g="google">Masuk dengan Google</button>`);
-    rep(`<button class="ghost" data-g="kode">Masuk dengan kode</button>`,`<button class="ghost" data-g="google">Masuk</button>`);
+    rep(`<button class="cta" data-g="mulai">Mulai bermain</button>`,`<button class="cta" data-g="akun">Masuk / Daftar</button>`);
+    rep(`<button class="ghost" data-g="kode">Masuk dengan kode</button>`,`<button class="ghost" data-g="akun">Masuk</button>`);
     rep(`<button class="lnk" data-g="kode">Sudah pernah main? Masuk dengan kode</button>`,`<button class="lnk" data-g="carach">Cara ikut challenge</button>`);
-    rep(`<li><b>1</b>Login ke claude.ai</li>`,`<li><b>1</b>Masuk dengan akun Google</li>`);
-    rep(`Gratis. Cukup buka link IFM Land. Untuk ikut challenge, Anda perlu login ke akun Claude.`,`Gratis. Masuk dengan akun Google Anda, tanpa aplikasi tambahan.`);
+    rep(`<li><b>1</b>Login ke claude.ai</li>`,`<li><b>1</b>Daftar dengan User ID dan password</li>`);
+    rep(`Gratis. Cukup buka link IFM Land. Untuk ikut challenge, Anda perlu login ke akun Claude.`,`Gratis. Cukup User ID dan password, tanpa email dan tanpa aplikasi tambahan.`);
     rep(`Progres tersimpan di browser perangkat yang Anda pakai; pindahkan dengan Kode Simpan.`,`Progres tersimpan otomatis di akun Anda dan sama di HP maupun laptop.`);
     rep(`Saat challenge, hanya nama Anda, nama perusahaan game, dan skor yang tampil di papan dan diterima trainer.`,`Nama, email, instansi, progres, dan skor. Admin/trainer melihatnya untuk penilaian; peserta lain hanya melihat nama dan skor di papan challenge.`);
     if(SBK.err==='sesi')h=h.replace('<div class="lp">','<div class="lp"><div class="note"><b>Server IFM Land belum bisa dihubungi.</b> Periksa koneksi internet lalu muat ulang halaman.</div>');
     return h};
   const _gs=gateShow;gateShow=function(m){_gs(m==='sbprof'||m==='sbnon'||m==='sbinfo'?'cek':m);if(m==='sbprof'||m==='sbnon'||m==='sbinfo'){GATE.mode=m;const r=$('#gateRoot');if(r){r.className='';r.innerHTML=m==='sbprof'?sbProfHtml():m==='sbnon'?sbNonHtml():sbInfoHtml();r.scrollTop=0;if(!r.dataset.sb){r.dataset.sb=1;r.addEventListener('input',sbProfInput);r.addEventListener('change',sbProfInput)}}}};
+  const _gs2=gateShow;gateShow=function(m){if(m!=='akun')return _gs2(m);_gs2('cek');GATE.mode='akun';const r=$('#gateRoot');if(r){r.className='';r.innerHTML=sbAkunHtml();r.scrollTop=0;if(!r.dataset.ak){r.dataset.ak=1;r.addEventListener('input',sbAkunInput);r.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches&&ev.target.matches('[data-akf]:not([type=checkbox])')){ev.preventDefault();sbAkunGo()}})}}};
   const _gc=gateClick;gateClick=async function(e){const b=e.target.closest('[data-g]');if(!b)return;const a=b.dataset.g;
+    if(a==='akun'){GATE.ak=GATE.ak||null;gateShow('akun');return}if(a==='akunTab'){GATE.ak.mode=b.dataset.v;GATE.ak.err='';gateShow('akun');return}if(a==='akunGo'){sbAkunGo();return}
     if(a==='google'){b.disabled=true;sbGoogle();return}if(a==='sbkeluar'){sbLogout();return}if(a==='sbsimpan'){sbProfSave(b);return}if(a==='mulai'||a==='kode'){sbGoogle();return}return _gc(e)};
   gateBoot=sbGateBoot;
   lgOpen=function(){sbLogoutModal()};
@@ -7861,7 +8150,7 @@ function initSplit(){const sp=$('#split'),mn=document.querySelector('.main');if(
   sp.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();set(cur()+(e.key==='ArrowLeft'?40:-40),true)}if(e.key==='Home'){e.preventDefault();set(null,true)}});
   window.addEventListener('resize',()=>{const v=mn.style.getPropertyValue('--pw');if(v)set(parseFloat(v))})}
 initSplit();
-if(S){try{attachTpstFns();completeProcesses();S.ui.layers=S.ui.layers||{traffic:1,transit:1,waste:1,staff:1,people:1};catchUp();renderLayers()}catch(e){reportErr('mulai',e)}setTimeout(()=>{try{renderPanel(true)}catch(e){reportErr('panel awal',e)}},0)}else{DEMO?demoPicker():showSetup()}
+if(S){try{attachTpstFns();completeProcesses();S.ui.layers=S.ui.layers||{traffic:1,transit:1,waste:1,staff:1,people:1};catchUp();renderLayers()}catch(e){reportErr('mulai',e)}setTimeout(()=>{try{renderPanel(true)}catch(e){reportErr('panel awal',e)}},0)}else{rolePicker(false)}
 requestAnimationFrame(frame);
 syncInit();
 gateBoot().catch(e=>{console.warn('[IFM Land] gerbang',e);gateUnlock()});
@@ -7899,7 +8188,7 @@ function fQtSync(){const el=$('#field');if(!el)return;let b=$('#fQT');if(!b){con
 #field.fport #fAct{bottom:6px;max-height:60%}
 `;document.head.appendChild(st)})();
 /* ============================ v72: PUSAT MASALAH + PORTOFOLIO SITE PER KOTA + LEGENDA GEDUNG + LIHAT SELURUH KOTA ============================ */
-function probList(){if(!S)return [];const P=[];const d=day();const act=S.sites.filter(s=>s.status==='aktif'||s.status==='mobilisasi');
+function probList(){if(!S)return [];const P=[];const d=day();const act=S.sites.filter(s=>(s.status==='aktif'||s.status==='mobilisasi')&&mgMine(s));
   const add=(sev,ic,t,sub,acts)=>P.push({sev,ic,t,sub,acts});const nm=s=>esc(bById(s.b).n);const open=s=>`<button class="btn sm" data-act="openSite" data-id="${s.id}">Buka site</button>`;
   act.forEach(s=>{const short=GAP_ROLES().reduce((t,r)=>t+siteShort(s,r),0);if(short){const roles=GAP_ROLES().filter(r=>siteShort(s,r)>0).map(r=>`${siteShort(s,r)} ${ROLES[r].n}`).join(', ');const bench=GAP_ROLES().some(r=>siteShort(s,r)>0&&S.emps.some(e=>!e.siteId&&e.role===r&&!inTraining(e)));
       add((s.fill||1)<.8?3:2,'👥',`${nm(s)}: kurang ${short} orang`,roles+(bench?' · ada yang standby':hrOn()?' · sedang dicari HR':' · tidak ada standby yang cocok'),(bench?`<button class="btn sm pri" data-act="autoAssign" data-site="${s.id}">Isi dari standby</button>`:hrOpen()&&!hrOn()?`<button class="btn sm" data-act="tab" data-v="tim">Aktifkan Fungsi HR</button>`:'')+open(s))}
@@ -7907,10 +8196,10 @@ function probList(){if(!S)return [];const P=[];const d=day();const act=S.sites.f
     const late=s.cmps.filter(c=>!c.done&&!c.eta&&S.t-c.at>240).length;if(late)add(2,'📣',`${nm(s)}: ${late} komplain belum ditangani`,'lebih dari 4 jam tanpa petugas',open(s));
     if(s.sp)add(3,'⚠️',`${nm(s)}: Surat Peringatan ${s.sp}`,'klien bisa memutus kontrak',open(s));
     if(s.status==='aktif'&&s.cEnd!=null&&s.cEnd-d<=30&&s.cEnd>=d&&!s.renew)add(1,'📅',`${nm(s)}: kontrak berakhir ${s.cEnd-d} hari lagi`,'siapkan perpanjangan',open(s))});
-  try{const pm=payrollMonthly();if(S.cash<pm)add(3,'💸',`Kas ${jt(S.cash)} di bawah satu bulan gaji (${jt(pm)})`,'cek piutang dan sumber pendanaan',`<button class="btn sm" data-act="tab" data-v="uang">Buka Finance</button>`)}catch(e){}
-  const low=S.emps.filter(e=>e.moral<40).length;if(low)add(1,'😟',`${low} karyawan attitude di bawah 40`,'risiko resign tinggi',`<button class="btn sm" data-act="tab" data-v="tim">Buka Team</button>`);
-  try{amList().forEach(a=>{if(amOver(a))add(1,'🧭',`${esc(a.name)} memegang ${a.accts.length} site`,`melebihi batas ${amCap(a)} site per Area Manager`,`<button class="btn sm" data-act="tab" data-v="am">Buka Area Manager</button>`)})}catch(e){}
-  if(hrOn()){const old=hrS().q.filter(x=>d-x.at>=5).length;if(old)add(1,'🧑‍💼',`${old} lowongan belum terisi ≥5 hari`,'tambah recruiter, jalankan rekrutmen massal, atau aktifkan agen',`<button class="btn sm" data-act="tab" data-v="tim">Buka Fungsi HR</button>`)}
+  try{const pm=payrollMonthly();if(!isMgr()&&S.cash<pm)add(3,'💸',`Kas ${jt(S.cash)} di bawah satu bulan gaji (${jt(pm)})`,'cek piutang dan sumber pendanaan',`<button class="btn sm" data-act="tab" data-v="uang">Buka Finance</button>`)}catch(e){}
+  const low=mgEmps().filter(e=>e.moral<40).length;if(low)add(1,'😟',`${low} karyawan attitude di bawah 40`,'risiko resign tinggi',`<button class="btn sm" data-act="tab" data-v="tim">Buka Team</button>`);
+  try{(isMgr()?[]:amList()).forEach(a=>{if(amOver(a))add(1,'🧭',`${esc(a.name)} memegang ${a.accts.length} site`,`melebihi batas ${amCap(a)} site per Area Manager`,`<button class="btn sm" data-act="tab" data-v="am">Buka Area Manager</button>`)})}catch(e){}
+  if(hrOn()&&!isMgr()){const old=hrS().q.filter(x=>d-x.at>=5).length;if(old)add(1,'🧑‍💼',`${old} lowongan belum terisi ≥5 hari`,'tambah recruiter, jalankan rekrutmen massal, atau aktifkan agen',`<button class="btn sm" data-act="tab" data-v="tim">Buka Fungsi HR</button>`)}
   return P.sort((a,b)=>b.sev-a.sev)}
 function probBtnUpd(){if(!S)return;let b=document.getElementById('probBtn');const top=document.querySelector('header.top');if(!top)return;
   if(!b){b=document.createElement('button');b.id='probBtn';b.type='button';b.className='probbtn';b.addEventListener('click',probOpen);const sp=top.querySelector('.speed');top.insertBefore(b,sp||null)}
