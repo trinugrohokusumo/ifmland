@@ -112,7 +112,7 @@ body.resizing{cursor:col-resize;-webkit-user-select:none;user-select:none}body.r
 .lbl.st{font-size:10.5px;padding:2px 6px;background:rgba(255,255,255,.92);color:#1d2624}
 .lbl.dist{background:none;box-shadow:none;font:700 11px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7),0 0 1px #000}
 .camctl{position:absolute;right:10px;bottom:10px;display:grid;grid-template-columns:repeat(2,40px);gap:4px}
-.camctl button,.camtools button,.camtools select{border:1px solid rgba(255,255,255,.18);background:rgba(18,26,24,.78);color:#fff;border-radius:9px;min-height:36px;cursor:pointer;font:600 14px var(--body);backdrop-filter:blur(6px)}
+.camctl button,.camtools button,.camtools select{border:1px solid rgba(255,255,255,.18);background:rgba(18,26,24,.78);color:#fff;border-radius:9px;min-height:36px;cursor:pointer;font:600 14px var(--body);}
 .camctl button[data-cam=street],.camctl button[data-cam=top]{font-size:11.5px}
 .camctl button:hover,.camtools button:hover{background:rgba(18,26,24,.92)}
 .camctl button:focus-visible,.camtools button:focus-visible,.camtools select:focus-visible{outline:2px solid #37C49B;outline-offset:1px}
@@ -122,7 +122,7 @@ body.resizing{cursor:col-resize;-webkit-user-select:none;user-select:none}body.r
 .fol select{min-height:32px;border:0;background:transparent;font-size:12.5px;padding:0 4px}.fol select option{color:#111}
 .help{position:absolute;left:50%;transform:translateX(-50%);bottom:52px;font-size:11.5px;color:#fff;background:rgba(18,26,24,.6);padding:3px 10px;border-radius:999px;pointer-events:none;white-space:nowrap}
 .hud{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:6px;pointer-events:none}
-.pill{display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12.5px;backdrop-filter:blur(6px);width:max-content;max-width:60vw}
+.pill{display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12.5px;width:max-content;max-width:60vw}
 .pill i{width:8px;height:8px;border-radius:50%;background:var(--ink-3);flex:none}
 .pill.warn i{background:var(--warn)}.pill.crit i{background:var(--crit)}.pill.good i{background:var(--good)}
 .layers{position:absolute;right:10px;top:10px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;max-width:55%}
@@ -260,15 +260,15 @@ body.imm{padding:0}body.imm .top,body.imm .split,body.imm .panel{display:none!im
 .colbar .btn{font-size:11px;padding:2px 8px}
 
 /* v34: dok kamera & HUD kaca */
-.camctl{display:grid!important;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-template-columns:none!important;gap:2px 2px;padding:4px;border-radius:14px;background:rgba(14,20,26,.42);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(12px) saturate(1.4);-webkit-backdrop-filter:blur(12px) saturate(1.4);box-shadow:0 6px 22px rgba(0,0,0,.22);grid-template-columns:none!important}
+.camctl{display:grid!important;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-template-columns:none!important;gap:2px 2px;padding:4px;border-radius:14px;background:rgba(14,20,26,.7);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 22px rgba(0,0,0,.22);grid-template-columns:none!important}
 .camctl .cg{display:contents}
 .camctl button{background:transparent!important;border:0!important;min-width:34px;min-height:34px!important;border-radius:9px;color:#fff;backdrop-filter:none}
 .camctl button:hover{background:rgba(255,255,255,.14)!important}
-.camtools button,.fol{background:rgba(14,20,26,.42)!important;border:1px solid rgba(255,255,255,.16)!important;backdrop-filter:blur(12px) saturate(1.4);-webkit-backdrop-filter:blur(12px) saturate(1.4)}
+.camtools button,.fol{background:rgba(14,20,26,.7)!important;border:1px solid rgba(255,255,255,.16)!important;}
 .camtools button.on{background:rgba(24,88,194,.78)!important;border-color:rgba(108,162,247,.75)!important}
-.layers button{background:rgba(14,20,26,.38)!important;color:rgba(255,255,255,.82)!important;border:1px solid rgba(255,255,255,.18)!important;backdrop-filter:blur(10px) saturate(1.3);-webkit-backdrop-filter:blur(10px) saturate(1.3)}
+.layers button{background:rgba(14,20,26,.66)!important;color:rgba(255,255,255,.82)!important;border:1px solid rgba(255,255,255,.18)!important;}
 .layers button.on{color:#fff!important;background:rgba(24,88,194,.7)!important;border-color:rgba(108,162,247,.85)!important;box-shadow:none!important}
-.hud .pill,.legend{background:rgba(14,20,26,.42)!important;color:#fff!important;border:1px solid rgba(255,255,255,.16)!important;backdrop-filter:blur(12px) saturate(1.4);-webkit-backdrop-filter:blur(12px) saturate(1.4)}
+.hud .pill,.legend{background:rgba(14,20,26,.7)!important;color:#fff!important;border:1px solid rgba(255,255,255,.16)!important;}
 .legend{color:rgba(255,255,255,.85)!important}.hud .pill.crit{background:rgba(150,30,30,.55)!important}.hud .pill.warn{background:rgba(140,95,10,.5)!important}
 @media (max-width:760px),(max-height:520px){.camctl{padding:3px}.camctl button{min-width:28px;min-height:28px!important;font-size:12px}.camctl button[data-cam=street],.camctl button[data-cam=top]{min-width:36px}}
 @container (max-width:760px){.camctl{grid-auto-flow:row;grid-template-columns:repeat(2,auto)!important;grid-template-rows:none!important;bottom:54px!important}}
@@ -315,7 +315,7 @@ body.mob #uxCel{bottom:calc(132px + env(safe-area-inset-bottom,0px))}
 body.mob:not(.mapfull) #labels,body.mob:not(.mapfull) #pins{display:none!important}body.mob:not(.mapfull) #map3d{height:150px!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important}
 @media (max-height:520px){body.mob:not(.mapfull) #map3d{height:96px!important}}
 body.mob:not(.mapfull) .mapwrap .camctl,body.mob:not(.mapfull) .mapwrap .camtools,body.mob:not(.mapfull) .mapwrap .layers,body.mob:not(.mapfull) .mapwrap .legend,body.mob:not(.mapfull) .mapwrap .help,body.mob:not(.mapfull) .mapwrap .hud{display:none!important}
-body.mob #uxMapBtn{display:block;position:absolute;left:8px;top:8px;z-index:6;border:1px solid rgba(255,255,255,.5);background:rgba(15,25,22,.72);color:#fff;font:inherit;font-weight:700;font-size:12.5px;border-radius:99px;padding:6px 12px;min-height:34px;backdrop-filter:blur(6px);cursor:pointer}
+body.mob #uxMapBtn{display:block;position:absolute;left:8px;top:8px;z-index:6;border:1px solid rgba(255,255,255,.5);background:rgba(15,25,22,.72);color:#fff;font:inherit;font-weight:700;font-size:12.5px;border-radius:99px;padding:6px 12px;min-height:34px;cursor:pointer}
 body.mapfull .mapwrap{position:fixed!important;inset:0;z-index:45;border-radius:0;border:0}
 body.mapfull #map3d{height:100vh!important;height:100dvh!important;max-height:none!important;min-height:0!important;aspect-ratio:auto!important}
 body.mapfull #bnav{display:none!important}body.mapfull .mapwrap .hud{top:52px}body.mob.mapfull #uxMapBtn{top:calc(8px + env(safe-area-inset-top,0px))}
@@ -324,7 +324,7 @@ body.mob.sheetOpen .panel{position:fixed;left:0;right:0;bottom:0;top:max(9vh,44p
 body.mob.sheetOpen .panel .body{overflow:auto;flex:1;min-height:0;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
 body.mob.sheetOpen #uxSheetHd{display:flex;align-items:center;justify-content:flex-end;position:relative;padding:8px 10px 2px;touch-action:none;cursor:grab}
 #uxSheetHd i{position:absolute;left:50%;top:7px;transform:translateX(-50%);width:44px;height:5px;border-radius:3px;background:var(--line)}
-body.mob #uxBack.on{display:block;position:fixed;inset:0;z-index:47;background:rgba(6,12,10,.38)}
+body.mob #uxBack.on{display:block;position:fixed;inset:0;z-index:47;background:rgba(6,12,10,.66)}
 body.mob #uxMore.on{display:flex;flex-direction:column;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:51;max-height:82vh;overflow:auto;background:var(--surface);color:var(--ink);border-radius:18px 18px 0 0;padding:6px 14px calc(76px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgba(0,0,0,.3);animation:uxsheet .22s ease}
 .uxgrab{display:flex;justify-content:center;padding:2px}.uxgrab i{width:44px;height:5px;border-radius:3px;background:var(--line)}
 .uxtiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -3696,10 +3696,10 @@ function renderLayers(){const L=S.ui.layers;const n={traffic:'Lalu lintas',trans
 
 /* ============================ UI: PANELS ============================ */
 let lastPanel=0,lastPanelHtml='',panelBusyUntil=0;
-function renderPanel(force){if(!S)return;if(!force&&CONFIRM_OPEN)return;const now=performance.now();if(!force&&now-lastPanel<700)return;
+function renderPanel(force){if(!S)return;if(!force&&CONFIRM_OPEN)return;const now=performance.now();if(!force&&now-lastPanel<Math.max(700,(window.__pCost||0)*8))return;
   const ae=document.activeElement;if(!force&&ae&&$('#body').contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))return;if(!force&&now<panelBusyUntil)return;
   lastPanel=now;dirty=false;if(isMgr()&&!mgTabOk(S.ui.tab))S.ui.tab='ringkas';const f={ringkas:pRingkas,tender:pTender,site:pSite,tim:pTim,hijau:pHijau,uang:pUang,pt:()=>denahHtml()+stokHtml()+ethCard()+pPT(),profil:pProfil,inbox:pInbox,rapor:pRapor,gedung:pGedung,klien:pKlien,am:pAM,challenge:pChallenge,admin:pAdmin,liga:pLiga,kampanye:pKampanye,sop:pSop}[S.ui.tab]||pRingkas;
-  const html=uxWrapPanel(f());if(html===lastPanelHtml&&!force){return}lastPanelHtml=html;const sy=$('#body').scrollTop;$('#body').innerHTML=html;try{glWrap($('#body'))}catch(e){console.error(e)}try{applyCollapse()}catch(e){console.error(e)}$('#body').scrollTop=sy;renderTop();drawSparks()}
+  const __t0=performance.now();const html=uxWrapPanel(f());window.__pCost=performance.now()-__t0;if(html===lastPanelHtml&&!force){return}lastPanelHtml=html;const sy=$('#body').scrollTop;$('#body').innerHTML=html;try{glWrap($('#body'))}catch(e){console.error(e)}try{applyCollapse()}catch(e){console.error(e)}$('#body').scrollTop=sy;renderTop();drawSparks()}
 function kpi(l,v,cls){return `<div class="kpi"><span>${l}</span><b class="${cls||''}">${v}</b></div>`}
 function bar(v,cls){return `<div class="bar ${cls||''}"><i style="width:${clamp(v,0,100)}%"></i></div>`}
 function qcls(q){return q>=70?'q':q>=50?'w':'c'}
@@ -5979,7 +5979,7 @@ body.jwOn #labels,body.jwOn #pins,body.jwOn .camctl,body.jwOn .camtools,body.jwO
 .jwsea{color:#e9f4fb;font-style:italic;font-weight:700;letter-spacing:.3em;font-size:12px}
 .jwvol{color:#3b2f25;font-weight:700;font-size:10px;background:rgba(255,255,255,.7);border-radius:4px;padding:0 4px}
 .jwt{position:absolute;left:10px;top:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
-.jwt>*{pointer-events:auto}.jwt>div{background:rgba(14,20,26,.62);color:#fff;border-radius:10px;padding:6px 10px;font-size:13px;backdrop-filter:blur(8px)}.jwt #jwSub{opacity:.85;font-size:12px}
+.jwt>*{pointer-events:auto}.jwt>div{background:rgba(14,20,26,.62);color:#fff;border-radius:10px;padding:6px 10px;font-size:13px;}.jwt #jwSub{opacity:.85;font-size:12px}
 .jwleg{position:absolute;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:4px 10px;background:rgba(14,20,26,.55);color:#fff;border-radius:10px;padding:5px 9px;font-size:11px;max-width:60%;justify-content:flex-end}
 .jwleg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 .jwc{position:absolute;left:10px;bottom:10px;width:min(370px,calc(100% - 20px));max-height:calc(100% - 70px);overflow:auto;background:var(--surface);color:var(--ink);border-radius:14px;padding:12px;box-shadow:0 8px 28px rgba(0,0,0,.35);cursor:auto;touch-action:pan-y}
@@ -6411,7 +6411,7 @@ function kvIntro(cid){const P2=KT2[cid];const el=$('#kv');if(!P2||!el)return;con
 function kvIntroCam(c,t){if(!KV.intro)return false;const u=(performance.now()/1000-KV.intro.t0)/KV.intro.d;if(u>=1){KV.intro=null;return false}const e=1-Math.pow(1-Math.max(0,u),3);
   c.tx=t.tx-(1-e)*260;c.tz=t.tz+(1-e)*380;c.dist=t.dist+(2300-t.dist)*(1-e);c.yaw=t.yaw-2.4*(1-e);return true}
 (function(){const st=document.createElement('style');st.textContent=`
-.kvIntro{position:absolute;left:50%;top:54px;transform:translateX(-50%);width:min(430px,calc(100% - 32px));background:rgba(9,15,27,.84);color:#fff;border-radius:16px;padding:16px 18px 14px;z-index:6;backdrop-filter:blur(10px);box-shadow:0 12px 40px rgba(0,0,0,.4);animation:kviIn .7s ease both;pointer-events:auto}
+.kvIntro{position:absolute;left:50%;top:54px;transform:translateX(-50%);width:min(430px,calc(100% - 32px));background:rgba(9,15,27,.84);color:#fff;border-radius:16px;padding:16px 18px 14px;z-index:6;box-shadow:0 12px 40px rgba(0,0,0,.4);animation:kviIn .7s ease both;pointer-events:auto}
 .kvIntro.out{animation:kviOut .6s ease both}
 @keyframes kviIn{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}@keyframes kviOut{to{opacity:0;transform:translate(-50%,-10px);visibility:hidden}}
 .kvi-k{font-size:11px;letter-spacing:.28em;color:#ffc24a;font-weight:800}.kvi-n{font-size:26px;font-weight:800;line-height:1.15;margin:2px 0}.kvi-t{font-size:13px;opacity:.8;margin-bottom:10px}
@@ -7985,7 +7985,7 @@ async function expStart(){
     const da=t.closest('[data-act]');
     if(da){const a=da.dataset.act;if(NAV_ACTS.has(a)||EXP_ALLOW_ACT.has(a))return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();expPrompt();return}
     const blk=t.closest('[data-hr],[data-mo],[data-adm],[data-sba]');
-    if(blk){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();expPrompt();return}
+    if(blk&&!(blk.dataset.hr&&['grp','emp','more'].includes(blk.dataset.hr))){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();expPrompt();return}
   },true);
   document.addEventListener('change',e=>{if(!isExp())return;const t=e.target;if(t&&t.closest&&t.closest('[data-hrpol]')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();expPrompt()}},true);
   // pertahanan lapis kedua + tidak menyimpan apa pun
@@ -8428,7 +8428,9 @@ function timGrpKey(e){return e.siteId||(isAM(e)?'hq':'bench')}
 function timGroups(list,rowFn){const G=new Map();list.forEach(e=>{const k=timGrpKey(e);if(!G.has(k))G.set(k,[]);G.get(k).push(e)});
   S.ui.grpOpen=S.ui.grpOpen||{};const open=S.ui.grpOpen;const few=S.emps.length<=25;
   const meta=k=>{if(k==='hq')return {n:'🏛️ Kantor pusat',ord:3};if(k==='bench')return {n:'🪑 Standby / cadangan',ord:2};if(k==='tpst')return {n:'♻️ TPST 3R',ord:1};const s=siteOf(k);const kc=s?kotaById(siteCity(s)):null;return {n:'🏢 '+(s?bById(s.b).n:'Site')+(kc?' · '+kc.ic+' '+kc.n:''),ord:0,s}};
-  const keys=[...G.keys()].sort((a,b)=>{const A=meta(a),B=meta(b);if(A.ord!==B.ord)return A.ord-B.ord;const gs=x=>x.s?GAP_ROLES().reduce((t,r)=>t+siteShort(x.s,r),0):0;return gs(B)-gs(A)||G.get(b).length-G.get(a).length});
+  const _mm=new Map(),_gs=new Map();const meta0=meta;const metaM=k=>{let v=_mm.get(k);if(!v){v=meta0(k);_mm.set(k,v)}return v};
+  const gsM=k=>{let v=_gs.get(k);if(v==null){const x=metaM(k);v=x.s?GAP_ROLES().reduce((t,r)=>t+siteShort(x.s,r),0):0;_gs.set(k,v)}return v};
+  const keys=[...G.keys()].sort((a,b)=>{const A=metaM(a),B=metaM(b);if(A.ord!==B.ord)return A.ord-B.ord;return gsM(b)-gsM(a)||G.get(b).length-G.get(a).length});
   return keys.map(k=>{const L=G.get(k),m=meta(k);const isOpen=open[k]!=null?open[k]:few;const s=m.s;
     const att=Math.round(L.reduce((a,e)=>a+e.moral,0)/L.length),skl=Math.round(L.reduce((a,e)=>a+e.kerja,0)/L.length*5);
     const short=s?GAP_ROLES().reduce((t,r)=>t+siteShort(s,r),0):0;const need=s?reqTotal(s.req)+mgNeedRole(s,'supervisor')+mgNeedRole(s,'sm'):0;
@@ -8436,10 +8438,11 @@ function timGroups(list,rowFn){const G=new Map();list.forEach(e=>{const k=timGrp
     const tools=s?`<div class="row tgtools"><button class="btn sm" data-act="autoAssign" data-site="${s.id}" ${short?'':'disabled'}>Isi kekosongan dari standby</button><button class="btn sm" data-hr="bulkK3" data-g="${k}" ${noK3?'':'disabled'}>Latih K3 (${noK3})</button><button class="btn sm" data-hr="bulkRaise" data-g="${k}" ${low?'':'disabled'}>+5% gaji attitude &lt;50 (${low})</button></div>`
       :k==='bench'?`<div class="row tgtools"><button class="btn sm" data-hr="bulkK3" data-g="${k}" ${noK3?'':'disabled'}>Latih K3 (${noK3})</button></div>${benchTools(L)}`:'';
     return `<div class="tgrp ${isOpen?'open':''}"><button class="tghead" data-hr="grp" data-g="${k}" aria-expanded="${isOpen}"><span class="tgn">${esc(m.n)}</span><span class="tgm">${s?`<b>${L.length}</b>/${need} orang${short?` · <span class="warn-t">kurang ${short}</span>`:''}`:`<b>${L.length}</b> orang`} · att ${att}${low?` <span class="warn-t">(${low} rendah)</span>`:''} · skill ${skl}</span><span class="tgc">${isOpen?'▾':'▸'}</span></button>
-      ${isOpen?`${tools}<div class="tbl empTw"><table class="empT"><tbody>${L.map(rowFn).join('')}</tbody></table></div>`:''}</div>`}).join('')||'<div class="empty">Belum ada karyawan.</div>'}
+      ${isOpen?`${tools}<div class="tbl empTw"><table class="empT"><tbody>${(()=>{S.ui.grpMore=S.ui.grpMore||{};const lim=S.ui.grpMore[k]||(S.emps.length>200?10:30);return L.slice(0,lim).map(rowFn).join('')})()}</tbody></table></div>${(()=>{const lim=(S.ui.grpMore&&S.ui.grpMore[k])||(S.emps.length>200?10:30);return L.length>lim?`<div class="row" style="justify-content:center;margin:8px 0"><button class="btn sm" data-hr="more" data-g="${k}">Tampilkan ${Math.min(60,L.length-lim)} lagi (${L.length-lim} tersisa)</button></div>`:''})()}`:''}</div>`}).join('')||'<div class="empty">Belum ada karyawan.</div>'}
 document.addEventListener('change',e=>{const t=e.target.closest&&e.target.closest('[data-hrpol]');if(!t||!S)return;const k=t.dataset.hrpol;let v=t.value;v=k==='lead'?v==='true':+v;hrS().pol[k]=v;markDirty();toast('Kebijakan HR diperbarui')},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hr]');if(!b||!S)return;e.preventDefault();e.stopPropagation();const a=b.dataset.hr,h=hrS();
-  if(a==='grp'){S.ui.grpOpen=S.ui.grpOpen||{};const k=b.dataset.g;const cur=S.ui.grpOpen[k]!=null?S.ui.grpOpen[k]:S.emps.length<=25;S.ui.grpOpen[k]=!cur}
+  if(a==='more'){S.ui.grpMore=S.ui.grpMore||{};S.ui.grpMore[b.dataset.g]=(S.ui.grpMore[b.dataset.g]||(S.emps.length>200?10:30))+60}
+  else if(a==='grp'){S.ui.grpOpen=S.ui.grpOpen||{};const k=b.dataset.g;const cur=S.ui.grpOpen[k]!=null?S.ui.grpOpen[k]:S.emps.length<=25;S.ui.grpOpen[k]=!cur}
   else if(a==='emp'){S.ui.empOpen=S.ui.empOpen||{};const id=b.dataset.id;S.ui.empOpen[id]=!S.ui.empOpen[id]}
   else if(a==='recAdd'){h.rec++;h.acc=(h.acc||0)+(hrMassOn()?HR_MASS_CAP:HR_REC_CAP);mail('HR','Recruiter baru bergabung',`Tim rekrutmen kini ${h.rec} orang; tiap recruiter merekrut ±${HR_REC_CAP} orang per hari (hingga ${HR_MASS_CAP} saat rekrutmen massal). Biaya ${jt(hrCostMonth())}/bulan dibayar tiap tanggal 1. Lowongan site dan tenaga cadangan akan diisi otomatis sesuai kebijakan.`);toast('Recruiter ditambahkan')}
   else if(a==='mass'){if(hrMassOn())return;const m=h.mass;if(m&&m.cd>day())return toast('Rekrutmen massal masih jeda');if(S.cash<HR_MASS_COST)return toast('Kas tidak cukup');showConfirm({t:'Mulai rekrutmen massal?',b:`Walk-in interview & job fair selama ${HR_MASS_DAYS} hari: kapasitas naik menjadi ${HR_MASS_CAP} orang/hari per recruiter (${h.rec*HR_MASS_CAP}/hari). Biaya ${jt(HR_MASS_COST)}. Setelah itu jeda ${HR_MASS_CD} hari.`,ok:'Mulai'},()=>{spend(HR_MASS_COST,'Rekrutmen massal (walk-in & job fair)');h.mass={until:day()+HR_MASS_DAYS,cd:day()+HR_MASS_CD};h.acc=hrCapDay();toast('Rekrutmen massal dimulai');renderPanel(true)});return}
