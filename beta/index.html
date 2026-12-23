@@ -4553,7 +4553,7 @@ function mergeStatic(){const T=THREE,sc=G.scene;sc.updateMatrixWorld(true);
 function init3D(){const host=$('#map3d');
   if(!window.THREE){host.innerHTML='<div class="empty" style="margin:40px 16px">Peta 3D tidak bisa dimuat (pustaka WebGL terblokir). Permainan tetap berjalan lewat panel di samping.</div>';return}
   let r;try{r=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){host.innerHTML='<div class="empty" style="margin:40px 16px">Perangkat ini tidak mendukung WebGL. Permainan tetap berjalan lewat panel.</div>';return}
-  r.setPixelRatio(Math.min(1.5,window.devicePixelRatio||1));r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
+  r.setPixelRatio(typeof gfxPR==='function'?gfxPR():Math.min(2,window.devicePixelRatio||1));r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
   r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.92;
   host.prepend(r.domElement);r.domElement.setAttribute('aria-label','Peta 3D Mahkota Raya');r.domElement.tabIndex=0;
   const scene=new THREE.Scene();const cam=new THREE.PerspectiveCamera(36,1.6,4,7000);
@@ -5092,7 +5092,7 @@ function render3D(dt){if(!G.ok)return;const t=performance.now()/1000;
   try{city9Tick(t,nf,rain,dt)}catch(e){}
   G.DYN.concat(G.DYN_X||[]).forEach(m=>{m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true});
   try{cityFxTick(t,nf,rain)}catch(e){}
-  G.r.render(G.scene,G.cam);updateLabels()}
+  perfShadowGate('m'+Math.round(CAM.tx/6)+','+Math.round(CAM.tz/6)+','+Math.round(CAM.dist/8)+','+Math.round(G.sun.position.y/25)+','+(G.sun.castShadow?1:0));G.r.render(G.scene,G.cam);updateLabels()}
 /* v44: animasi kota level 9 — mobil tol, ondel-ondel, layangan, Starlink, lampu penerbangan, warna sungai */
 function city9Tick(t,nf,rain,dt){if(!G.ok)return;const put=G.put;const vs=S?(S.speed===0?0:Math.min(2.2,.6+Math.log10(1+S.speed)*.7)):1;const Ly=S?S.ui.layers:{traffic:1,people:1};const h=S?(S.t%1440)/60:10;
   if(G.TOLLM){const cnt={sedan:0,mpv:0,truck:0};const jam=CITY.jam||0;if(Ly.traffic)G.tollCars.forEach(c=>{c.s=(c.s+c.dir*c.v*(1-jam*.5)*vs*dt+G.tollLen)%G.tollLen;const [x,y,a]=plAt(TOLL,c.s);const nx=Math.sin(a),ny=-Math.cos(a);const X=TX(x+nx*c.lane),Z=TZ(y+ny*c.lane);const ang=c.dir>0?a:a+Math.PI;const M=G.TOLLM[c.t];const i=cnt[c.t];if(i>=M.cap)return;put(M.b,i,X,TOLL_Y+.05,Z,1,1,1,-ang,c.t==='truck'?'#e2e0d8':c.col);put(M.r,i,X,TOLL_Y+.05,Z,1,1,1,-ang);cnt[c.t]++});
@@ -5357,18 +5357,30 @@ function frame(now){requestAnimationFrame(frame);
   else if(S&&S.speed>0&&!GATE.lock&&!SYNC.passive&&!SYNC.pending){const adv=real*S.speed*.4*uxTimeK();const from=Math.floor(S.t);S.t+=adv;const to=Math.floor(S.t);
     for(let tm=from+1;tm<=to&&tm-from<3000;tm++){try{processMinute(tm)}catch(e){reportErr('sim',e)}}}
   if(FIELD.on){try{fieldFrame(dt)}catch(e){reportErr('lapangan',e)}}
-  else if(KV.on){try{kvRender(dt)}catch(e){reportErr('peta kota',e);kvClose()}}
-  else if(JW.on){try{jwRender(dt)}catch(e){reportErr('peta jawa',e);jwClose()}}
+  else if(PERF.cap30&&now-PERF.lr<28){}
+  else{const dtR=PERF.cap30?Math.min(.1,(now-(PERF.lr||now))/1000):dt;PERF.lr=now;
+  if(KV.on){try{kvRender(dtR)}catch(e){reportErr('peta kota',e);kvClose()}}
+  else if(JW.on){try{jwRender(dtR)}catch(e){reportErr('peta jawa',e);jwClose()}}
   else if(GATE.lock&&GATE.mode!=='off'){}
-  else{try{citySim(dt)}catch(e){reportErr('kota',e)}
-  try{render3D(dt)}catch(e){reportErr('peta',e)}}
+  else{try{citySim(dtR)}catch(e){reportErr('kota',e)}
+  try{render3D(dtR)}catch(e){reportErr('peta',e)}}}
   perfWatch(real);
   topAcc+=real;if(topAcc>.25&&S){topAcc=0;try{renderTop();if(dirty)renderPanel(false)}catch(e){reportErr('panel',e)}}}
 const ERRS={};function reportErr(where,e){const k=where+':'+(e&&e.message);if(ERRS[k])return;ERRS[k]=1;console.error('[IFM Land]',where,e);toast('Terjadi galat kecil ('+where+'). Permainan tetap berjalan.')}
 /* grafis adaptif: turun ke mode ringan bila frame rata-rata > 45 ms */
-const PERF={acc:0,n:0,mode:'auto',low:false};
-function perfWatch(real){if(!G.ok||PERF.mode!=='auto')return;PERF.acc+=real;PERF.n++;if(PERF.acc>=3){const avg=PERF.acc/PERF.n;PERF.acc=0;PERF.n=0;if(avg>.045&&!PERF.low){setLowGfx(true);toast('Grafis ringan diaktifkan otomatis agar permainan tetap lancar')}else if(avg>.033&&!PERF.low&&!PERF.mid){PERF.mid=true;G.r.setPixelRatio(1);resize3D();const b=$('#gfxBtn');if(b)b.textContent='Grafis: Sedang';toast('Grafis disesuaikan otomatis agar tetap lancar')}}}
-function setLowGfx(on){if(!G.ok)return;PERF.low=on;G.r.setPixelRatio(on?1:Math.min(1.5,window.devicePixelRatio||1));G.r.shadowMap.enabled=!on;G.sun.castShadow=!on;G.scene.traverse(o=>{if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)}});resize3D();const b=$('#gfxBtn');if(b)b.textContent=on?'Grafis: Ringan':'Grafis: Tinggi'}
+const PERF={acc:0,n:0,mode:'auto',low:false,eco:false,cap30:false,lr:0,fr:0,sig:'',fps:{t:0,n:0,ms:0}};
+/* v90: ketajaman layar dijaga. Resolusi render mengikuti layar (maks 2x) di semua tingkat grafis; hanya mode Hemat manual yang menurunkannya. */
+function gfxPR(){const d=Math.min(2,window.devicePixelRatio||1);return PERF.eco?Math.max(1,d*.75):d}
+/* bayangan tidak digambar ulang tiap frame: hanya saat kamera/matahari berubah, selebihnya tiap N frame */
+function perfShadowGate(sig){const R=G.r;if(!R||!R.shadowMap.enabled)return;R.shadowMap.autoUpdate=false;PERF.fr++;const every=PERF.mid?10:4;if(sig!==PERF.sig||PERF.fr%every===0){PERF.sig=sig;R.shadowMap.needsUpdate=true}}
+function perfHud(real,now){const u=new URLSearchParams(location.search);if(!u.has('fps'))return;let h=document.getElementById('fpsHud');if(!h){h=document.createElement('div');h.id='fpsHud';h.style.cssText='position:fixed;left:8px;bottom:8px;z-index:9999;background:rgba(0,0,0,.72);color:#9ef;font:12px/1.4 monospace;padding:6px 8px;border-radius:8px;pointer-events:none;white-space:pre';document.body.appendChild(h)}
+  const f=PERF.fps;f.n++;f.ms+=real*1000;f.t+=real;if(f.t>=.5){const i=G.ok?G.r.info.render:{calls:0,triangles:0};const lv=PERF.eco?'Hemat':PERF.low?'Ringan':PERF.mid?'Sedang':'Tinggi';h.textContent=`FPS ${(f.n/f.t).toFixed(0)}  (${(f.ms/f.n).toFixed(1)} ms)\nGrafis ${lv}${PERF.cap30?' · 30fps':''}\nResolusi ${G.ok?G.r.getPixelRatio().toFixed(2):'-'}x  layar ${(window.devicePixelRatio||1)}x\nGambar ${i.calls}  Segitiga ${(i.triangles/1000).toFixed(0)}k\nBayangan ${G.ok&&G.r.shadowMap.enabled?'ya':'tidak'}`;f.t=0;f.n=0;f.ms=0}}
+function perfWatch(real){if(!G.ok)return;perfHud(real);if(PERF.mode!=='auto')return;PERF.acc+=real;PERF.n++;if(PERF.acc>=3){const avg=PERF.acc/PERF.n;PERF.acc=0;PERF.n=0;
+  /* tangga penghematan: tidak pernah menurunkan resolusi (ketajaman tetap) */
+  if(avg>.033&&!PERF.mid&&!PERF.low){PERF.mid=true;const b=$('#gfxBtn');if(b)b.textContent='Grafis: Sedang';toast('Efek bayangan dihemat otomatis. Ketajaman gambar tidak berubah.')}
+  else if(avg>.040&&!PERF.low){setLowGfx(true);toast('Bayangan dimatikan otomatis agar lancar. Ketajaman gambar tidak berubah.')}
+  else if(avg>.048&&PERF.low&&!PERF.cap30){PERF.cap30=true;toast('Gerak dibatasi 30 fps agar lancar. Ketajaman gambar tidak berubah.')}}}
+function setLowGfx(on){if(!G.ok)return;PERF.low=on;G.r.setPixelRatio(gfxPR());G.r.shadowMap.enabled=!on;G.r.shadowMap.needsUpdate=true;G.sun.castShadow=!on;G.scene.traverse(o=>{if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)}});resize3D();const b=$('#gfxBtn');if(b)b.textContent=on?'Grafis: Ringan':'Grafis: Tinggi'}
 setInterval(save,5000);
 
 /* v81: mode demo tanpa login (?demo) - simpanan terpisah, tanpa cloud/papan skor */
@@ -5658,7 +5670,7 @@ async function uxBkCopy(){try{const c=await makeSaveCode();saveCodeOut=c;saveCod
 function uxPhone(){const sm=Math.min(screen.width||9999,screen.height||9999);return UX_MQ.matches||(matchMedia('(pointer:coarse)').matches&&sm<=820)}
 function uxGfxInit(tries){if(typeof G==='undefined'||!G.ok){if((tries||0)<40)setTimeout(()=>uxGfxInit((tries||0)+1),250);return}
   let pref=null;try{pref=localStorage.getItem('ifml_gfx')}catch(e){}
-  if(pref==='low'||pref==='high'||pref==='mid'){uxSetGfx(pref,false)}else if(uxPhone()&&!PERF.low)setLowGfx(true);
+  if(pref==='low'||pref==='high'||pref==='mid'||pref==='eco'){uxSetGfx(pref,false)}else if(uxPhone()&&!PERF.low)setLowGfx(true);
   const b=$('#gfxBtn');if(b)b.addEventListener('click',()=>{PERF.mid=false;try{localStorage.setItem('ifml_gfx',PERF.low?'low':'high')}catch(e){}})}
 
 function ux41Init(){const g=document.createElement('div');g.id='uxGl';g.setAttribute('role','dialog');document.body.appendChild(g);const d=document.createElement('div');d.id='uxDict';d.className='modal';d.setAttribute('role','dialog');document.body.appendChild(d);
@@ -5689,8 +5701,8 @@ function uxTimeK(){return uxEasy()?.6:1}
 function uxMentorTip(){if(!uxEasy()||(S.tut&&S.tut.on))return;const d=day();if(S.ui.mtip===d)return;const mm=S.t%1440;if(mm<7*60||mm>12*60)return;S.ui.mtip=d;
   const x=(typeof uxNext==='function'?uxNext():[])[0];if(!x||!x.u)return;toast(`💡 Pak Harun: ${x.t.replace(/<[^>]+>/g,'')}. Ketuk 💡 bila ingin dibantu.`)}
 /* ---- Grafis 3 tingkat ---- */
-function uxGfxLevel(){if(typeof PERF==='undefined')return 'high';if(PERF.low)return 'low';return PERF.mid?'mid':'high'}
-function uxSetGfx(lv,save_){if(typeof G==='undefined'||!G.ok)return;PERF.mode='manual';PERF.mid=lv==='mid';setLowGfx(lv==='low');if(lv==='mid'){G.r.setPixelRatio(1);resize3D();const b=$('#gfxBtn');if(b)b.textContent='Grafis: Sedang'}
+function uxGfxLevel(){if(typeof PERF==='undefined')return 'high';if(PERF.eco)return 'eco';if(PERF.low)return 'low';return PERF.mid?'mid':'high'}
+function uxSetGfx(lv,save_){if(typeof G==='undefined'||!G.ok)return;PERF.mode='manual';PERF.mid=lv==='mid';PERF.eco=lv==='eco';PERF.cap30=lv==='eco';setLowGfx(lv==='low'||lv==='eco');if(lv==='mid'){G.r.setPixelRatio(gfxPR());resize3D();const b=$('#gfxBtn');if(b)b.textContent='Grafis: Sedang'}else if(lv==='eco'){const b=$('#gfxBtn');if(b)b.textContent='Grafis: Hemat'}
   if(save_!==false)try{localStorage.setItem('ifml_gfx',lv)}catch(e){}}
 
 /* ---- Tooltip peta ---- */
@@ -5750,7 +5762,7 @@ function uxSetOpen(){$('#uxPop').classList.remove('on');$('#uxMore').classList.r
    <div class="setrow"><span><b>Bimbingan harian</b><div class="tiny muted">Waktu berjalan lebih lambat (0,6×) dan Pak Harun memberi saran setiap pagi. Aturan permainan tetap sama.${S.ch?' Tidak tersedia di challenge.':''}</div></span>${tg('easy',uxEasy(),!!S.ch)}</div>
    <div class="setrow"><span><b>Ukuran teks</b><div class="tiny muted">Untuk panel, jendela, dan notifikasi.</div></span>${seg('ts',[['s','<span style="font-size:12px">A</span>'],['m','<span style="font-size:15px">A</span>'],['l','<span style="font-size:19px">A</span>']],UXS.ts)}</div>
    <div class="setrow"><span><b>Kontras tinggi</b><div class="tiny muted">Garis & teks lebih tegas; status selalu disertai ikon ✓ ⚠ ✕.</div></span>${tg('hc',!!UXS.hc)}</div>
-   <div class="setrow"><span><b>Grafis peta</b><div class="tiny muted">Disarankan untuk perangkat ini: ${rec}.</div></span>${seg('gfx',[['low','Ringan'],['mid','Sedang'],['high','Tinggi']],lv)}</div>
+   <div class="setrow"><span><b>Grafis peta</b><div class="tiny muted">Ketajaman layar tetap penuh di Ringan, Sedang, dan Tinggi; yang berkurang hanya bayangan dan efek. <b>Hemat</b> menurunkan ketajaman dan membatasi 30 fps, pakai hanya bila masih tersendat.</div></span>${seg('gfx',[['eco','Hemat'],['low','Ringan'],['mid','Sedang'],['high','Tinggi']],lv)}</div>
    <div class="setrow"><span><b>Ringkasan akhir hari</b><div class="tiny muted">Muncul pukul 21.00 pada kecepatan 1× dan 10×; permainan dijeda sampai Anda lanjutkan.</div></span>${tg('daily',!!UXS.daily)}</div>
    <div class="setrow"><span><b>Semua notifikasi melayang</b><div class="tiny muted">Mati = hanya yang penting; info lain dirangkum di Inbox.</div></span>${tg('toastAll',!!S.ui.toastAll)}</div>
    <div class="setrow"><span><b>Garis istilah FM</b><div class="tiny muted">Istilah bergaris titik bisa diketuk untuk penjelasan.</div></span>${tg('gl',!S.ui.glOff)}</div>
@@ -5939,7 +5951,7 @@ function jwInput(el){const host=()=>$('#map3d');
   JW.to.tx=clamp(JW.to.tx,-560,620)}
 function jwRender(dt){if(!JW.built)return;try{campFogAnim()}catch(e){}const c=JW.cur,t=JW.to;t.tx=clamp(t.tx,-620,620);t.tz=clamp(t.tz,-380,380);['tx','tz','dist'].forEach(k=>c[k]+=(t[k]-c[k])*Math.min(1,dt*7));
   const host=$('#map3d');const w=host.clientWidth,h=host.clientHeight;const cam=JW.cam;cam.aspect=w/Math.max(1,h);cam.updateProjectionMatrix();const pt=1.05;cam.position.set(c.tx,c.dist*Math.sin(pt),c.tz+c.dist*Math.cos(pt));cam.lookAt(c.tx,0,c.tz);
-  JW.sc.fog.near=c.dist*1.5;JW.sc.fog.far=c.dist*3.4;{const R_=G.r,oe=R_.outputEncoding,ot=R_.toneMapping,ox=R_.toneMappingExposure;R_.outputEncoding=THREE.sRGBEncoding;R_.toneMapping=THREE.ACESFilmicToneMapping;R_.toneMappingExposure=.82;R_.render(JW.sc,cam);R_.outputEncoding=oe;R_.toneMapping=ot;R_.toneMappingExposure=ox}
+  JW.sc.fog.near=c.dist*1.5;JW.sc.fog.far=c.dist*3.4;{const R_=G.r,oe=R_.outputEncoding,ot=R_.toneMapping,ox=R_.toneMappingExposure;R_.shadowMap.autoUpdate=true;R_.outputEncoding=THREE.sRGBEncoding;R_.toneMapping=THREE.ACESFilmicToneMapping;R_.toneMappingExposure=.82;R_.render(JW.sc,cam);R_.outputEncoding=oe;R_.toneMapping=ot;R_.toneMappingExposure=ox}
   JW.acc+=dt;if(JW.acc>1){JW.acc=0;jwPinsUpdate()}
   const tm=performance.now()/1000;Object.values(JW.rings).forEach(r=>{if(r.visible){const s=1+.08*Math.sin(tm*3);r.scale.set(s,1,s)}});
   const V=new THREE.Vector3();const far=c.dist>1400;const placed=[];
@@ -6469,7 +6481,7 @@ function kvRender(dt){if(!KV.sc)return;if(!KVO)KVO=new THREE.Object3D();const c=
   if(S)Object.entries(KV.cl).forEach(([bid,o])=>{const {s,t}=kvState(bid);o.flag.visible=!!s;if(s){o.fl.material.color.set(S.co.color||'#0b7a5e');o.fl.rotation.y=Math.sin(tm*3+o.x)*.3}o.ring.visible=!!t&&!s||KV.sel===bid;if(o.ring.visible){o.ring.material.color.set(KV.sel===bid?0x37c49b:0xe3a21a);const q=1+.06*Math.sin(tm*4);o.ring.scale.set(q,q,q)}o.top.material.color.set(s?(S.co.color||'#0b7a5e'):'#5c6b74')});
   {let n=0;const m=S?S.t%1440:0;if(S&&m>=360&&m<=1260){col.set(S.co.color||'#0b7a5e');Object.entries(KV.cl).forEach(([bid,o])=>{const s=S.sites.find(x=>x.b===bid&&x.status==='aktif');if(!s)return;const pres=Math.min(16,empsAt(s).filter(e=>e.present).length);for(let i=0;i<pres&&n<80;i++){const dir=i%2?1:-1,ang=i/pres*6.28+tm/5*dir,rr_=o.r*.75+6+(i%3)*2.5;KVO.position.set(o.x+Math.cos(ang)*rr_,KV.hY?KV.hY(o.x,o.z):0,o.z+Math.sin(ang)*rr_);KVO.rotation.set(0,0,0);KVO.scale.set(1,1,1);KVO.updateMatrix();KV.staff.setMatrixAt(n,KVO.matrix);KV.staff.setColorAt(n,col);n++}})}KV.staff.count=n;KV.staff.instanceMatrix.needsUpdate=true;if(KV.staff.instanceColor)KV.staff.instanceColor.needsUpdate=true}
   try{kvFx2(dt,tm,nf,hr,wet,spd)}catch(e){}
-  G.r.render(KV.sc,cam);
+  perfShadowGate('k'+KV.cid+Math.round(KV.cur.tx/6)+','+Math.round(KV.cur.tz/6)+','+Math.round(KV.cur.dist/8)+','+Math.round(KV.cur.yaw*10));G.r.render(KV.sc,cam);
   KV.acc+=dt;if(KV.acc>1){KV.acc=0;try{kvEvSync()}catch(e){reportErr('event kota',e)}KV.labs.forEach(l=>{if(!l.bid)return;const {s,t}=kvState(l.bid);l.el.className='kvc'+(s?' mine':t?' tender':'')+(KV.sel===l.bid?' sel':'')});if(!KV.sel)try{kvCardRender()}catch(e){}}
   const V=new THREE.Vector3();const placed=[];const ord=KV.labs.slice().sort((a,b)=>(!!b.bid)-(!!a.bid));
   ord.forEach(l=>{V.set(l.x,l.y,l.z).project(cam);const x=(V.x+1)/2*w,y=(1-V.y)/2*h;let vis=V.z<1&&x>-80&&x<w+80&&y>-30&&y<h+40;if(vis&&!l.el.classList.contains('kvmt')&&!l.el.classList.contains('kvsea')){for(const q of placed)if(Math.abs(q[0]-x)<80&&Math.abs(q[1]-y)<20){vis=!!l.bid&&KV.sel===l.bid;break}if(vis)placed.push([x,y])}
