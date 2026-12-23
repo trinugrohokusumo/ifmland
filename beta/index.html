@@ -6111,6 +6111,18 @@ function kvBuildOld(cid){kvDispose();KV.evKey=null;KV.evG=null;KV.evA=[];KV.evVi
   {const N=low?600:1400,pos=new Float32Array(N*6);KV.rainSeed=[];for(let i=0;i<N;i++){KV.rainSeed.push([rr(-600,600),rr(0,300),rr(-600,600)])}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));KV.rain=new T.LineSegments(g,new T.LineBasicMaterial({color:0xaabbcc,transparent:true,opacity:.5}));KV.rain.visible=false;sc.add(KV.rain)}
   KV.staff=new T.InstancedMesh(new T.CylinderGeometry(.5,.5,1.8,6).translate(0,.9,0),new T.MeshLambertMaterial({color:0xffffff}),80);KV.staff.count=0;sc.add(KV.staff);
   KV.cam=new T.PerspectiveCamera(38,1.6,2,12000);kvLabels(th,k)}
+
+/* v91: fasad berjendela untuk kota non-utama (setara teknik Mahkota Raya) */
+const KVF={twr:[4,14,'glass'],kl:[4,4,'wall'],fo:[4,4,'wall'],fab:[5,3,'ind'],ruko:[3,3,'shop'],kos:[4,4,'wall'],vil:[3,3,'wall'],mj:[3,3,'wall']};
+const KVFC={};
+function kvFacade(cols,rows,kind){const k='w'+cols+'_'+rows+kind;if(KVFC[k])return KVFC[k];return KVFC[k]=mkTex(128,256,(g,w,h)=>{g.fillStyle='#ffffff';g.fillRect(0,0,w,h);const cw=w/cols,rh=h/rows,R=mulberry(cols*17+rows*5+kind.length);
+  for(let j=0;j<rows;j++){g.fillStyle='rgba(0,0,0,.07)';g.fillRect(0,j*rh+rh*.86,w,rh*.1)}
+  for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const x=i*cw+cw*.18,y=j*rh+rh*.2,ww=cw*.64,hh=rh*.56;
+   if(kind==='glass'){const gr=g.createLinearGradient(x,y,x,y+hh);gr.addColorStop(0,'#5d7d98');gr.addColorStop(1,'#8fb0c8');g.fillStyle=gr;g.fillRect(cw*i+1,y-rh*.08,cw-2,hh+rh*.16);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(cw*i+1,y-rh*.08,cw*.3,hh+rh*.16)}
+   else{g.fillStyle='#cfd3d6';g.fillRect(x-2,y-2,ww+4,hh+4);g.fillStyle=kind==='ind'?'#6f8296':'#6c8296';g.fillRect(x,y,ww,hh);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(x,y,ww*.4,hh*.5);if(kind!=='ind'){g.fillStyle='#b9bec3';g.fillRect(x+ww/2-1,y,2,hh)}
+    const b=R();if(b<.18){g.fillStyle='rgba(236,228,210,.85)';g.fillRect(x,y,ww,hh*(.3+R()*.5))}}}
+  g.fillStyle='rgba(0,0,0,.12)';g.fillRect(0,h-6,w,6)})}
+function kvFacadeLit(cols,rows,kind){const k='l'+cols+'_'+rows+kind;if(KVFC[k])return KVFC[k];return KVFC[k]=mkTex(128,256,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);const cw=w/cols,rh=h/rows,R=mulberry(cols*29+rows*3+7);for(let i=0;i<cols;i++)for(let j=0;j<rows;j++)if(R()<(kind==='ind'?.3:.55)){g.fillStyle=R()<.8?'#ffcf7a':'#cfe6ff';if(kind==='glass')g.fillRect(cw*i+3,j*rh+rh*.14,cw-6,rh*.6);else g.fillRect(i*cw+cw*.18,j*rh+rh*.2,cw*.64,rh*.56)}})}
 function kvBuild(cid){try{return kvBuild2(cid)}catch(e){reportErr('peta kota v2',e);KV.hY=null;KV.fx2={};KV.xl=[];return kvBuildOld(cid)}}
 /* ============================ v67: KOTA CHAPTER v2 — tata kota unik per kota + efek "wow" + intro chapter ============================ */
 const KT2={
@@ -6371,7 +6383,7 @@ function kvBuild2(cid){kvDispose();KV.evKey=null;KV.evG=null;KV.evA=[];KV.evViz=
   // awan
   KV.fx2.clouds=[];const cmat=new T.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.92});for(let i=0;i<(low?5:10);i++){const g=new T.Group();for(let j=0;j<5;j++){const s=new T.Mesh(sph,cmat);s.scale.set(rr(26,48),rr(16,26),rr(22,40));s.position.set(sw(46),sw(6),sw(26));g.add(s)}g.position.set(rr(-1300,1300),rr(300,380),rr(-1100,900));sc.add(g);KV.fx2.clouds.push(g)}
   // flush instanced
-  const o3=new T.Object3D(),col=new T.Color();KV.lit=[];Object.entries(IC).forEach(([key,{g,L}])=>{const mt=new T.MeshLambertMaterial({color:0xffffff});if(['rumah','ruko','fo','kl','wt','les','mj','kos','vil','twb','balk'].includes(key))KV.lit.push(mt);const im=new T.InstancedMesh(g,mt,L.length);L.forEach((a,i)=>{o3.position.set(a[0],a[1],a[2]);o3.scale.set(a[3],a[4],a[5]);o3.rotation.set(0,a[6],0);o3.updateMatrix();im.setMatrixAt(i,o3.matrix);col.set(a[7]);im.setColorAt(i,col)});im.castShadow=!low&&!['org','teh','pyu','pyt'].includes(key);im.receiveShadow=true;sc.add(im)});
+  const o3=new T.Object3D(),col=new T.Color();KV.lit=[];Object.entries(IC).forEach(([key,{g,L}])=>{const mt=new T.MeshLambertMaterial({color:0xffffff});if(['rumah','ruko','fo','kl','wt','les','mj','kos','vil','twb','balk'].includes(key))KV.lit.push(mt);const FK=KVF[key];let mat=mt;if(FK&&g===box){const sd=new T.MeshLambertMaterial({color:0xffffff,map:kvFacade(FK[0],FK[1],FK[2]),emissiveMap:kvFacadeLit(FK[0],FK[1],FK[2]),emissive:0x000000});const rf=new T.MeshLambertMaterial({color:0xd8d4cc});mat=[sd,sd,rf,rf,sd,sd];KV.lit.push(sd);KV.lit.splice(KV.lit.indexOf(mt),1)}const im=new T.InstancedMesh(g,mat,L.length);L.forEach((a,i)=>{o3.position.set(a[0],a[1],a[2]);o3.scale.set(a[3],a[4],a[5]);o3.rotation.set(0,a[6],0);o3.updateMatrix();im.setMatrixAt(i,o3.matrix);col.set(a[7]);im.setColorAt(i,col)});im.castShadow=!low&&!['org','teh','pyu','pyt'].includes(key);im.receiveShadow=true;sc.add(im)});
   // lampu titik (pecinan / malioboro / dermaga)
   if(KV.fx2.lamp&&KV.fx2.lamp.length){const L=KV.fx2.lamp;for(let i=0;i<L.length;i+=3)if(cid!=='tel')L[i+1]+=H(L[i],L[i+2]);const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(L,3));KV.fx2.lampP=new T.Points(g,new T.PointsMaterial({color:cid==='laz'?0xfff0c0:0xff9a3a,size:cid==='laz'?4:5,transparent:true,opacity:cid==='tel'?.55:0,depthWrite:false}));sc.add(KV.fx2.lampP)}
   if(KV.fx2.flare){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(KV.fx2.flare.flat(),3));KV.fx2.flareP=new T.Points(g,new T.PointsMaterial({color:0xff8a20,size:14,transparent:true,opacity:.9,depthWrite:false,blending:T.AdditiveBlending}));sc.add(KV.fx2.flareP)}
