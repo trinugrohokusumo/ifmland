@@ -6230,9 +6230,15 @@ function kvBuild2(cid){kvDispose();KV.evKey=null;KV.evG=null;KV.evA=[];KV.evViz=
     // Pecinan & kelenteng, Kota Lama
     {const x=-250,z=-262;add(box,Lm('#c8302c'),x,0,z,[22,8,16]);const r=add(new T.ConeGeometry(16,5,4),Lm('#e8b931'),x,9.5,z,[1,1,.75]);r.rotation.y=Math.PI/4;add(box,Lm('#c8302c'),x,0,z+14,[12,6,3]);blk(x,z,16);lab('🏮 Pecinan',-250,26,-262)}
     for(let i=0;i<70;i++){const x=rr(-325,-175),z=rr(-325,-210);if(hit(x,z,4))continue;const h=rr(7,11);inst('ruko',box,x,0,z,9,h,7,0,pk(['#f0e0c8','#efe4c9','#e9d3b5']));inst('genteng',gable,x,h,z,10,2.6,8,0,'#b8322a');blk(x,z,5)}
-    KV.fx2.lamp=[];for(let x=-320;x<=-180;x+=7)KV.fx2.lamp.push(x,9+H(x,-232),-232);
+    KV.fx2.lamp=[];for(let x=-320;x<=-180;x+=7)KV.fx2.lamp.push(x,9+H(x,-232),-232);for(let x=240;x<=540;x+=30)KV.fx2.lamp.push(x,19,CO.zc(x)+60);
     for(let i=0;i<46;i++){const x=rr(-555,-375),z=rr(-455,-240);if(hit(x,z,6)||inSea(x,z))continue;const w=rr(14,20),h=rr(10,15);inst('kl',box,x,0,z,w,h,rr(12,16),0,pk(['#f4f1ea','#efe8da','#e9e1d0']));inst('klr',roofG,x,h,z,w*1.15,4.5,w,0,'#8f4a36');blk(x,z,w*.6)}
     add(box,Lm('#f4f1ea'),-470,0,-330,[16,14,22]);add(new T.SphereGeometry(7,14,10,0,Math.PI*2,0,Math.PI/2),Lm('#b5583a'),-470,14,-330);lab('🏛️ Kota Lama',-470,30,-330);
+    // v91 budaya Teluk Samudra: gerbang paifang + lampion Pecinan, gudang pelabuhan, tiang lampu dermaga, ruko 2 lantai
+    {const px=-250,pz=-300;[[-9,0],[9,0]].forEach(([dx])=>{add(box,Lm('#b3261e'),px+dx,0,pz,[2,13,2])});add(box,Lm('#b3261e'),px,10.5,pz,[22,2,2.4]);const r1=add(new T.ConeGeometry(15,4,4),Lm('#e8b931'),px,13,pz,[1,1,.28]);r1.rotation.y=Math.PI/4;add(box,Lm('#e8b931'),px,12.2,pz,[24,.8,3]);lab('🏮 Gerbang Pecinan',px,18,pz)}
+    {const LN=[];for(let x=-325;x<=-178;x+=9){[-262,-232].forEach(z=>{if(!hit(x,z,2)&&!inSea(x,z))LN.push([x,z])})}LN.forEach(([x,z],i)=>inst('lan',ico,x,8.5+(i%2)*.8,z,1.2,1.5,1.2,0,i%3?'#c8302c':'#e8b931'))}
+    for(let i=0;i<22;i++){const x=rr(-330,-180),z=rr(-330,-210);if(hit(x,z,4))continue;const h=rr(9,12);inst('ruko',box,x+3,h,z,9,rr(3.5,5),7,0,pk(['#e9d3b5','#f0e0c8']));inst('balk',box,x+3,h+1.2,z+3.9,9,.5,1.2,0,pk(['#c8302c','#2a9d9a','#e8b931']))}
+    {const zc=CO.zc;for(let k=0;k<7;k++){const x=250+k*44,z=zc(x)+88;if(hit(x,z,12)||inSea(x,z))continue;const w=34,d=16,h=11;inst('fab',box,x,0,z,w,h,d,0,pk(['#c8ccd0','#b8bec4','#d6d8d2']));inst('fabr',gable,x,h,z,w+1,4,d+1,0,pk(['#2f6fb3','#6f7c86','#3f8a5a']));blk(x,z,w*.5)}
+     const MS=[];for(let x=240;x<=540;x+=30){const z=zc(x)+60;MS.push([x,z]);KV.fx2.lamp&&0}MS.forEach(([x,z])=>{inst('tiang',cyl,x,0,z,.5,18,.5,0,'#6f7c86');inst('tiang',box,x,18,z,3.2,.6,1.2,0,'#e8e6df')})}
     if(th.river){const P=sample([[-150,900],[-170,500],[-140,200],[-110,-60],[-60,-250]],120).filter(([x,z])=>!inSea(x,z));stripPush('water',P,20,.26);P.forEach(([x,z],i)=>{if(i%2===0)blk(x,z,15)});KV.river=P}
   }
   if(cid==='baj'){const xc=CO.xc;rect(-470,-480,-125,-55);rect(-680,-410,-460,-335);
