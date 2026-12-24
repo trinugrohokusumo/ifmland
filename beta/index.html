@@ -109,7 +109,16 @@ body.resizing{cursor:col-resize;-webkit-user-select:none;user-select:none}body.r
 .layers{flex-wrap:nowrap;align-items:flex-start;max-width:none}.layers{position:absolute}.layers .lyMenu{display:none;position:absolute;right:0;top:34px;min-width:190px;flex-direction:column;gap:2px;padding:6px;border-radius:12px;background:rgba(14,20,26,.92)!important;border:1px solid rgba(255,255,255,.18);box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:5}.layers.open .lyMenu{display:flex}.layers .lyMenu button{border-radius:8px!important;text-align:left;padding:7px 10px!important;font-size:13px!important;display:flex;gap:8px;align-items:center;background:transparent!important;border:0!important}.layers .lyMenu button:hover{background:rgba(255,255,255,.1)!important}.layers .lyMenu button i{font-style:normal;width:14px;color:#6cf0b4;font-weight:700}.layers .lyMenu button.on{background:rgba(24,88,194,.35)!important}
 .hud .pill.more{opacity:.75}
 .camctl .cg.camx{display:none}.camctl.camopen .cg.camx{display:contents}.camctl .camxb{font-size:16px}
-#pins.far .pic small{display:none}.mapwrap:not(.legopen) .legend{display:none}.camtools #legBtn{min-width:36px;padding:0 8px;font-size:15px}
+#pins.far .pic small{display:none}.mapwrap .legend,.mapwrap .bldleg,#bldLeg{display:none!important}.camtools #legBtn{min-width:36px;padding:0 8px;font-size:15px}
+.stat{min-width:0!important}body:not(.mob) .stat{padding:4px 8px}.hdrLang{width:28px;height:28px;margin:0 -2px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line);font:700 11px inherit;color:var(--ink);cursor:pointer;flex:none}.hdrLang:hover{border-color:var(--accent);color:var(--accent)}
+/* v94 batas sub-topik jelas */
+#body .sec[data-ck]{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+#body .sec[data-ck] .sec[data-ck]{border-radius:10px;background:var(--surface-2);padding:10px 12px;margin-bottom:6px;box-shadow:none}
+#body .sec[data-ck]:not(.colp)>.colhd{padding-bottom:8px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+#body .sec[data-ck].colp{padding-top:10px;padding-bottom:10px}
+#body .sec[data-ck]>.colhd:hover{color:var(--accent)}
+#body .sec[data-ck]>.colhd h3,#body .sec[data-ck]>.colhd b{font-weight:700}
+#body .sec[data-ck] .colhd .caret{color:var(--accent);font-size:15px}
 .rpRec{border:2px solid #1a56c4!important;box-shadow:0 6px 20px rgba(26,86,196,.18)}.rpBadge{align-self:flex-start;background:#fff3d6;color:#7a4a00;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px}.rpIc{font-size:30px}@media (max-width:520px){.rpIc{display:none}.rpGrid .card{padding:12px}.rpGrid .small.muted{font-size:13px}}
 @media (prefers-reduced-motion:reduce){.pdot.over{animation:none}}
 .lbl{position:absolute;left:0;top:0;white-space:nowrap;font:600 12px/1.2 var(--body);color:#fff;background:rgba(18,26,24,.8);border-radius:7px;padding:3px 8px;box-shadow:0 2px 8px rgba(0,0,0,.25);will-change:transform}
@@ -417,7 +426,7 @@ body.mob #body>.subrow{position:sticky;top:0;z-index:3;background:var(--surface)
     <div class="mapwrap" id="mapwrap">
       <div id="map3d"><div id="labels" aria-hidden="true"></div><div id="pins"></div></div>
       <div class="camctl" role="group" aria-label="Kontrol kamera"><span class="cg"><button data-cam="in" title="Perbesar">+</button><button data-cam="out" title="Perkecil">−</button></span><span class="cg"><button data-cam="rl" title="Putar kiri 45°">⟲</button><button data-cam="rr" title="Putar kanan 45°">⟳</button></span><span class="cg camx"><button data-cam="tu" title="Miringkan ke atas">▲</button><button data-cam="td" title="Miringkan ke bawah">▼</button></span><span class="cg"><button data-cam="street" title="Pandangan setinggi jalan">Jalan</button><button data-cam="top" title="Pandangan dari atas">Atas</button></span><button class="camxb" data-camx="1" title="Tampilkan atau sembunyikan kontrol kemiringan kamera" aria-label="Kontrol kemiringan kamera">⋯</button><span class="cg"><button data-cam="home" title="Kembali ke pandangan awal">⌂</button><button data-cam="full" title="Layar penuh"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-2px"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></span></div>
-      <div class="camtools"><button id="lblBtn" class="on" title="Label: hanya gedung penting / semua / mati">Label: Penting</button><button id="gfxBtn" title="Ganti kualitas grafis">Grafis: Tinggi</button><button id="legBtn" title="Tampilkan atau sembunyikan legenda jalur" aria-label="Legenda jalur">ⓘ</button>
+      <div class="camtools"><button id="lblBtn" class="on" title="Label: hanya gedung penting / semua / mati">Label: Penting</button><button id="gfxBtn" title="Ganti kualitas grafis">Grafis: Tinggi</button>
         <label class="fol"><span>Ikuti</span><select id="follow" aria-label="Kamera mengikuti"><option value="">Kamera bebas</option><option value="garb">Truk sampah</option><option value="bus">Bus TransMahkota</option><option value="krl">KRL</option><option value="mrt">MRT</option><option value="plane">Pesawat</option></select></label></div>
       <div class="help">Seret: geser · Klik kanan/Ctrl+seret: putar · Scroll/cubit: zoom · 2 jari: putar · Q/E/WASD</div>
       <div class="hud" id="hud"></div>
@@ -2119,6 +2128,7 @@ function applyCollapse(){const body=$('#body');if(!body||!S)return;S.ui.col=S.ui
     const key=S.ui.tab+':'+(S.ui.tab==='site'?(S.ui.site||'')+':':'')+(sec.dataset.colkey||h.t.textContent.trim().slice(0,48));sec.dataset.ck=key;h.hd.classList.add('colhd');h.hd.title='Klik untuk buka/tutup';
     const car=document.createElement('span');car.className='caret';car.textContent='▾';h.t.prepend(car);L.push(sec);
     const st=S.ui.col[key];const closed=st!=null?st:sec.dataset.coldef==='1';sec.classList.toggle('colp',!!closed)});
+  {const tk=S.ui.tab+'|'+(S.ui.tab==='site'?(S.ui.site||''):'');if(applyCollapse.tk!==tk){applyCollapse.tk=tk;if(cnt>=3){L.forEach(sec=>{S.ui.col[sec.dataset.ck]=true;sec.classList.add('colp')});markDirty()}}}
   L.slice().reverse().forEach(sec=>{sec._sigs=colSigs(sec,sec.dataset.ck);colPaint(sec)});
   if(cnt>=3&&!body.querySelector('.colbar')){const bar=document.createElement('div');bar.className='colbar';bar.innerHTML=`<button class="btn sm" data-colall="0">Buka semua</button><button class="btn sm" data-colall="1">Ringkas semua</button>`;body.prepend(bar)}}
 document.addEventListener('click',e=>{if(!S)return;try{const sc=e.target.closest&&e.target.closest('#body .sec[data-ck]');if(sc){const hd0=e.target.closest('.colhd');const isGrp=sc.querySelector(':scope > .sec[data-ck]');if(!(hd0&&isGrp))colSeen(sc)}}catch(err){}const all=e.target.closest('[data-colall]');if(all){const v=all.dataset.colall==='1';S.ui.col=S.ui.col||{};
@@ -8738,4 +8748,62 @@ function layoutFit(){const m=document.querySelector('.main');if(!m)return;const 
   if(prev!==h+'px'){document.documentElement.style.setProperty('--mainH',h+'px');try{resize3D()}catch(e){}}}
 window.addEventListener('resize',()=>requestAnimationFrame(layoutFit));setInterval(layoutFit,1500);setTimeout(layoutFit,50);
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#tabs [data-act="tab"]');if(!t)return;const v=t.dataset.v;setTimeout(()=>{const b=$('#body');if(b&&layoutFit.lastTab!==v){b.scrollTop=0}layoutFit.lastTab=v},0)});
+</script>
+<script>/* ===== v94: pilihan bahasa ID/EN (antarmuka utama; isi surat dan skenario tetap Indonesia) ===== */
+(function(){
+const EN={
+// header & stats
+'Kas':'Cash','Reputasi':'Reputation','Skor Hijau':'Green Score','Kontrak':'Contracts','Karyawan':'Employees','masalah':'issues','Ulangi demo':'Restart demo','MODE DEMO · tidak terhubung ke akun & papan skor':'DEMO MODE · not connected to an account or leaderboard',
+// nav
+'Beranda':'Home','Bisnis':'Business','Operasional':'Operations','Operasi':'Ops','Perusahaan':'Company','Progres':'Progress','Ringkasan':'Overview','Kotak Masuk':'Inbox','Campaign':'Campaign','Tender':'Tender','Site':'Sites','Klien':'Clients','Peringkat':'Leaderboard','Tim':'Team','SOP':'SOP','Area Manager':'Area Manager','Hijau & Sampah':'Green & Waste','Keuangan':'Finance','Profil':'Profile','Rapor':'Scorecard','Challenge':'Challenge','Glosarium':'Glossary','Hijau':'Green',
+// map
+'Peta Pulau':'Island Map','Lapisan':'Layers','Lalu lintas':'Traffic','Transportasi umum':'Public transit','Orang':'People','Sampah':'Waste','Tim Anda':'Your team','Kompetitor':'Competitors','Label: Penting':'Labels: Key','Label: Semua':'Labels: All','Label: Mati':'Labels: Off','Grafis: Ringan':'Graphics: Low','Grafis: Sedang':'Graphics: Medium','Grafis: Tinggi':'Graphics: High','Ikuti':'Follow','Kamera bebas':'Free camera','Truk sampah':'Garbage truck','Bus TransMahkota':'TransMahkota bus','Pesawat':'Aircraft','Jalan':'Street','Atas':'Top','Arus normal':'Normal traffic','Tugas hari ini ':"Today's tasks ",'semua selesai':'all done','Kantor Anda':'Your office','Peta penuh':'Full map','Kota tenang malam hari':'Quiet night in the city','Jam sibuk pagi':'Morning rush hour','Jam sibuk sore':'Evening rush hour','Jam makan siang':'Lunch hour','Hujan':'Rain','Hujan lebat':'Heavy rain','+1 info lain':'+1 more',
+// actions
+'Buka semua':'Expand all','Ringkas semua':'Collapse all','Ganti peran':'Switch role','Pengaturan':'Settings','Tutup':'Close','Batal':'Cancel','Simpan':'Save','Lihat':'View','Lihat semua':'See all','Buka tender':'Open tender','Mulai':'Start','Lanjut':'Next','Kembali':'Back','Mulai bekerja':'Start working','Mulai karier':'Start career','Mulai tur':'Start tour','Salin kode simpan':'Copy save code','Jeda otomatis saat krisis':'Auto-pause during a crisis','Tinjau':'Review','Lihat pra-cek':'View pre-check',
+// role picker & intro
+'Pilih peran Anda':'Choose your role','Pilih atau tukar peran':'Choose or switch role','Manajer Operasional':'Operations Manager','Pemilik':'Owner','Lihat dulu (Jelajah)':'Preview first (Explore)','⭐ Disarankan untuk pemula':'⭐ Recommended for beginners','Nama Anda':'Your name','Main sebagai Pemilik':'Play as Owner','Lanjutkan sebagai Pemilik':'Continue as Owner','Lanjutkan sebagai Manajer':'Continue as Manager','Karier baru…':'New career…','Anda manajer operasional':'You are an operations manager','Kerjakan yang paling mendesak':'Do the most urgent first','Anda dinilai tiap awal bulan':'You are reviewed at the start of each month','Nilai bagus, jabatan naik':'Good ratings, promotions follow','Lihat aturan lengkap':'See full rules','Mode Manajer Operasional':'Operations Manager mode','Pilih satu untuk mulai. Bisa ganti peran kapan saja dari Beranda; progres tiap peran disimpan terpisah.':'Pick one to start. You can switch roles any time from Home; each role keeps its own progress.',
+'Pegang satu site: kelola tim, komplain, klien, dan SLA. Dinilai pemilik tiap bulan, naik jabatan sampai Operational Director.':'Run one site: manage the team, complaints, clients and SLA. The owner reviews you monthly; get promoted up to Operational Director.',
+'Dirikan dan besarkan perusahaan facility management: modal, tender, utang, rekrutmen, ekspansi antarkota, sampai IPO.':'Found and grow a facility management company: capital, tenders, debt, hiring, expansion across cities, up to an IPO.',
+'Tur berpemandu semua fitur. Hanya untuk dilihat: tidak ada transaksi dan tidak ada yang tersimpan.':'A guided tour of every feature. View only: no transactions and nothing is saved.',
+'Tugas Anda sederhana: jaga site tetap berjalan baik. Tiga hal yang perlu diketahui:':'Your job is simple: keep the site running well. Three things to know:',
+// dashboard
+'Tugas hari ini':"Today's tasks",'Dashboard':'Overview','selesai':'done','Semua tugas selesai':'All tasks done','Daftar dibuat tiap pagi dari hal paling mendesak. Selesai = tercentang otomatis.':'The list is built each morning from the most urgent items. Done = ticked automatically.',
+'Amanankan progres Anda':'Secure your progress','Ingatkan 7 hari lagi':'Remind me in 7 days','Ingatkan 30 hari lagi':'Remind me in 30 days','Progres juga tersinkron ke akun Anda. Kode simpan adalah cadangan tambahan bila sinkron bermasalah atau Anda ingin pindah perangkat.':'Progress also syncs to your account. The save code is an extra backup if syncing fails or you move devices.',
+// leaderboard
+'LIGA FM PULAU ARUNIKA · SELURUH PULAU':'FM LEAGUE ARUNIKA ISLAND · ISLAND-WIDE','Anda memimpin pulau':'You lead the island','Pulau':'Island','Klasemen':'Standings','Berita pasar':'Market news','PERUSAHAAN':'COMPANY','POIN':'POINTS','GEDUNG':'BUILDINGS','PANGSA':'SHARE','TREN':'TREND','NILAI/BLN':'VALUE/MO','REP':'REP','PUAS':'SAT','Vendor lokal':'Local vendors',
+'Mahkota Raya':'Mahkota Raya','Teluk Samudra':'Teluk Samudra',
+// common sections
+'Kesehatan keuangan':'Financial health','Proyeksi keuangan':'Financial projection','Tunggakan':'Arrears','Piutang':'Receivables','Cadangan THR':'THR reserve','Kas ':'Cash ','Normal':'Normal',
+// speed
+'1×':'1×','10×':'10×','60×':'60×',
+// fab
+'Apa yang harus saya lakukan?':'What should I do?','Yang sebaiknya dilakukan sekarang':'What to do right now','Mulai tutorial':'Start tutorial','Ulangi tutorial':'Replay tutorial','Peta penuh ':'Full map ','Glosarium FM':'FM Glossary',
+// landing
+'Masuk':'Log in','Daftar':'Sign up','Masuk / Daftar':'Log in / Sign up','Cara ikut challenge':'How to join the challenge','SIMULASI PELATIHAN FACILITY MANAGEMENT':'FACILITY MANAGEMENT TRAINING SIMULATION','Mulai perjalanan':'Start your journey','manajemen':'management','fasilitasmu':'of your facilities','dari sini':'from here','Masuk ke permainan':'Log in to the game','Tampilkan password':'Show password','Lupa password? Tanyakan ke admin IFM Land untuk diatur ulang.':'Forgot your password? Ask the IFM Land admin to reset it.','7 kota':'7 cities','5 pesaing':'5 rivals','8 chapter campaign':'8 campaign chapters','4 vendor lokal + Titan':'4 local vendors + Titan','30–60 hari':'30–60 days','klien membayar invoice':'clients pay invoices','Indeks Manajer FM':'FM Manager Index'
+};
+const HARI={Minggu:'Sunday',Senin:'Monday',Selasa:'Tuesday',Rabu:'Wednesday',Kamis:'Thursday',Jumat:'Friday',Sabtu:'Saturday'},BLN={Januari:'January',Februari:'February',Maret:'March',April:'April',Mei:'May',Juni:'June',Juli:'July',Agustus:'August',September:'September',Oktober:'October',November:'November',Desember:'December',Jan:'Jan',Feb:'Feb',Mar:'Mar',Apr:'Apr',Jun:'Jun',Jul:'Jul',Agu:'Aug',Sep:'Sep',Okt:'Oct',Nov:'Nov',Des:'Dec'};
+const PAT=[[/^(\d+) masalah$/,'$1 issues'],[/^Level (\d+) · (.+)$/,'Level $1 · $2'],[/^(\d+)\/(\d+) selesai$/,'$1/$2 done'],[/^Prakiraan hujan (\d+)\.(\d+)$/,'Rain forecast $1.$2'],[/^\+(\d+) info lain$/,'+$1 more'],[/^(\d+) info hari ini dirangkum.*$/,'$1 updates today were summarised'],[/^(\W*)Lapisan( · \d+)? ▾$/,'$1Layers$2 ▾'],[/^Progres: (.+)$/,'Progress: $1'],[/^Cadangan terakhir: (.+)$/,'Last backup: $1']];
+let on=false;const KEY='ifml_lang';
+const dateTr=s=>s.replace(/\b(Minggu|Senin|Selasa|Rabu|Kamis|Jumat|Sabtu)\b/g,m=>HARI[m]).replace(/\b(Januari|Februari|Maret|Mei|Juni|Juli|Agustus|Oktober|Desember|Agu|Okt|Des)\b/g,m=>BLN[m]);
+function tr(s){if(!s||s.length>260)return s;const m=s.match(/^(\s*[^A-Za-zÀ-ÿ0-9⭐]*\s*)([\s\S]*?)(\s*[^A-Za-zÀ-ÿ0-9.…?!)]*\s*)$/);let pre='',core=s,suf='';if(m){pre=m[1];core=m[2];suf=m[3]}
+ let r=EN[core];if(r==null)r=EN[s.trim()];if(r!=null){return r===EN[s.trim()]&&EN[core]==null?r:pre+r+suf}
+ for(const [re,rp] of PAT){if(re.test(s.trim()))return s.replace(s.trim(),s.trim().replace(re,rp))}
+ if(/(Minggu|Senin|Selasa|Rabu|Kamis|Jumat|Sabtu)|(Januari|Februari|Maret|Agustus|Oktober|Desember)/.test(s))return dateTr(s);return s}
+const SKIP='SCRIPT,STYLE,TEXTAREA,INPUT,CANVAS,#labels,#pins';
+function skipEl(el){return el&&el.closest&&el.closest(SKIP)}
+function doText(n){if(n._o!==undefined&&n.nodeValue===n._t)return;const o=n.nodeValue;const t=tr(o);if(t!==o){n._o=o;n._t=t;n.nodeValue=t}}
+function doAttrs(el){['title','aria-label','placeholder'].forEach(a=>{const v=el.getAttribute&&el.getAttribute(a);if(!v)return;const k='_o_'+a;if(el[k]!==undefined&&v===el['_t_'+a])return;const t=tr(v);if(t!==v){el[k]=v;el['_t_'+a]=t;el.setAttribute(a,t)}})}
+function walk(root){if(!on||!root)return;if(root.nodeType===3){if(!skipEl(root.parentElement))doText(root);return}if(root.nodeType!==1||skipEl(root))return;doAttrs(root);const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,null);let n;while(n=w.nextNode()){if(n.nodeType===3){if(!skipEl(n.parentElement))doText(n)}else if(n.nodeType===1){if(skipEl(n)){continue}doAttrs(n)}}}
+function restore(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;while(n=w.nextNode()){if(n.nodeType===3){if(n._o!==undefined){if(n.nodeValue===n._t)n.nodeValue=n._o;n._o=undefined}}else{['title','aria-label','placeholder'].forEach(a=>{const k='_o_'+a;if(n[k]!==undefined){if(n.getAttribute(a)===n['_t_'+a])n.setAttribute(a,n[k]);n[k]=undefined}})}}}
+let mo=null,q=new Set(),sched=false;
+function flush(){sched=false;const L=[...q];q.clear();L.forEach(n=>{try{walk(n)}catch(e){}})}
+function start(){if(mo)return;mo=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')q.add(m.target);else if(m.type==='attributes')q.add(m.target);else m.addedNodes.forEach(n=>q.add(n))}if(!sched){sched=true;(window.requestAnimationFrame||setTimeout)(flush)}});mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['title','aria-label','placeholder']})}
+function stop(){if(mo){mo.disconnect();mo=null}}
+function set(lang,silent){on=lang==='en';try{localStorage.setItem(KEY,lang)}catch(e){}document.documentElement.lang=on?'en':'id';const b=document.getElementById('langBtn');if(b){b.textContent=on?'EN':'ID';b.setAttribute('aria-label',on?'Language: English. Switch to Indonesian':'Bahasa: Indonesia. Ganti ke Inggris');b.title=on?'Language / Bahasa':'Bahasa / Language'}
+ if(on){start();walk(document.body)}else{stop();restore()}}
+function mount(){const bell=document.getElementById('hdrBell');if(bell&&!document.getElementById('langBtn')){const b=document.createElement('button');b.id='langBtn';b.className='hdrLang';b.type='button';b.textContent='ID';bell.parentNode.insertBefore(b,bell);b.addEventListener('click',()=>set(on?'id':'en'))}
+ let l='id';try{l=localStorage.getItem(KEY)||'id'}catch(e){}set(l)}
+window.IFML_LANG={set,tr,isEn:()=>on};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+})();
 </script>
