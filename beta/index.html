@@ -2128,7 +2128,7 @@ function applyCollapse(){const body=$('#body');if(!body||!S)return;S.ui.col=S.ui
     const key=S.ui.tab+':'+(S.ui.tab==='site'?(S.ui.site||'')+':':'')+(sec.dataset.colkey||h.t.textContent.trim().slice(0,48));sec.dataset.ck=key;h.hd.classList.add('colhd');h.hd.title='Klik untuk buka/tutup';
     const car=document.createElement('span');car.className='caret';car.textContent='▾';h.t.prepend(car);L.push(sec);
     const st=S.ui.col[key];const closed=st!=null?st:sec.dataset.coldef==='1';sec.classList.toggle('colp',!!closed)});
-  {const tk=S.ui.tab+'|'+(S.ui.tab==='site'?(S.ui.site||''):'');if(applyCollapse.tk!==tk){applyCollapse.tk=tk;if(cnt>=3){L.forEach(sec=>{S.ui.col[sec.dataset.ck]=true;sec.classList.add('colp')});markDirty()}}}
+  {const tk=S.ui.tab+'|'+(S.ui.tab==='site'?(S.ui.site||''):'');if(applyCollapse.tk!==tk){applyCollapse.tk=tk;if(cnt>=1){L.forEach(sec=>{S.ui.col[sec.dataset.ck]=true;sec.classList.add('colp')});markDirty()}}}
   L.slice().reverse().forEach(sec=>{sec._sigs=colSigs(sec,sec.dataset.ck);colPaint(sec)});
   if(cnt>=3&&!body.querySelector('.colbar')){const bar=document.createElement('div');bar.className='colbar';bar.innerHTML=`<button class="btn sm" data-colall="0">Buka semua</button><button class="btn sm" data-colall="1">Ringkas semua</button>`;body.prepend(bar)}}
 document.addEventListener('click',e=>{if(!S)return;try{const sc=e.target.closest&&e.target.closest('#body .sec[data-ck]');if(sc){const hd0=e.target.closest('.colhd');const isGrp=sc.querySelector(':scope > .sec[data-ck]');if(!(hd0&&isGrp))colSeen(sc)}}catch(err){}const all=e.target.closest('[data-colall]');if(all){const v=all.dataset.colall==='1';S.ui.col=S.ui.col||{};
