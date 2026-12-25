@@ -8820,7 +8820,8 @@ function start(){if(mo)return;mo=new MutationObserver(ms=>{for(const m of ms){if
 function stop(){if(mo){mo.disconnect();mo=null}}
 function set(lang,silent){on=lang==='en';try{localStorage.setItem(KEY,lang)}catch(e){}document.documentElement.lang=on?'en':'id';document.querySelectorAll('#langBtn,#langBtnF').forEach(b=>{b.textContent=on?'EN':'ID';b.setAttribute('aria-label',on?'Language: English. Switch to Indonesian':'Bahasa: Indonesia. Ganti ke Inggris')});const b=document.getElementById('langBtn');if(b){b.textContent=on?'EN':'ID';b.setAttribute('aria-label',on?'Language: English. Switch to Indonesian':'Bahasa: Indonesia. Ganti ke Inggris');b.title=on?'Language / Bahasa':'Bahasa / Language'}
  if(on){start();walk(document.body)}else{stop();restore()}}
-function mount(){const bell=document.getElementById('hdrBell');if(bell&&!document.getElementById('langBtn')){const b=document.createElement('button');b.id='langBtn';b.className='hdrLang';b.type='button';b.textContent='ID';bell.parentNode.insertBefore(b,bell);b.addEventListener('click',()=>set(on?'id':'en'))}
+const LANG_ON=/[?&]lang(=|&|$)/.test(location.search);
+function mount(){if(!LANG_ON){try{localStorage.removeItem(KEY)}catch(e){}return}const bell=document.getElementById('hdrBell');if(bell&&!document.getElementById('langBtn')){const b=document.createElement('button');b.id='langBtn';b.className='hdrLang';b.type='button';b.textContent='ID';bell.parentNode.insertBefore(b,bell);b.addEventListener('click',()=>set(on?'id':'en'))}
  if(!document.getElementById('langBtnF')){const f=document.createElement('button');f.id='langBtnF';f.type='button';f.textContent='ID';f.addEventListener('click',()=>set(on?'id':'en'));document.body.appendChild(f);setInterval(()=>{const ov=document.querySelector('.lp,#rpOwn,#mgCard');const vis=ov&&ov.offsetParent!==null;f.style.display=vis?'':'none'},600)}
  let l='id';try{l=localStorage.getItem(KEY)||'id'}catch(e){}set(l)}
 window.IFML_LANG={set,tr,walk,isEn:()=>on};
