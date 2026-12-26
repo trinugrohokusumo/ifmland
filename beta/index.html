@@ -2408,9 +2408,9 @@ const F_DLG={
    {t:'Tawarkan angkut sampah bongkaran (OOJ)',ooj:'bulky',n:'Buka penawaran OOJ + proyeksi kas'},
    {t:'Atur ulang jadwal tim tanpa biaya',e:{q:1,moral:-2,rel:2},n:'Hubungan +2 · attitude −2'},
    {t:'"Sesuai kontrak saja, Pak"',e:{rel:-3},n:'Hubungan −3'}]}]};
-const F_UNI={cleaner:{top:0x2f8f6a,pants:0x1f4a3a},leader:{top:0x1f5e48,pants:0x16332a,cap:0xf2f2f2},waste:{top:0xd8792b,pants:0x5a3a1a},operator:{top:0xd8792b,pants:0x5a3a1a,helm:0xffd21f},
-  satpam:{top:0xeef0f4,pants:0x16181f,cap:0x16181f,belt:1,tie:0x16181f,badge:1},teknisi:{top:0x2e5fa8,pants:0x2e5fa8,helm:0xffd21f},resepsionis:{top:0x7a1f2b,pants:0x2b2838},
-  gardener:{top:0x6b7a2a,pants:0x3a3a20,cap:0x8a7a3a},ob:{top:0x8a5a2b,pants:0x2b2420},sm:{top:0x1d2f55,pants:0x1d2433,tie:0x8a1f2b},supervisor:{top:0x1d3f7a,pants:0x242a38}};
+const F_UNI={cleaner:{top:0x2f8f6a,pants:0x1f4a3a,apron:0xcfe8f2,gloves:0xffd21f},leader:{top:0x1f5e48,pants:0x16332a,cap:0xf2f2f2,vest:0xc6e22c},waste:{top:0xd8792b,pants:0x5a3a1a,cap:0xd8792b,gloves:0xffd21f},operator:{top:0x56606c,pants:0x3d444e,helm:0xff7a1a,vest:0xe6f03c},
+  satpam:{top:0x233a66,pants:0x14161c,cap:0x14161c,belt:1,tie:0x14161c,badge:1,epa:1},teknisi:{top:0x2e5fa8,pants:0x2e5fa8,helm:0xffd21f,toolbelt:1},resepsionis:{top:0x7a1f2b,pants:0x2b2838,scarf:0xf2e6c8},
+  gardener:{top:0x6b7a2a,pants:0x3a3a20,hatS:0xe6cf8f,gloves:0xffd21f},ob:{top:0x8a5a2b,pants:0x2b2420,apron:0xe8dcc0},sm:{top:0x2b2f38,pants:0x20232b,tie:0x8a1f2b,lanyard:1},supervisor:{top:0x1d3f7a,pants:0x242a38,helm:0xffffff,vest:0xe6f03c}};
 /* ---------- geometri & material ber-cache ---------- */
 const FGEO={},FMAT={};
 /* v81: Safari/WebKit menampilkan kotak aneh di Mode Lapangan (diduga shadow map / outline) -> dimatikan di WebKit; paksa di browser lain dengan ?nosh / ?noout */
@@ -2424,6 +2424,26 @@ const F_CYL=(a,b,h,n,open)=>fG('c'+a+'_'+b+'_'+h+'_'+n+'_'+(open?1:0),()=>new TH
 const F_BOX=(w,h,d)=>fG('b'+w+'_'+h+'_'+d,()=>new THREE.BoxGeometry(w,h,d));
 function fPart(par,geo,mat,x,y,z,sx,sy,sz,ol){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx||1,sy||1,sz||1);m.castShadow=true;if(ol){const o=new THREE.Mesh(geo,F_OUT());o.scale.setScalar(1.07);m.add(o)}par.add(m);return m}
 function fLimb(par,r,len,mat,x,y,z,end,ol){const g=new THREE.Group();g.position.set(x,y,z);par.add(g);fPart(g,F_CYL(r,r*.88,len,16),mat,0,-len/2,0,1,1,1,ol);fPart(g,F_SPH(r,14,10),mat,0,0,0);if(end)fPart(g,F_SPH(end.r,14,10),end.m,0,-len-end.r*.4,end.z||0,end.sx||1,end.sy||1,end.sz||1,ol);return g}
+/* v98: perlengkapan khas tiap peran (seragam dibedakan lewat warna + atribut) */
+function fRoleKit(g,aL,aR,head,o){const r=o.role;const box=(par,w,h,d,c,x,y,z,ro,me)=>{const m=fPart(par,F_BOX(w,h,d),fM(c,ro==null?.6:ro,me||0),x,y,z);return m};
+  if(o.gloves){[aL,aR].forEach(a=>fPart(a,F_SPH(.115,10,8),fM(o.gloves,.7),0,-.68,0))}
+  if(o.apron){const ap=box(g,.5,.62,.05,o.apron,0,1.3,.255,.8);ap.castShadow=false;box(g,.06,.14,.03,0x888888,.0,1.62,.262,.5)}
+  if(o.scarf){fPart(g,F_CYL(.17,.2,.1,18),fM(o.scarf,.6),0,1.88,0,1,1,.9)}
+  if(o.lanyard){box(g,.03,.34,.02,0xc0392b,0,1.62,.255);box(g,.12,.16,.02,0xffffff,0,1.4,.262,.4)}
+  if(o.epa){[-1,1].forEach(sd=>box(g,.16,.04,.1,0xd8b040,sd*.27,1.9,0,.4,.6));box(g,.1,.17,.06,0x111111,-.22,1.58,.262,.35);fPart(g,F_CYL(.01,.01,.2,6),fM(0x111111,.4),-.25,1.76,.262);
+    const bt=fPart(g,F_CYL(.035,.035,.55,10),fM(0x111111,.4),.31,.98,.08);bt.rotation.z=.18}
+  if(o.toolbelt){fPart(g,F_CYL(.285,.285,.1,20),fM(0x6a4a2a,.7),0,1.09,0,1,1,.82);[-.2,.2].forEach(x=>box(g,.12,.16,.1,0x3a3a3a,x,1.0,.22))}
+  if(o.hatS){fPart(head,F_CYL(.52,.52,.03,24),fM(o.hatS,.8),0,.26,0);fPart(head,F_CYL(.27,.3,.16,20),fM(o.hatS,.8),0,.34,0)}
+  if(r==='cleaner'){const b=fPart(aL,F_CYL(.17,.13,.26,14),fM(0x2f6fd0,.5),0,-.82,.04);b.castShadow=true;const h=fPart(aL,new THREE.TorusGeometry(.12,.012,6,14,Math.PI),fM(0xaaaaaa,.3,.6),0,-.7,.04);h.rotation.z=0}
+  else if(r==='leader'){const c=box(aL,.3,.4,.03,0xd8c9a8,0,-.66,.2);c.rotation.x=-.4;const p=box(aL,.26,.34,.01,0xffffff,0,-.66,.22);p.rotation.x=-.4}
+  else if(r==='waste'){const b=fPart(aL,F_SPH(.22,12,10),fM(0x1c1c20,.8),0,-.92,.04,1,1.2,1);b.castShadow=true}
+  else if(r==='teknisi'){box(aL,.36,.2,.15,0xc0392b,0,-.84,0,.5);box(aL,.2,.04,.03,0xbbbbbb,0,-.72,0,.3,.8)}
+  else if(r==='operator'){const w=box(aR,.06,.5,.04,0xc4c8d0,0,-.8,.08,.3,.8);w.rotation.x=-.3;const wh=fPart(aR,F_CYL(.07,.07,.03,10),fM(0xc4c8d0,.3,.8),0,-1.05,.14);wh.rotation.x=Math.PI/2}
+  else if(r==='resepsionis'){const t=box(aL,.28,.02,.38,0x22262e,0,-.62,.22,.4);t.rotation.x=-.5;box(aL,.24,.01,.33,0x9fd0ff,0,-.615,.225,.2).rotation.x=-.5}
+  else if(r==='gardener'){const mp=new THREE.Group();fPart(mp,F_CYL(.025,.025,1.7,8),fM(0x8a6a3a,.8),0,-.55,.3);box(mp,.34,.05,.1,0x9aa0a8,0,-1.4,.3,.3,.8);aR.add(mp);mp.rotation.x=-.25}
+  else if(r==='ob'){const tr=fPart(aL,F_CYL(.24,.24,.02,18),fM(0xcccccc,.3,.6),0,-.6,.28);[-.1,.08,0].forEach((x,i)=>fPart(aL,F_CYL(.04,.035,.09,10),fM(0xffffff,.4),x,-.55,.22+i*.07))}
+  else if(r==='supervisor'){const t=box(aL,.26,.34,.03,0x22262e,0,-.66,.2,.4);t.rotation.x=-.4}
+}
 function fHero(o){const g=new THREE.Group();const ol=!o.lite&&!F_NOOL;const skin=fM(o.skin||0xe0a77a,.55);const top=fM(o.top,.55);const pants=fM(o.pants,.65);const shoe=fM(o.shoe||0x1c1c22,.4,.1);
   const lL=fLimb(g,.13,.78,pants,-.15,.95,0,{r:.15,m:shoe,z:.08,sy:.65,sz:1.6},ol),lR=fLimb(g,.13,.78,pants,.15,.95,0,{r:.15,m:shoe,z:.08,sy:.65,sz:1.6},ol);
   fPart(g,F_SPH(.27,20,14),pants,0,1.0,0,1.1,.6,.8,ol);fPart(g,F_CYL(.33,.25,.72,24),top,0,1.38,0,1,1,.72,ol);fPart(g,F_SPH(.33,20,14),top,0,1.72,0,1.05,.45,.72,ol);
@@ -2445,6 +2465,7 @@ function fHero(o){const g=new THREE.Group();const ol=!o.lite&&!F_NOOL;const skin
     if(o.helm){fPart(head,fG('helm',()=>new THREE.SphereGeometry(.33,24,16,0,Math.PI*2,0,Math.PI*.5)),fM(o.helm,.35),0,.06,0,1,1,1,ol);fPart(head,F_CYL(.36,.36,.03,24),fM(o.helm,.35),0,.07,.03)}
     else if(o.cap){fPart(head,F_CYL(.31,.32,.16,24),fM(o.cap,.5),0,.25,0,1,1,1,ol);const br=fPart(head,fG('brim',()=>new THREE.CylinderGeometry(.24,.24,.03,20,1,false,0,Math.PI)),fM(o.cap,.5),0,.18,.16,1,1,1.2);br.rotation.y=-Math.PI/2}}
   if(o.mop){const mp=new THREE.Group();fPart(mp,F_CYL(.035,.035,1.9,8),fM(0xc0c4cc,.3,.8),0,-.6,.35);fPart(mp,F_BOX(.6,.12,.25),fM(0x4a7bd5,.9),0,-1.5,.55);aR.add(mp);mp.rotation.x=-.3}
+  if(o.role){try{fRoleKit(g,aL,aR,head,o)}catch(e){}}
   g.userData={lL,lR,aL,aR,head,ph:Math.random()*6};g.scale.setScalar(o.sc||1.25);g.traverse(m=>{if(m.isMesh)m.castShadow=!!ol});scene_add(g);return g}
 let FSCN=null;function scene_add(o){FSCN.add(o)}
 function fAnim(h,moving,dt,work){const u=h.userData;if(moving){u.ph+=dt*9;const s=Math.sin(u.ph);u.lL.rotation.x=s*.6;u.lR.rotation.x=-s*.6;u.aL.rotation.x=-s*.55;u.aR.rotation.x=s*.55;h.position.y=Math.abs(Math.cos(u.ph))*.06}
@@ -2667,11 +2688,11 @@ function fPeople(s,rnd){const b=bById(s.b),gp=FIELD.gp,L=FIELD.L,D=fDay(s);FIELD
   // staf
   const emps=empsAt(s).filter(e=>e.present&&!isAM(e)).slice(0,12);const rr=F_ROLE_ROOM[gp];const indoor=FIELD.rooms.filter(r=>!r.out&&r.k!=='tps');
   emps.forEach((e,i)=>{const post=(typeof postOf==='function'?postOf(e):e.role)||e.role;const u=F_UNI[post]||F_UNI[e.role]||F_UNI.cleaner;const room=rr[post]?fRoomBy(rr[post]):indoor[i%indoor.length];
-    const fem=fFem(e.name);const h=fHero(Object.assign({x:0,z:0,long:fem,hijab:fem&&fHash(e.name)%3?[0x2a6f55,0x1f2a3f,0x7a1f2b][i%3]:null,skin:[0xe0a77a,0xc98f62,0xd9a07a][i%3],mop:post==='cleaner'||post==='leader',lite:false},u));
+    const fem=fFem(e.name);const h=fHero(Object.assign({x:0,z:0,long:fem,hijab:fem&&fHash(e.name)%3?[0x2a6f55,0x1f2a3f,0x7a1f2b][i%3]:null,skin:[0xe0a77a,0xc98f62,0xd9a07a][i%3],mop:post==='cleaner'||post==='leader',lite:false,role:post},u));
     const p=fRandIn(room,rnd);h.position.set(p[0],0,p[1]);FIELD.npc.push({h,kind:'emp',e,room,post,t:[p[0],p[1]],wait:rnd()*3,spd:post==='satpam'?0:2.2,job:null});
     if(post==='satpam'&&!e.gada)FIELD.npc[FIELD.npc.length-1].warn='belum Gada Pratama'});
   // pos kosong
-  FIELD.gaps=[];POSTS.forEach(r=>{const need=(s.req[r]||0)-empsAt(s,r).filter(e=>e.present).length;if(need>0){const room=rr[r]?fRoomBy(rr[r]):indoor[0];const p=fRandIn(room,rnd);const gh=new THREE.Group();{const rm=new THREE.MeshBasicMaterial({color:0xffb13b,transparent:true,opacity:.7,depthWrite:false,side:THREE.DoubleSide}),dm=new THREE.MeshBasicMaterial({color:0xffb13b,transparent:true,opacity:.16,depthWrite:false,side:THREE.DoubleSide});const r1=new THREE.Mesh(new THREE.RingGeometry(.62,.78,40),rm),r2=new THREE.Mesh(new THREE.CircleGeometry(.62,32),dm);[r1,r2].forEach(o=>{o.rotation.x=-Math.PI/2;o.position.y=.035;o.renderOrder=2;gh.add(o)});FSCN.add(gh)}gh.position.set(p[0],0,p[1]);FIELD.gaps.push({h:gh,role:r,n:need})}});
+  FIELD.gaps=[];POSTS.forEach(r=>{const need=(s.req[r]||0)-empsAt(s,r).filter(e=>e.present).length;if(need>0){const room=rr[r]?fRoomBy(rr[r]):indoor[0];const p=fRandIn(room,rnd);const gh=new THREE.Group();gh.position.set(p[0],0,p[1]);FIELD.gaps.push({h:gh,role:r,n:need})}});
   // PIC klien
   const pr=fRoomBy(L.pic);const pp=fRandIn(pr,rnd);const pf=fFem(b.bm);const pic=fHero({x:0,z:0,top:0x3a3550,pants:0x2b2838,long:pf,hijab:pf&&fHash(b.bm)%3?0xb24a6a:null,hairC:0x2a1a10,skin:0xd9a07a,tie:pf?null:0x8a1f2b});pic.position.set(pp[0],0,pp[1]);
   FIELD.pic={h:pic,name:b.bm.split(' (')[0]};
@@ -2712,6 +2733,7 @@ function fCss(){if($('#fieldCss'))return;const st=document.createElement('style'
 #fQuest h4{font-size:12px;color:#ffd36b;letter-spacing:.5px;margin:0 0 4px}#fQuest div{padding:3px 0;border-top:1px solid rgba(255,255,255,.07)}
 #fBanner{position:absolute;left:50%;top:76px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;max-width:92vw}
 #fBanner .bn{padding:7px 12px;font-size:13px;display:flex;gap:10px;align-items:center}#fBanner .bn button{font:inherit;font-size:12px;font-weight:700;border-radius:6px;border:0;padding:4px 10px;cursor:pointer;background:#ffd36b;color:#2a1a00}
+#fGap{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);padding:6px 14px;font-size:12.5px;display:none;max-width:60vw;text-align:center;border-color:rgba(255,177,59,.55)}#fGap b{color:#ffb13b}#field.fmid #fGap,#field.fport #fGap{bottom:58px}
 #fJoy{position:absolute;left:28px;bottom:28px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.05),rgba(255,255,255,.12));border:2px solid rgba(160,210,255,.35);pointer-events:auto;touch-action:none}
 #fJoy i{position:absolute;left:44px;top:44px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bfe9ff,#3a7bd5 60%,#1b3c7a);box-shadow:0 0 14px rgba(80,170,255,.7)}
 #field .sk{position:absolute;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 40% 30%,#2b4a8a,#0f1d40 70%);border:3px solid #6fa8ff;box-shadow:0 0 0 2px rgba(0,0,0,.5),0 0 14px rgba(80,160,255,.4);pointer-events:auto;cursor:pointer;color:#fff;font:inherit}
@@ -2790,7 +2812,7 @@ function fHud(s){const b=bById(s.b);const h=$('#fHud');
   <div id="fStats"><div class="st pn"><span>KUALITAS</span><b id="fQ"></b></div><div class="st pn"><span>KEPUASAN</span><b id="fSat"></b></div><div class="st pn"><span>HUBUNGAN PIC</span><b id="fRel" class="gold"></b></div><div class="st pn"><span>KAS</span><b id="fCash" class="gold"></b></div>
     <button class="pn" id="fDecB">Keputusan <b id="fDecN" class="gold"></b></button><button class="pn tch" id="fRC2" title="Reset kamera"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-2px"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button><button class="pn" id="fFull" title="Layar penuh"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-2px"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="pn" id="fExit">⤺ Keluar</button></div>
   <div id="fQuest" class="pn"><h4>SIDAK HARI INI</h4><div id="fQL"></div></div>
-  <div id="fBanner"></div>
+  <div id="fBanner"></div><div id="fGap" class="pn"></div>
   <div id="fJoy"><i></i></div>
   <div id="fSkw"><button class="sk mn" id="fBI">${F_IC.hand}<span class="l">INTERAKSI (E)</span></button>
   <button class="sk s1" id="fBS">${F_IC.search}<span class="l">Sidak (Q)</span></button>
@@ -2808,6 +2830,7 @@ function fHudTick(force){const s=siteOf(FIELD.sid);if(!s)return;const D=fDay(s);
   const cm=FIELD.cmps.length,cmd=FIELD.cmps.filter(c=>c.done).length;
   $('#fQL').innerHTML=[[seen>=fx&&fx,`Temukan temuan <b class="gold">${seen}/${fx}</b> <span class="mut">(Sidak = Q)</span>`],[FIELD.finds.every(f=>f.done),`Bereskan temuan <b class="gold">${FIELD.finds.filter(f=>f.done).length}/${fx}</b>`],[!cm||cmd>=cm,`Komplain di site <b class="gold">${cmd}/${cm}</b>`],[D.pic,`Sapa ${esc(FIELD.pic.name)} (PIC)`],[Object.keys(D.talk).length>=Math.min(2,FIELD.npc.filter(n=>n.kind==='emp').length),`Apresiasi/coaching tim <b class="gold">${Object.keys(D.talk).length}</b>`],
     [!FIELD.gaps.length,FIELD.gaps.length?`<span class="red">Pos kosong: ${FIELD.gaps.map(g=>g.n+' '+ROLES[g.role].n).join(', ')}</span>`:'Semua pos terisi']].map(([ok,t])=>`<div>${ok?'<span class="grn">✓</span>':'<span class="mut">○</span>'} ${t}</div>`).join('');
+  {const gp_=$('#fGap');if(gp_){if(FIELD.gaps.length){gp_.style.display='block';gp_.innerHTML='⚠ <b>Pos kosong</b> · '+FIELD.gaps.map(g=>g.n+' '+ROLES[g.role].n).join(' · ')}else gp_.style.display='none'}}
   const nd=fDecItems().length;$('#fDecN').textContent=nd||'';$('#fBS').classList.toggle('off',FIELD.cd.sidak>0);$('#fBT').classList.toggle('off',FIELD.cd.tim>0);
   ['fBS','fBT'].forEach((id,i)=>{const c=[FIELD.cd.sidak,FIELD.cd.tim][i];const el=$('#'+id);let cdv=el.querySelector('.cd');if(c>0){if(!cdv){cdv=document.createElement('div');cdv.className='cd';el.appendChild(cdv)}cdv.textContent=Math.ceil(c)}else if(cdv)cdv.remove()})}
 /* ---------- input ---------- */
@@ -2870,7 +2893,7 @@ function fLabels(){const s=siteOf(FIELD.sid);const D=fDay(s);const L=[];const P=
   L.push([P.x,2.75*sc,P.z,`<b class="cy">Anda</b>`]);
   const pic=FIELD.pic.h.position;L.push([pic.x,2.8*sc,pic.z,`${D.pic?'':'<div class="bub">!</div>'}<b class="gold">${esc(FIELD.pic.name)}</b><div class="mut" style="font-size:10.5px">PIC klien · ${bById(s.b).pers}</div>`]);
   FIELD.npc.forEach(n=>{if(n.kind!=='emp')return;const p=n.h.position;if(Math.hypot(p.x-P.x,p.z-P.z)>22)return;const e=n.e;const tl=D.talk[e.id];L.push([p.x,2.7*sc,p.z,`<b>${esc(e.name.split(' ')[0])}</b> <span class="mut" style="font-size:10.5px">${ROLES[n.post]?ROLES[n.post].n:''}</span><br>${n.warn?`<span class="tg" style="background:#d63b3b">⚠ ${n.warn}</span>`:n.job?'<span class="tg" style="background:#2f8f6a">menuju temuan</span>':e.moral<55?`<span class="tg" style="background:#b4532a">attitude ${Math.round(e.moral)}</span>`:tl?'<span class="tg" style="background:#3a7bd5">✓ sudah disapa</span>':''}`])});
-  FIELD.gaps.forEach(g=>{const p=g.h.position;L.push([p.x,2.6*sc,p.z,`<span class="tg" style="background:#7a2a2a">Pos kosong: ${g.n} ${ROLES[g.role].n}</span>`])});
+  
   FIELD.finds.forEach(f=>{if(!f.seen||f.done)return;L.push([f.x,f.v==='apd'?3.3:1.1,f.z,`<span class="tg" style="background:#d63b3b">⚠ ${esc(f.n)}</span>`])});
   FIELD.cmps.forEach(c=>{if(c.done)return;const left=Math.max(0,Math.round(c.c.sla-(S.t-c.c.at)));L.push([c.x,6.4,c.z,`<span class="tg" style="background:#b01f2f">Komplain: ${esc(c.c.t)} · ${left>0?'sisa '+left+' mnt':'lewat SLA'}</span>`])});
   const host=$('#fLab');let html='';L.forEach(([x,y,z,h])=>{const [sx,sy,ok]=fScr(x,y,z);if(!ok)return;html+=`<div class="wl" style="left:${sx.toFixed(0)}px;top:${sy.toFixed(0)}px">${h}</div>`});host.innerHTML=html}
