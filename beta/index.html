@@ -9416,7 +9416,7 @@ function build(){
 function ui(){
   let u=document.getElementById('kwUI');if(u)u.remove();
   u=document.createElement('div');u.id='kwUI';
-  u.innerHTML=`<div id="kwTop"><span class="kwc" id="kwClk"></span><select id="kwTp" title="Perjalanan cepat (memakan waktu game)"></select></div><div id="kwHint">WASD / panah · Shift lari · E masuk · klik tanah untuk berjalan · seret untuk memutar kamera</div><div id="kwPr" hidden></div><div id="kwJoy"><i></i></div><button id="kwRun" title="Lari">🏃</button>`;
+  u.innerHTML=`<div id="kwTop"><span class="kwc" id="kwClk"></span><select id="kwTp" title="Perjalanan cepat (memakan waktu game)"></select></div><div id="kwHint">${matchMedia("(pointer:coarse)").matches?"Joystick untuk berjalan · 🏃 lari · seret layar memutar kamera · ketuk tanah untuk berjalan":"WASD / panah · Shift lari · E masuk · klik tanah untuk berjalan · seret untuk memutar kamera"}</div><div id="kwPr" hidden></div><div id="kwJoy"><i></i></div><button id="kwRun" title="Lari">🏃</button>`;
   document.getElementById('kv').appendChild(u);
   const sel=u.querySelector('#kwTp');
   const opts=W.doors.map(d=>{const s=S.sites.find(q=>q.b===d.id);return {d,s}}).sort((a,b)=>(b.s?1:0)-(a.s?1:0));
@@ -9447,7 +9447,7 @@ window.kwStart=function(bid){
   const d=W.doors.find(q=>q.id===bb);let sx=0,sz=0;if(d){sx=d.x;sz=d.z+7}else{sx=(KV.to&&KV.to.tx)||0;sz=(KV.to&&KV.to.tz)||0}
   [W.x,W.z]=freeSpot(sx,sz);W.y=hh(W.x,W.z);W.cx=W.x;W.cz=W.z;W.ry=0;W.dist=0;
   KV.to.dist=(document.body.classList.contains('mob')?54:46);KV.cur.dist=KV.to.dist;KV.to.yaw=0;KV.cur.yaw=0;KV.wPit=.3;KV.wFog=4;KV.wLook=3;KV.wY=W.y;KV.sel=null;
-  document.body.classList.add('kwOn');ui();const b=document.getElementById('kwBtn');if(b)b.textContent='🗺️ Peta';
+  document.body.classList.add('kwOn');ui();const b=document.getElementById('kwBtn');if(b)b.textContent='⏹ Berhenti jalan';
   W.hero.position.set(W.x,W.y,W.z);W.hero.rotation.y=Math.PI;W.hero.userData.v=4;
   try{kvCardRender()}catch(e){}};
 window.kwStop=function(){
