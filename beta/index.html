@@ -2444,14 +2444,18 @@ function fRoleKit(g,aL,aR,head,o){const r=o.role;const box=(par,w,h,d,c,x,y,z,ro
   else if(r==='ob'){const tr=fPart(aL,F_CYL(.24,.24,.02,18),fM(0xcccccc,.3,.6),0,-.6,.28);[-.1,.08,0].forEach((x,i)=>fPart(aL,F_CYL(.04,.035,.09,10),fM(0xffffff,.4),x,-.55,.22+i*.07))}
   else if(r==='supervisor'){const t=box(aL,.26,.34,.03,0x22262e,0,-.66,.2,.4);t.rotation.x=-.4}
 }
+function fLimb2(par,r,len,mat,x,y,z,end,ol,sp){sp=sp||.5;const l1=len*sp,l2=len-l1;const g=new THREE.Group();g.position.set(x,y,z);par.add(g);fPart(g,F_CYL(r,r*.94,l1,16),mat,0,-l1/2,0,1,1,1,ol);fPart(g,F_SPH(r*.98,14,10),mat,0,0,0);
+  const lo=new THREE.Group();lo.position.y=-l1;g.add(lo);g.lo=lo;fPart(lo,F_SPH(r*.94,14,10),mat,0,0,0);fPart(lo,F_CYL(r*.94,r*.84,l2,16),mat,0,-l2/2,0,1,1,1,ol);
+  if(end)fPart(lo,F_SPH(end.r,14,10),end.m,0,-l2-end.r*.4,end.z||0,end.sx||1,end.sy||1,end.sz||1,ol);return g}
 function fHero(o){const g=new THREE.Group();const ol=!o.lite&&!F_NOOL;const skin=fM(o.skin||0xe0a77a,.55);const top=fM(o.top,.55);const pants=fM(o.pants,.65);const shoe=fM(o.shoe||0x1c1c22,.4,.1);
-  const lL=fLimb(g,.13,.78,pants,-.15,.95,0,{r:.15,m:shoe,z:.08,sy:.65,sz:1.6},ol),lR=fLimb(g,.13,.78,pants,.15,.95,0,{r:.15,m:shoe,z:.08,sy:.65,sz:1.6},ol);
-  fPart(g,F_SPH(.27,20,14),pants,0,1.0,0,1.1,.6,.8,ol);fPart(g,F_CYL(.33,.25,.72,24),top,0,1.38,0,1,1,.72,ol);fPart(g,F_SPH(.33,20,14),top,0,1.72,0,1.05,.45,.72,ol);
+  const lL=fLimb2(g,.13,.78,pants,-.15,.95,0,{r:.15,m:shoe,z:.08,sy:.65,sz:1.6},ol,.5),lR=fLimb2(g,.13,.78,pants,.15,.95,0,{r:.15,m:shoe,z:.08,sy:.65,sz:1.6},ol,.5);
+  const pel=fPart(g,F_SPH(.27,20,14),pants,0,1.0,0,1.1,.6,.8,ol);fPart(g,F_CYL(.33,.25,.72,24),top,0,1.38,0,1,1,.72,ol);fPart(g,F_SPH(.33,20,14),top,0,1.72,0,1.05,.45,.72,ol);
   if(o.vest){fPart(g,F_CYL(.345,.27,.6,24,1),fM(o.vest,.6,0,{side:THREE.DoubleSide}),0,1.42,0,1,1,.74);fPart(g,F_CYL(.35,.33,.05,24,1),fM(0xe8f0ff,.2,.6,{side:THREE.DoubleSide,emissive:0x9ab0d0,emissiveIntensity:.25}),0,1.3,0,1,1,.75)}
   if(o.belt)fPart(g,F_CYL(.27,.27,.08,20),fM(0x111111,.3,.3),0,1.07,0,1,1,.8);
   if(o.tie)fPart(g,F_BOX(.07,.4,.02),fM(o.tie,.5),0,1.5,.245);
   if(o.badge)fPart(g,F_CYL(.07,.07,.02,12),fM(0xffd36b,.3,.8),.14,1.58,.245,1,1,1).rotation.x=Math.PI/2;
-  const aL=fLimb(g,.095,.62,top,-.42,1.7,0,{r:.1,m:skin},ol),aR=fLimb(g,.095,.62,top,.42,1.7,0,{r:.1,m:skin},ol);aL.rotation.z=.24;aR.rotation.z=-.24;
+  const aL=fLimb2(g,.095,.62,top,-.42,1.7,0,{r:.1,m:skin},ol,.52),aR=fLimb2(g,.095,.62,top,.42,1.7,0,{r:.1,m:skin},ol,.52);aL.rotation.z=.24;aR.rotation.z=-.24;
+  const aLp=new THREE.Group(),aRp=new THREE.Group();aLp.position.y=aRp.position.y=.62*.52;aL.lo.add(aLp);aR.lo.add(aRp);
   fPart(g,F_CYL(.09,.1,.16,12),skin,0,1.86,0);
   const head=new THREE.Group();head.position.set(0,2.16,0);g.add(head);
   fPart(head,F_SPH(.29,28,20),skin,0,0,0,1,1.08,1,ol);
@@ -2464,13 +2468,43 @@ function fHero(o){const g=new THREE.Group();const ol=!o.lite&&!F_NOOL;const skin
     if(o.long)fPart(head,F_SPH(.3,20,14),hairM,0,-.12,-.1,.95,1.15,.8,ol);
     if(o.helm){fPart(head,fG('helm',()=>new THREE.SphereGeometry(.33,24,16,0,Math.PI*2,0,Math.PI*.5)),fM(o.helm,.35),0,.06,0,1,1,1,ol);fPart(head,F_CYL(.36,.36,.03,24),fM(o.helm,.35),0,.07,.03)}
     else if(o.cap){fPart(head,F_CYL(.31,.32,.16,24),fM(o.cap,.5),0,.25,0,1,1,1,ol);const br=fPart(head,fG('brim',()=>new THREE.CylinderGeometry(.24,.24,.03,20,1,false,0,Math.PI)),fM(o.cap,.5),0,.18,.16,1,1,1.2);br.rotation.y=-Math.PI/2}}
-  if(o.mop){const mp=new THREE.Group();fPart(mp,F_CYL(.035,.035,1.9,8),fM(0xc0c4cc,.3,.8),0,-.6,.35);fPart(mp,F_BOX(.6,.12,.25),fM(0x4a7bd5,.9),0,-1.5,.55);aR.add(mp);mp.rotation.x=-.3}
-  if(o.role){try{fRoleKit(g,aL,aR,head,o)}catch(e){}}
-  g.userData={lL,lR,aL,aR,head,ph:Math.random()*6};g.scale.setScalar(o.sc||1.25);g.traverse(m=>{if(m.isMesh)m.castShadow=!!ol});scene_add(g);return g}
+  if(o.mop){const mp=new THREE.Group();fPart(mp,F_CYL(.035,.035,1.9,8),fM(0xc0c4cc,.3,.8),0,-.6,.35);fPart(mp,F_BOX(.6,.12,.25),fM(0x4a7bd5,.9),0,-1.5,.55);aRp.add(mp);mp.rotation.x=-.3}
+  if(o.role){try{fRoleKit(g,aLp,aRp,head,o)}catch(e){}}
+  const tor=new THREE.Group();tor.position.y=1.0;[...g.children].forEach(c=>{if(c===lL||c===lR||c===pel)return;g.remove(c);c.position.y-=1.0;tor.add(c)});g.add(tor);
+  g.userData={lL,lR,aL,aR,head,tor,ph:Math.random()*6,sp:0,v:0,t2:Math.random()*10,seed:Math.random()*6.28,role:o.role||null};g.scale.setScalar(o.sc||1.25);g.traverse(m=>{if(m.isMesh)m.castShadow=!!ol});scene_add(g);return g}
 let FSCN=null;function scene_add(o){FSCN.add(o)}
-function fAnim(h,moving,dt,work){const u=h.userData;if(moving){u.ph+=dt*9;const s=Math.sin(u.ph);u.lL.rotation.x=s*.6;u.lR.rotation.x=-s*.6;u.aL.rotation.x=-s*.55;u.aR.rotation.x=s*.55;h.position.y=Math.abs(Math.cos(u.ph))*.06}
-  else if(work){u.ph+=dt*5;u.aR.rotation.x=-.6+Math.sin(u.ph)*.35;u.aL.rotation.x=-.4+Math.sin(u.ph)*.3;u.lL.rotation.x*=.8;u.lR.rotation.x*=.8;h.position.y=0}
-  else{u.ph+=dt*2;u.lL.rotation.x*=.85;u.lR.rotation.x*=.85;u.aL.rotation.x*=.85;u.aR.rotation.x*=.85;h.position.y=0;u.head.position.y=2.16+Math.sin(u.ph)*.01}}
+function fTurn(h,ty,dt){let d=ty-h.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));h.rotation.y+=d*Math.min(1,dt*9)}
+const F_KIND={cleaner:'mop',leader:'clip',waste:'pick',operator:'inspect',teknisi:'inspect',satpam:'guard',resepsionis:'type',gardener:'hoe',ob:'carry',sm:'clip',supervisor:'clip'};
+/* v98: rangka gerak — lutut & siku, badan memutar/miring, belok halus, kepala menoleh, animasi per tugas */
+function fAnim(h,moving,dt,work,kind){
+  const u=h.userData;if(!u||!u.tor||!(dt>0))return;dt=Math.min(dt,.1);
+  const tv=moving?(u.v||2.4):0;u.sp+=(tv-u.sp)*Math.min(1,dt*10);const sp=u.sp,wk=Math.min(1,sp/1.6),run=Math.max(0,Math.min(1,(sp-3.6)/3));
+  if(sp>.05)u.ph+=dt*Math.min(14,Math.PI*sp/(.9+.12*sp));u.t2+=dt;
+  const T=u.t2,sd=u.seed,s=Math.sin(u.ph),c=Math.cos(u.ph),A=Math.min(.9,.3+.08*sp),B=Math.min(.85,.4+.05*sp);
+  let tL=s*A*wk,tR=-s*A*wk,kL=wk*(.1+(.6+.35*run)*Math.max(0,-c)),kR=wk*(.1+(.6+.35*run)*Math.max(0,c));
+  let aLx=-s*B*wk,aRx=s*B*wk,aLz=.24,aRz=-.24,eL=-(.12+wk*(.1+.5*run)),eR=eL;
+  let tx=wk*Math.min(.25,.05+.022*sp),ty=s*.13*wk,tz=c*.03*wk,hx=0,hy=-ty*.6,py=wk*Math.abs(c)*.05;
+  if(!moving&&sp<.4){
+    const q=1-sp/.4;ty+=Math.sin(T*.7+sd)*.03;tz+=Math.sin(T*.9+sd)*.025;py+=Math.sin(T*1.6+sd)*.004;
+    hy=Math.sin(T*.45+sd)*.32*Math.sin(T*.13+sd*2)*q;
+    let kd=work?(kind||F_KIND[u.role]||null):null;
+    if(kd==='mop'){const w=Math.sin(T*2.1+sd);tx=.2;ty=w*.28;aRx=-.9+w*.35;aLx=-.7+w*.3;aRz=-.1;aLz=.1;eR=-.5;eL=-.6;tL=-.1+w*.08;tR=.1-w*.08;kL=kR=.15;hy=-ty*.5;hx=.25}
+    else if(kd==='wipe'){const w=Math.sin(T*4.5+sd);tx=.3;ty=w*.1;aRx=-1.0;aRz=-.1+Math.cos(T*4.5+sd)*.14;eR=-.7+w*.15;aLx=-.4;eL=-.5;kL=kR=.2;tL=-.12;tR=.1;hx=.3}
+    else if(kd==='pick'){tx=.38+Math.sin(T*1.4+sd)*.1;aRx=.25;aLx=.3;eR=-.2;eL=-.25;tL=tR=-.5;kL=kR=.95;py=-.17;hx=.15}
+    else if(kd==='inspect'){tx=.22+Math.sin(T*.8+sd)*.04;aRx=-.95+Math.sin(T*5.5+sd)*.22;eR=-.7;aLx=-.3;eL=-.4;hx=.3;kL=kR=.12}
+    else if(kd==='guard'){tx=-.02;aLx=aRx=-.1;eL=eR=-.5;aLz=.36;aRz=-.36;hy=Math.sin(T*.4+sd)*.7;tL=.06;tR=-.06;tz=Math.sin(T*.3+sd)*.04}
+    else if(kd==='type'){tx=.08;aLx=aRx=-.85;aLz=.1;aRz=-.1;eL=-1+Math.sin(T*14+sd)*.06;eR=-1+Math.sin(T*13+sd+1)*.06;hx=.25}
+    else if(kd==='hoe'){const w=Math.sin(T*1.7+sd);tx=.25;aRx=-.8+w*.45;aLx=-.6+w*.4;eR=eL=-.6;ty=w*.15;hy=-ty*.5;kL=kR=.15}
+    else if(kd==='carry'){aLx=-1;eL=-.8;aRx=-.15;eR=-.3}
+    else if(kd==='clip'){aLx=-.9;eL=-.9;aRx=-.8;eR=-.9;hx=.1+Math.sin(T*.5+sd)*.12}
+    // menoleh ke pemain bila dekat
+    const P=(typeof FIELD!=='undefined'&&FIELD.P)||null;if(P&&h!==P){const dx=P.position.x-h.position.x,dz=P.position.z-h.position.z;if(dx*dx+dz*dz<25){let d=Math.atan2(dx,dz)-h.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));hy=Math.max(-.9,Math.min(.9,d))*.85}}
+  }
+  const k=Math.min(1,dt*(moving?26:10)),E=(o,p,t)=>{o.rotation[p]+=(t-o.rotation[p])*k};
+  E(u.lL,'x',tL);E(u.lR,'x',tR);E(u.lL.lo,'x',kL);E(u.lR.lo,'x',kR);
+  E(u.aL,'x',aLx);E(u.aR,'x',aRx);E(u.aL,'z',aLz);E(u.aR,'z',aRz);E(u.aL.lo,'x',eL);E(u.aR.lo,'x',eR);
+  E(u.tor,'x',tx);E(u.tor,'y',ty);E(u.tor,'z',tz);E(u.head,'x',hx);E(u.head,'y',hy);
+  h.position.y+=(py-h.position.y)*k}
 /* ---------- tekstur lantai ---------- */
 function fTex(key,draw,rep){if(FMAT['t'+key])return FMAT['t'+key];const cv=document.createElement('canvas');cv.width=cv.height=512;draw(cv.getContext('2d'),512);const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;if(rep)t.repeat.set(rep[0],rep[1]);FMAT['t'+key]=t;return t}
 function fFloorMat(fl,w,d){const R=fRng(fHash('fl:'+fl));const sh=(hex,v)=>{const c=new THREE.Color(hex);const hsl={};c.getHSL(hsl);c.setHSL(hsl.h,hsl.s,clamp(hsl.l+v,0,1));return '#'+c.getHexString()};
@@ -2870,13 +2904,13 @@ function fieldFrame(dt){if(!FIELD.on||!FSCN)return;FIELD.t+=dt;const P=FIELD.P;c
   else if(il>.15&&!FIELD.busy&&$('#fAct').style.display!=='block'){ix/=Math.max(1,il);iz/=Math.max(1,il);const c=Math.cos(FIELD.yaw),s_=Math.sin(FIELD.yaw);const wx=ix*c+iz*s_,wz=-ix*s_+iz*c;const sp=7.5*dt;
     const nx=P.position.x+wx*sp,nz=P.position.z+wz*sp;if(!fHit(nx,P.position.z,.55))P.position.x=nx;if(!fHit(P.position.x,nz,.55))P.position.z=nz;P.position.x=clamp(P.position.x,-24,24);P.position.z=clamp(P.position.z,-14,17);
     const ty=Math.atan2(wx,wz);let dyaw=ty-P.rotation.y;dyaw=Math.atan2(Math.sin(dyaw),Math.cos(dyaw));P.rotation.y+=dyaw*Math.min(1,dt*12);moving=true;FIELD.pan.multiplyScalar(Math.max(0,1-dt*4))}
-  fWetTick(dt);fAnim(P,moving,dt,!!FIELD.busy);FIELD.ring.position.set(P.position.x,.05,P.position.z);
+  fWetTick(dt);P.userData.v=7.5;fAnim(P,moving,dt,!!FIELD.busy,'inspect');FIELD.ring.position.set(P.position.x,.05,P.position.z);
   // NPC
-  FIELD.npc.forEach(n=>{const h=n.h;if(n.job){const j=n.job;const dx=j.x-h.position.x,dz=j.z-h.position.z,l=Math.hypot(dx,dz);if(l>1.3){h.position.x+=dx/l*dt*3.4;h.position.z+=dz/l*dt*3.4;h.rotation.y=Math.atan2(dx,dz);fAnim(h,true,dt)}else{j.t-=dt;fAnim(h,false,dt,true);if(j.t<=0){n.job=null;fFixDone(j.f,n)}}return}
-    if(!n.spd){fAnim(h,false,dt);return}if(n.wait>0){n.wait-=dt;fAnim(h,false,dt,n.post==='cleaner');return}const dx=n.t[0]-h.position.x,dz=n.t[1]-h.position.z,l=Math.hypot(dx,dz);
-    if(l<.3){n.wait=2+Math.random()*4;n.t=fRandIn(n.room);if((n.post==='cleaner'||n.post==='leader')&&Math.random()<.22)fWet(h.position.x+.6,h.position.z+.4,2,Math.random()<.6);return}h.position.x+=dx/l*dt*n.spd;h.position.z+=dz/l*dt*n.spd;h.rotation.y=Math.atan2(dx,dz);fAnim(h,true,dt*n.spd/2.4)});
+  FIELD.npc.forEach(n=>{const h=n.h;if(n.job){const j=n.job;const dx=j.x-h.position.x,dz=j.z-h.position.z,l=Math.hypot(dx,dz);if(l>1.3){h.position.x+=dx/l*dt*3.4;h.position.z+=dz/l*dt*3.4;fTurn(h,Math.atan2(dx,dz),dt);h.userData.v=3.4;fAnim(h,true,dt)}else{j.t-=dt;fAnim(h,false,dt,true,n.post==='cleaner'?'wipe':null);if(j.t<=0){n.job=null;fFixDone(j.f,n)}}return}
+    if(!n.spd){fAnim(h,false,dt,true);return}if(n.wait>0){n.wait-=dt;fAnim(h,false,dt,!!n.post);return}const dx=n.t[0]-h.position.x,dz=n.t[1]-h.position.z,l=Math.hypot(dx,dz);
+    if(l<.3){n.wait=2+Math.random()*4;n.t=fRandIn(n.room);if((n.post==='cleaner'||n.post==='leader')&&Math.random()<.22)fWet(h.position.x+.6,h.position.z+.4,2,Math.random()<.6);return}h.position.x+=dx/l*dt*n.spd;h.position.z+=dz/l*dt*n.spd;fTurn(h,Math.atan2(dx,dz),dt);h.userData.v=n.spd;fAnim(h,true,dt)});
   // PIC menghadap pemain bila dekat
-  const pic=FIELD.pic.h;const pd=Math.hypot(pic.position.x-P.position.x,pic.position.z-P.position.z);if(pd<6)pic.rotation.y=Math.atan2(P.position.x-pic.position.x,P.position.z-pic.position.z);fAnim(pic,false,dt);
+  const pic=FIELD.pic.h;const pd=Math.hypot(pic.position.x-P.position.x,pic.position.z-P.position.z);if(pd<6)fTurn(pic,Math.atan2(P.position.x-pic.position.x,P.position.z-pic.position.z),dt);fAnim(pic,false,dt,true)
   // temuan: terungkap bila dekat
   FIELD.finds.forEach(f=>{if(f.done)return;if(!f.seen&&Math.hypot(f.x-P.position.x,f.z-P.position.z)<4.5){f.seen=true;fFloatAt(f.x,1.5,f.z,'Temuan!','#ff9b9b')}const rg=f.obj.userData.ring;rg.material.opacity=f.seen?.55+Math.sin(FIELD.t*5)*.3:0});
   FIELD.cmps.forEach(c=>{if(c.done)return;c.obj.material.opacity=.22+Math.sin(FIELD.t*4)*.1});
