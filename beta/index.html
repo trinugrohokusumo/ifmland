@@ -8917,11 +8917,11 @@ const TH={
 
 /* ---------- audio graph ---------- */
 let ctx=null,master,tone,comp,fxIn,delay,fb,rainG,noiseBuf;
-let on=true,vol=.6,ready=false,cur=null,tmr=null,mods={night:false,rain:false};
-try{on=localStorage.getItem(KEY)!=='off'}catch(e){}
+let on=true,musV=.6,sfxV=.7,ready=false,cur=null,tmr=null,mods={night:false,rain:false};
+try{on=localStorage.getItem(KEY)!=='off';const a=parseFloat(localStorage.getItem(KEY+'_v')),b=parseFloat(localStorage.getItem(KEY+'_x'));if(a>=0&&a<=1)musV=a;if(b>=0&&b<=1)sfxV=b}catch(e){}
 
 function graph(c,offline){
-  const m=c.createGain();m.gain.value=offline?1:(on?vol*.55:0);
+  const m=c.createGain();m.gain.value=offline?1:(on?.55:0);
   const t=c.createBiquadFilter();t.type='lowpass';t.frequency.value=9000;t.Q.value=.3;
   const cp=c.createDynamicsCompressor();cp.threshold.value=-20;cp.knee.value=18;cp.ratio.value=3;cp.attack.value=.01;cp.release.value=.25;
   const fx=c.createGain();fx.gain.value=1;
@@ -8933,13 +8933,15 @@ function graph(c,offline){
   // buffer derau
   const n=c.sampleRate*2,b=c.createBuffer(1,n,c.sampleRate),da=b.getChannelData(0);let last=0;
   for(let i=0;i<n;i++){const w=rnd()*2-1;last=(last+.02*w)/1.02;da[i]=w*.5+last*3}
-  return {m,t,cp,fx,b};
+  const mus=c.createGain();mus.gain.value=offline?1:musV;mus.connect(m);const ms=c.createGain();ms.gain.value=.32;mus.connect(ms);ms.connect(fx);
+  const sx=c.createGain();sx.gain.value=offline?1:sfxV*1.3;sx.connect(m);const ss=c.createGain();ss.gain.value=.18;sx.connect(ss);ss.connect(fx);
+  return {m,t,cp,fx,b,mus,sx};
 }
 
 /* ---------- suara ---------- */
 function env(c,out,t,dur,peak,att,rel){const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(dur,att+.05)+(rel||0));g.connect(out);return g}
 function V(c,bus){
- const send=(g,s)=>{const x=c.createGain();x.gain.value=s;g.connect(x);x.connect(bus.fx)};
+ const send=()=>{};
  return {
   pluck(t,f,dur,v,type,lp){const o=c.createOscillator();o.type=type||'triangle';o.frequency.value=f;const fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.setValueAtTime(lp||3000,t);fl.frequency.exponentialRampToValueAtTime(Math.max(300,(lp||3000)*.25),t+dur);const g=env(c,bus.out,t,dur,v,.006);o.connect(fl);fl.connect(g);send(g,.3);o.start(t);o.stop(t+dur+.15)},
   bell(t,f,dur,v,mal){const g=env(c,bus.out,t,dur,v,.004);const fs=mal?[1,2.01,3.9]:[1,2.76,5.4];const vs=mal?[1,.35,.12]:[1,.45,.18];fs.forEach((k,i)=>{const o=c.createOscillator();o.type='sine';o.frequency.value=f*k;const og=c.createGain();og.gain.value=vs[i];o.connect(og);og.connect(g);o.start(t);o.stop(t+dur+.2)});send(g,.5)},
@@ -8949,6 +8951,8 @@ function V(c,bus){
   drum(t,v){const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(95,t+.2);const g=env(c,bus.out,t,.35,v,.003);o.connect(g);o.start(t);o.stop(t+.45)},
   noiseHit(t,v,hp,dur){const s=c.createBufferSource();s.buffer=bus.b;const fl=c.createBiquadFilter();fl.type='highpass';fl.frequency.value=hp||6000;const g=env(c,bus.out,t,dur||.05,v,.002);s.connect(fl);fl.connect(g);s.start(t,rnd()*1.5,(dur||.05)+.1)},
   clank(t,v){[1,1.47,2.09,2.56].forEach(k=>{const o=c.createOscillator();o.type='square';o.frequency.value=520*k;const fl=c.createBiquadFilter();fl.type='bandpass';fl.frequency.value=1800;const g=env(c,bus.out,t,.12,v*.5,.002);o.connect(fl);fl.connect(g);o.start(t);o.stop(t+.25)})},
+  glide(t,f0,f1,dur,v,type){const o=c.createOscillator();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);const g=env(c,bus.out,t,dur,v,.01);o.connect(g);o.start(t);o.stop(t+dur+.1)},
+  rumble(t,dur,v){const s=c.createBufferSource();s.buffer=bus.b;const fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.value=170;const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.25);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl);fl.connect(g);g.connect(bus.out);s.start(t,rnd()*1.2,dur+.2)},
   horn(t,f,dur,v){[f,f*1.5].forEach(x=>{const o=c.createOscillator();o.type='sawtooth';o.frequency.value=x;const fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.value=420;const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.5);g.gain.setValueAtTime(v,t+dur-.6);g.gain.linearRampToValueAtTime(.0001,t+dur);o.connect(fl);fl.connect(g);g.connect(bus.out);send(g,.4);o.start(t);o.stop(t+dur+.1)})}
  };
 }
@@ -8994,7 +8998,7 @@ function play(key){
  const now=ctx.currentTime;
  if(cur){const o=cur;o.bus.out.gain.cancelScheduledValues(now);o.bus.out.gain.setValueAtTime(o.bus.out.gain.value,now);o.bus.out.gain.linearRampToValueAtTime(0,now+2.6);setTimeout(()=>{try{o.beds.forEach(n=>{try{n.stop()}catch(e){}});o.bus.out.disconnect()}catch(e){}},3200)}
  const th=Object.assign({},TH[key]);th._d=null;
- const out=ctx.createGain();out.gain.setValueAtTime(0,now);out.gain.linearRampToValueAtTime(1,now+2.4);out.connect(G.m);
+ const out=ctx.createGain();out.gain.setValueAtTime(0,now);out.gain.linearRampToValueAtTime(1,now+2.4);out.connect(G.mus);
  const bus={out,fx:G.fx,b:G.b};
  const v=V(ctx,bus);
  cur={key,th,bus,v,beds:startBeds(ctx,bus,th),step:0,next:now+.12};
@@ -9012,7 +9016,7 @@ function init(){
  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
  try{ctx=new AC();G=graph(ctx,false);ready=true;
   // lapisan hujan
-  const s=ctx.createBufferSource();s.buffer=G.b;s.loop=true;const fl=ctx.createBiquadFilter();fl.type='bandpass';fl.frequency.value=3400;fl.Q.value=.5;rainG=ctx.createGain();rainG.gain.value=0;s.connect(fl);fl.connect(rainG);rainG.connect(G.m);s.start();
+  const s=ctx.createBufferSource();s.buffer=G.b;s.loop=true;const fl=ctx.createBiquadFilter();fl.type='bandpass';fl.frequency.value=3400;fl.Q.value=.5;rainG=ctx.createGain();rainG.gain.value=0;s.connect(fl);fl.connect(rainG);rainG.connect(G.mus);s.start();
   tmr=setInterval(tick,40)}catch(e){ctx=null;return}
 }
 function applyMods(){
@@ -9022,7 +9026,7 @@ function applyMods(){
 }
 function setOn(v){
  on=v;try{localStorage.setItem(KEY,v?'on':'off')}catch(e){}
- if(v){init();if(ctx){ctx.resume();G.m.gain.cancelScheduledValues(ctx.currentTime);G.m.gain.linearRampToValueAtTime(vol*.55,ctx.currentTime+.6);scene(true)}}
+ if(v){init();if(ctx){ctx.resume();G.m.gain.cancelScheduledValues(ctx.currentTime);G.m.gain.linearRampToValueAtTime(.55,ctx.currentTime+.6);scene(true)}}
  else if(ctx){G.m.gain.cancelScheduledValues(ctx.currentTime);G.m.gain.linearRampToValueAtTime(0,ctx.currentTime+.4);setTimeout(()=>{if(!on&&ctx)try{ctx.suspend()}catch(e){}},700)}
  paint();
 }
@@ -9054,15 +9058,67 @@ function scene(force){
  const m=readMods();if(m.night!==mods.night||m.rain!==mods.rain){mods.night=m.night;mods.rain=m.rain;applyMods()}
  const k=sceneKey();
  if(force){want=k;wantSince=0}
- if(k!==want){want=k;wantSince=performance.now()}
+ if(k!==want){if(want==='menu')bootT=performance.now();want=k;wantSince=performance.now()}
  if((!cur||cur.key!==want)&&(force||!cur||performance.now()-wantSince>1600))play(want);
 }
-/* ---------- stinger ---------- */
-function sting(kind){
- if(!ctx||!on||ctx.state!=='running')return;
- const t=ctx.currentTime+.05,bus={out:G.m,fx:G.fx,b:G.b},v=V(ctx,bus);
- const seq=kind==='up'?[60,64,67,72,76]:[67,63,60,55];
- seq.forEach((n,i)=>{v.bell(t+i*.13,mtof(n+(kind==='up'?12:0)),1.6,.07)});
+/* ---------- efek suara ---------- */
+const FX={
+ tap:(v,t)=>v.pluck(t,1400+rnd()*260,.06,.07,'triangle',4200),
+ ok:(v,t)=>{v.pluck(t,660,.12,.08,'triangle',3500);v.pluck(t+.07,990,.16,.08,'triangle',3500)},
+ open:(v,t)=>{v.glide(t,280,720,.16,.05);v.noiseHit(t,.03,2600,.14)},
+ close:(v,t)=>{v.glide(t,720,280,.13,.04)},
+ pop:(v,t)=>v.bell(t,1046,.5,.05),
+ mail:(v,t)=>{v.bell(t,784,.7,.06);v.bell(t+.13,1175,.9,.06)},
+ win:(v,t)=>{[523,659,784,1047].forEach((n,i)=>{v.pluck(t+i*.09,mtof(Math.round(69+12*Math.log2(n/440))),.4,.08,'triangle',4000);v.bell(t+i*.09,n*2,1.1,.04)})},
+ bad:(v,t)=>{v.bass(t,196,.5,.13,'triangle',700);v.bass(t+.2,147,.8,.13,'triangle',700)},
+ coin:(v,t)=>{v.bell(t,1568,.6,.05);v.bell(t+.07,2093,.8,.05)},
+ alert:(v,t)=>{v.pluck(t,988,.13,.06,'square',2200);v.pluck(t+.16,988,.13,.06,'square',2200)},
+ thunder:(v,t)=>v.rumble(t,3.4,.16),
+ up:(v,t)=>[60,64,67,72,76].forEach((n,i)=>v.bell(t+i*.13,mtof(n+12),1.6,.07)),
+ down:(v,t)=>[67,63,60,55].forEach((n,i)=>v.bell(t+i*.18,mtof(n),1.8,.07))
+};
+const GAP={tap:45,pop:150,mail:900,win:500,bad:500,coin:250,alert:400,open:120,close:120,ok:100};
+let SV=null,lastK={},burst=[],stat={},bootT=performance.now();
+function sfx(k){
+ if(!ctx||!on||ctx.state!=='running'||sfxV<.02||!FX[k]||!G)return;
+ const n=performance.now();
+ if(n-bootT<2500&&k!=='tap')return;                 // abaikan notifikasi saat memuat
+ if(n-(lastK[k]||0)<(GAP[k]||200))return;
+ if(k!=='tap'){burst=burst.filter(x=>n-x<1500);if(burst.length>=3)return;burst.push(n)}
+ lastK[k]=n;stat[k]=(stat[k]||0)+1;
+ if(!SV)SV=V(ctx,{out:G.sx,fx:G.fx,b:G.b});
+ try{FX[k](SV,ctx.currentTime+.01)}catch(e){}
+}
+const sting=k=>sfx(k==='up'?'up':'down');
+const RE_WIN=/menang tender|selamat|naik jenjang|lunas|diterima|berhasil|perpanjang|penghargaan|bonus/i,
+ RE_BAD=/gagal|kalah|ditolak|denda|pailit|somasi|pkpu|mogok|mengundurkan|keluar karena|kebakaran|banjir|kecelakaan|pengaduan|diputus|dibatalkan|minus/i,
+ RE_CMP=/komplain|keluhan|sla/i,
+ RE_COIN=/gaji|dibayar|pembayaran|invoice|cair|pendapatan|tagihan|setoran/i;
+function sfxFor(txt){
+ const t=String(txt||'');
+ if(RE_BAD.test(t))return sfx('bad');
+ if(RE_WIN.test(t))return sfx('win');
+ if(RE_CMP.test(t))return sfx('alert');
+ if(RE_COIN.test(t))return sfx('coin');
+ sfx('pop');
+}
+function hook(){
+ try{const t0=window.toast;if(typeof t0==='function'&&!t0.__m){const f=function(x){try{sfxFor(x)}catch(e){}return t0.apply(this,arguments)};f.__m=1;window.toast=f}}catch(e){}
+ try{const m0=window.mail;if(typeof m0==='function'&&!m0.__m){const f=function(a,b){try{const t=String(a||'')+' '+String(b||'');if(RE_BAD.test(t))sfx('bad');else if(RE_WIN.test(t))sfx('win');else sfx('mail')}catch(e){}return m0.apply(this,arguments)};f.__m=1;window.mail=f}}catch(e){}
+}
+document.addEventListener('click',e=>{
+ const el=e.target&&e.target.closest&&e.target.closest('button,.btn,a,[role=button],[role=tab],[data-v],[data-act]');
+ if(!el||el.id==='musBtn'||el.id==='musBtnF'||el.closest('#audPop'))return;
+ if(el.classList.contains('pri')||el.classList.contains('primary'))sfx('ok');else sfx('tap');
+},true);
+let lastModal=0;
+function watchOverlays(){
+ let n=0;try{n=document.querySelectorAll('#modalRoot .modal,#confirmRoot .modal').length}catch(e){}
+ if(n>lastModal)sfx('open');else if(n<lastModal)sfx('close');lastModal=n;
+ let ov=false;try{ov=!!(S&&S.over)}catch(e){}
+ if(ov&&!watchOverlays.o)sfx('down');watchOverlays.o=ov;
+ let rn=false;try{rn=!!(S&&S.weather&&S.weather.now)}catch(e){}
+ if(rn&&watchOverlays.r===false)sfx('thunder');watchOverlays.r=rn;
 }
 let seenModal=false;
 function watchModal(){
@@ -9070,26 +9126,46 @@ function watchModal(){
  if(up&&!seenModal)sting('up');seenModal=up;
 }
 
+/* ---------- panel suara ---------- */
+function saveV(){try{localStorage.setItem(KEY+'_v',String(musV));localStorage.setItem(KEY+'_x',String(sfxV))}catch(e){}}
+function pop(ev){
+ let p=document.getElementById('audPop');
+ if(p){p.remove();return}
+ p=document.createElement('div');p.id='audPop';
+ p.innerHTML='<label class="ap"><input type="checkbox" id="apOn"> Suara nyala</label><label class="ap">🎵 Musik<input type="range" id="apM" min="0" max="100"></label><label class="ap">🔔 Efek<input type="range" id="apX" min="0" max="100"></label><div class="aps">Musik latar berganti per kota dan adegan.</div>';
+ document.body.appendChild(p);
+ const o=p.querySelector('#apOn'),m=p.querySelector('#apM'),x=p.querySelector('#apX');
+ o.checked=on;m.value=Math.round(musV*100);x.value=Math.round(sfxV*100);
+ o.onchange=()=>setOn(o.checked);
+ m.oninput=()=>{musV=m.value/100;if(G)G.mus.gain.setTargetAtTime(musV,ctx.currentTime,.05);saveV()};
+ x.oninput=()=>{sfxV=x.value/100;if(G)G.sx.gain.setTargetAtTime(sfxV*1.3,ctx.currentTime,.05);saveV()};
+ x.onchange=()=>sfx('ok');
+ const r=(ev&&ev.currentTarget||document.getElementById('musBtn')).getBoundingClientRect();
+ p.style.top=(r.bottom+8)+'px';p.style.right=Math.max(8,innerWidth-r.right-8)+'px';
+ setTimeout(()=>{const off=e=>{if(!p.contains(e.target)&&!e.target.closest('#musBtn,#musBtnF')){p.remove();document.removeEventListener('pointerdown',off,true)}};document.addEventListener('pointerdown',off,true)},0);
+ gesture();
+}
 /* ---------- tombol ---------- */
 function paint(){document.querySelectorAll('#musBtn,#musBtnF').forEach(b=>{b.textContent=on?'🔊':'🔇';b.title=on?'Musik latar: nyala (klik untuk mematikan)':'Musik latar: mati (klik untuk menyalakan)';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',on?'true':'false')})}
 function mount(){
  const bell=document.getElementById('hdrBell');
- if(bell&&!document.getElementById('musBtn')){const b=document.createElement('button');b.id='musBtn';b.className='hdrLang';b.type='button';b.addEventListener('click',()=>setOn(!on));bell.parentNode.insertBefore(b,bell);paint()}
- if(!document.getElementById('musBtnF')){const f=document.createElement('button');f.id='musBtnF';f.type='button';f.addEventListener('click',()=>setOn(!on));document.body.appendChild(f);paint()}
+ if(bell&&!document.getElementById('musBtn')){const b=document.createElement('button');b.id='musBtn';b.className='hdrLang';b.type='button';b.addEventListener('click',pop);bell.parentNode.insertBefore(b,bell);paint()}
+ if(!document.getElementById('musBtnF')){const f=document.createElement('button');f.id='musBtnF';f.type='button';f.addEventListener('click',pop);document.body.appendChild(f);paint()}
  const f=document.getElementById('musBtnF');if(f){const ov=document.querySelector('.lp,#rpOwn,#mgCard');f.style.display=(ov&&ov.offsetParent!==null)?'':'none'}
 }
-const css=document.createElement('style');css.textContent='#musBtnF{position:fixed;top:10px;right:12px;z-index:99999;width:38px;height:34px;border-radius:17px;background:var(--surface,#fff);color:var(--ink,#111);border:1px solid var(--line,#ccc);font:14px inherit;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)}#musBtn{font-size:13px}';document.head.appendChild(css);
+const css=document.createElement('style');css.textContent='#musBtnF{position:fixed;top:10px;right:12px;z-index:99999;width:38px;height:34px;border-radius:17px;background:var(--surface,#fff);color:var(--ink,#111);border:1px solid var(--line,#ccc);font:14px inherit;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)}#musBtn{font-size:13px}#audPop{position:fixed;z-index:100000;width:210px;padding:12px;border-radius:12px;background:var(--surface,#fff);color:var(--ink,#111);border:1px solid var(--line,#ccc);box-shadow:0 8px 24px rgba(0,0,0,.22);font:13px inherit}#audPop .ap{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}#audPop input[type=range]{width:110px}#audPop .aps{font-size:11px;opacity:.65;margin-top:6px}';document.head.appendChild(css);
 
 /* ---------- mulai ---------- */
 function gesture(){if(!on)return;init();if(ctx&&ctx.state!=='running')ctx.resume().then(()=>scene(true))}
 ['pointerdown','keydown','touchstart'].forEach(e=>window.addEventListener(e,gesture,{passive:true}));
 document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden){try{ctx.suspend()}catch(e){}}else if(on){ctx.resume()}});
-setInterval(()=>{try{mount();watchModal();scene(false)}catch(e){}},700);
+setInterval(()=>{try{mount();hook();watchModal();watchOverlays();scene(false)}catch(e){}},700);
 mount();
-window.IFML_MUS={state:()=>({ctx:ctx&&ctx.state,theme:cur&&cur.key,step:cur&&cur.step,on,mods}),setOn,isOn:()=>on,scene:sceneKey,themes:Object.keys(TH),
+window.IFML_MUS={state:()=>({ctx:ctx&&ctx.state,theme:cur&&cur.key,step:cur&&cur.step,on,mods,stat,musV,sfxV}),sfx,sfxFor,fxList:Object.keys(FX),
+ renderSfx:async function(k){const SR=22050,c=new OfflineAudioContext(1,SR*4,SR);const g=graph(c,true);const v=V(c,{out:g.sx,fx:g.fx,b:g.b});FX[k](v,.05);return c.startRendering()},setOn,isOn:()=>on,scene:sceneKey,themes:Object.keys(TH),
  /* uji: render tema tanpa perangkat audio */
  render:async function(key,secs,mo){
-  const SR=22050,c=new OfflineAudioContext(1,SR*secs,SR);const g=graph(c,true);const out=c.createGain();out.connect(g.m);
+  const SR=22050,c=new OfflineAudioContext(1,SR*secs,SR);const g=graph(c,true);const out=c.createGain();out.connect(g.mus);
   const th=Object.assign({},TH[key]);th._d=null;const bus={out,fx:g.fx,b:g.b};const v=V(c,bus);startBeds(c,bus,th);
   const spb=60/th.bpm/4;let step=0;for(let t=.05;t<secs-.2;t+=spb){stepNotes(c,bus,v,th,step++,t,spb,mo||{night:false,rain:false})}
   return c.startRendering();}
