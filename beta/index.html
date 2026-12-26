@@ -2732,6 +2732,33 @@ function fTree(x,z,s,kind){s=s||1;if(kind==='palm'){fPalm(x,z,s);FIELD.col.push(
 function fCar(x,z,ry,c){const g=new THREE.Group();const b_=new THREE.Mesh(F_BOX(1.8,.6,3.8),fM(c,.35,.4));b_.position.y=.55;b_.castShadow=true;g.add(b_);const t=new THREE.Mesh(F_BOX(1.6,.5,2),fM(0x1d2433,.15,.5));t.position.set(0,1.1,-.2);g.add(t);[[-.85,1.2],[.85,1.2],[-.85,-1.2],[.85,-1.2]].forEach(([a,c_])=>{const w=new THREE.Mesh(F_CYL(.32,.32,.25,12),fM(0x111111,.6));w.rotation.z=Math.PI/2;w.position.set(a,.32,c_);g.add(w)});g.position.set(x,0,z);g.rotation.y=ry||0;FSCN.add(g)}
 function fTower(x,z,w,h,d,c,rnd){const o=fBox(w,h,d,c,x,0,z,false,.6,.2);const cv=document.createElement('canvas');cv.width=64;cv.height=128;const g=cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,64,128);for(let yy=4;yy<128;yy+=10)for(let xx=4;xx<64;xx+=12){g.fillStyle=Math.random()<.55?'#ffd98a':'#22324a';g.fillRect(xx,yy,7,6)}
   const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(Math.max(1,w/6),Math.max(1,h/10));const m=new THREE.MeshStandardMaterial({color:c,roughness:.6,emissive:0xffffff,emissiveMap:t,emissiveIntensity:0});o.material=m;FIELD.glow.push(m);return o}
+/* ---------- v100: lingkungan luar gedung ---------- */
+function fMoto(x,z,c){const g=new THREE.Group();const m=fM(c,.5);const bx=(w,h,d,xx,yy,zz,mm)=>{const o=new THREE.Mesh(F_BOX(w,h,d),mm||m);o.position.set(xx,yy,zz);o.castShadow=true;g.add(o)};
+  bx(.3,.3,.9,0,.55,0);bx(.34,.1,.5,0,.78,-.15,fM(0x1a1a1f,.8));bx(.5,.06,.06,0,.95,.45,fM(0x222222,.5));bx(.12,.55,.12,0,.5,.5,fM(0x333333,.5));bx(.14,.6,.6,0,.3,.62,fM(0x1a1a1a,.9));bx(.14,.6,.6,0,.3,-.62,fM(0x1a1a1a,.9));g.position.set(x,0,z);FSCN.add(g)}
+function fHedge(x,z,w){fBox(w,.9,.9,0x2f7d3a,x,0,z,false,.9);fBox(w-.3,.2,.7,0x3c9a46,x,.9,z,false,.9)}
+function fFlowerBed(x,z,rnd){fBox(3,.22,1.4,0x5a3a22,x,0,z,false,.95);for(let i=0;i<12;i++){const f=new THREE.Mesh(F_SPH(.12,6,5),fM([0xe85d5d,0xf0ad4e,0xffffff,0xd96bc0,0xffd21f][i%5],.7));f.position.set(x-1.2+(i%6)*.48,.4,z-.35+Math.floor(i/6)*.6+(rnd()-.5)*.2);FSCN.add(f)}}
+function fBusStop(x,z,ry){const g=new THREE.Group();const add=(w,h,d,xx,yy,zz,c)=>{const o=new THREE.Mesh(F_BOX(w,h,d),fM(c,.5));o.position.set(xx,yy,zz);o.castShadow=true;g.add(o)};
+  add(3.4,.12,1.6,0,2.5,0,0x2f6fd5);add(.1,2.5,.1,-1.6,1.25,-.7,0x555b66);add(.1,2.5,.1,1.6,1.25,-.7,0x555b66);add(3.2,1.6,.05,0,1.5,-.75,0xbfe0f5);add(2.4,.1,.5,0,.5,-.3,0x8a6a4a);add(.5,.6,.05,1.9,2.1,.7,0x2f6fd5);g.position.set(x,0,z);g.rotation.y=ry||0;FSCN.add(g)}
+function fOutExtra(th,rnd,b){const o=th.out,R=()=>rnd(),ex=FIELD.ex||-14;const heavy=['industrial','port','datacenter','stadium','apron'].includes(o);
+  // trotoar / halaman depan + kerb
+  const pv=new THREE.Mesh(new THREE.PlaneGeometry(100,5.6),fM(heavy?0x9a9a94:0xcfcabd,.95));pv.rotation.x=-Math.PI/2;pv.position.set(0,.012,15.1);pv.receiveShadow=true;FSCN.add(pv);
+  const path=new THREE.Mesh(new THREE.PlaneGeometry(4.2,3.4),fM(0xb8b2a4,.9));path.rotation.x=-Math.PI/2;path.position.set(ex,.02,13.6);FSCN.add(path);
+  fBox(100,.22,.3,0xb8b8b0,0,0,17.95,false,.8);
+  // zebra cross di depan pintu masuk
+  for(let i=-3;i<=3;i++)fBox(.5,.02,6.6,0xffffff,ex+i*.95,0,22,false,.6);
+  // pagar belakang & semak
+  for(let x=-32;x<=32;x+=3){fBox(.12,1.5,.12,th.fence,x,0,-16,false,.5);fBox(3,.08,.06,th.fence,x+1.5,1.1,-16,false,.5);fBox(3,.08,.06,th.fence,x+1.5,.4,-16,false,.5)}
+  if(!heavy){
+    for(let x=-30;x<=30;x+=4.2){if(Math.abs(x-ex)<4.5)continue;if(R()<.75)fHedge(x,13.4,3.2)}
+    fFlowerBed(ex>0?ex-7:ex+7,14.4,R);fFlowerBed(ex>0?ex-12:ex+12,14.4,R);
+    const mx=ex>0?-30:20;for(let i=0;i<6;i++)fMoto(mx+i*1.15,16.8,[0x2f6fd5,0xc0392b,0x222222,0xe0b020,0xeeeeee,0x2f8f3a][i]);
+    fBusStop(ex>0?-26:26,16.6,0)}
+  // lampu jalan tambahan
+  for(let x=-30;x<=30;x+=15){fCyl(.08,5,0x444a55,x,0,18.4,false);fBox(1.2,.12,.3,0xf4f4f4,x,5,18.4,false,.3)}
+  if(o==='schoolyard'){fCyl(.08,3,0xdddddd,-tx_(ex),0,17,false);fSign('ZONA SELAMAT SEKOLAH',ex>0?-16:16,2.6,17.2,0,5,'#f0ad4e','#1a1a1a')}
+  if(b.type==='Klinik'){fSign('PARKIR PASIEN',ex>0?-14:14,2.4,17.2,0,4.4,'#2a9d8f')}}
+function tx_(ex){return ex>0?-16:16}
+
 function fOutside(th,rnd,b){const o=th.out;const R=()=>rnd();const ex=FIELD.ex||-14;const px=ex>0?-22:8;const tx=ex>0?-16:16;
   const side=(fn)=>{for(let z=-14;z<=14;z+=7){fn(-27-R()*3,z+R()*2);fn(27+R()*3,z+R()*2)}};
   if(['trees','schoolyard','campus','residential','hospital','hotel'].includes(o)){side((x,z)=>fTree(x,z,1+R()*.4,o==='hotel'?'palm':R()<.3?'dark':''));for(let i=0;i<6;i++)fTree(-24+i*9.6,-17-R()*2,1.1,o==='hotel'?'palm':'')}
@@ -2778,7 +2805,7 @@ function fBuild(s){const b=bById(s.b),gp=FG[b.type],L=F_LAY[gp];FIELD.gp=gp;FIEL
   // papan nama gedung di pintu masuk
   const ed=doors.find(d=>d[0]==='h'&&d[1]===12);const ex=ed?ed[2]:-14;FIELD.ex=ex;fSign(b.n.toUpperCase().slice(0,26),ex,1.4,13.6,0,7,'#'+th.trim.toString(16).padStart(6,'0'),'#ffffff');
   fBox(.4,3.4,.4,th.trim,ex-2.3,0,12,false,.4);fBox(.4,3.4,.4,th.trim,ex+2.3,0,12,false,.4);fBox(5,.4,.5,th.trim,ex,3.2,12,false,.4);
-  fOutside(th,rnd,b);fLight();
+  fOutside(th,rnd,b);try{fOutExtra(th,fRng(fHash('out:'+b.id)),b)}catch(e){console.warn(e)}fLight();
   fPeople(s,rnd);fGrid();fDressFix()}
 function fDressFix(){const ok=()=>{const P=FIELD.P.position;return FIELD.rooms.every(r=>fPath(P.x,P.z,r.x+r.w/2,r.z+r.d/2))};let items=(FIELD.dressItems||[]).slice();let g=0;
   while(items.length&&!ok()&&g++<40){const it=items.pop();it.objs.forEach(o=>FSCN.remove(o));FIELD.col=FIELD.col.filter(c=>!it.cols.includes(c));fGrid()}FIELD.dressItems=[]}
