@@ -2845,7 +2845,7 @@ function fHud(s){const b=bById(s.b);const h=$('#fHud');
   h.innerHTML=`<div id="fMap" class="pn"><div class="t">${esc(b.n)} <span class="mut" style="font-weight:400">· ${FG_N[FIELD.gp]}</span></div><canvas id="fMapC" width="210" height="130"></canvas></div>
   <div id="fTop" class="pn"><span class="md">MODE LAPANGAN</span><div class="tt" id="fClock"></div><div class="sb" id="fTopS"></div></div>
   <div id="fStats"><div class="st pn"><span>KUALITAS</span><b id="fQ"></b></div><div class="st pn"><span>KEPUASAN</span><b id="fSat"></b></div><div class="st pn"><span>HUBUNGAN PIC</span><b id="fRel" class="gold"></b></div><div class="st pn"><span>KAS</span><b id="fCash" class="gold"></b></div>
-    <button class="pn" id="fDecB">Keputusan <b id="fDecN" class="gold"></b></button><button class="pn tch" id="fRC2" title="Reset kamera"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-2px"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button><button class="pn" id="fFull" title="Layar penuh"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-2px"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="pn" id="fExit">⤺ Keluar</button></div>
+    <button class="pn" id="fDecB">Keputusan <b id="fDecN" class="gold"></b></button><button class="pn tch" id="fRC2" title="Reset kamera"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-2px"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button><button class="pn" id="fFull" title="Layar penuh"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-2px"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="pn" id="fStT" title="Ringkas/lebarkan statistik">▴</button><button class="pn" id="fExit">⤺ Keluar</button></div>
   <div id="fQuest" class="pn"><h4>SIDAK HARI INI</h4><div id="fQL"></div></div>
   <div id="fBanner"></div><div id="fGap" class="pn"></div>
   <div id="fJoy"><i></i></div>
@@ -2858,14 +2858,21 @@ function fHud(s){const b=bById(s.b);const h=$('#fHud');
   <div id="fAct" class="pn"></div><div id="fDec" class="pn"></div><div id="fUrg"><div class="pn" id="fUrgB"></div></div>`;
   $('#fExit').onclick=()=>fieldExit();$('#fBI').onclick=()=>fInteract();$('#fBS').onclick=()=>fSidak();$('#fBT').onclick=()=>fCallTeam();$('#fBM').onclick=()=>fTravelMenu();$('#fDecB').onclick=()=>fDecToggle();
   $('#fRL').onclick=()=>{FIELD.yaw+=Math.PI/4};$('#fRR').onclick=()=>{FIELD.yaw-=Math.PI/4};$('#fZI').onclick=()=>{FIELD.dist=clamp(FIELD.dist-4,10,42)};$('#fZO').onclick=()=>{FIELD.dist=clamp(FIELD.dist+4,10,42)};$('#fRC').onclick=$('#fRC2').onclick=()=>{FIELD.yaw=0;FIELD.tilt=0;FIELD.dist=window.innerHeight<330?16:window.innerHeight<520?19:26;FIELD.pan.set(0,0)};$('#fFull').onclick=()=>goFull();
-  fHudTick(true);try{fMapDraw()}catch(e){}}
+  fPnInit();fHudTick(true);try{fMapDraw()}catch(e){}}
+function fPnKey(){return 'ifml_fpn_'+((innerHeight<500||innerWidth<720)?'p':'d')}
+function fPnApply(){const el=$('#field');if(!el)return;const st=FIELD.pn||{};['m','q','s'].forEach(k=>el.classList.toggle(k+'min',!!st[k]));const t=$('#fStT');if(t)t.textContent=st.s?'▾':'▴';const mt=$('#fMap .t');if(mt)mt.dataset.ch=st.m?'▾':'▴';fPnQ()}
+function fPnQ(){const h=$('#fQuest h4');if(!h)return;const L=$('#fQL');let n=0,t=0;if(L)L.querySelectorAll('div').forEach(d=>{t++;if(/✓/.test(d.textContent))n++});h.innerHTML='SIDAK HARI INI'+(t?' <span class="mut" style="font-weight:400">'+n+'/'+t+'</span>':'')+' <span style="float:right">'+((FIELD.pn&&FIELD.pn.q)?'▾':'▴')+'</span>'}
+function fPnInit(){const ph=innerHeight<500||innerWidth<720;let st=null;try{st=JSON.parse(localStorage.getItem(fPnKey())||'null')}catch(e){}FIELD.pn=st||{m:ph?1:0,q:0,s:0};
+  const tog=k=>{FIELD.pn[k]=FIELD.pn[k]?0:1;try{localStorage.setItem(fPnKey(),JSON.stringify(FIELD.pn))}catch(e){}fPnApply()};
+  const b=(sel,k)=>{const e=$(sel);if(!e)return;e.addEventListener('click',ev=>{ev.stopPropagation();tog(k)});e.addEventListener('pointerdown',ev=>ev.stopPropagation())};
+  b('#fMap','m');b('#fQuest h4','q');b('#fStT','s');fPnApply()}
 function fHudTick(force){const s=siteOf(FIELD.sid);if(!s)return;const D=fDay(s);$('#fClock').textContent=`${dstr(day(),1)} · ${hm(mins())}${FIELD.tod?' · '+FIELD.tod:''}`;$('#fTopS').innerHTML=S.speed>0?`Waktu berjalan 1× · <span class="cy">komplain baru tetap masuk</span>`:'<span class="red">Waktu dijeda</span>';
   $('#fQ').textContent=Math.round(s.q);$('#fSat').textContent=satPct(s.sat);$('#fRel').textContent=Math.round(relOf(s.b).v);$('#fCash').textContent=jt(S.cash);
   const fx=FIELD.finds.length,fd=FIELD.finds.filter(f=>f.done).length+Object.keys(D.fixed).length-FIELD.finds.filter(f=>f.done).length;const seen=FIELD.finds.filter(f=>f.seen||f.done).length;
   const cm=FIELD.cmps.length,cmd=FIELD.cmps.filter(c=>c.done).length;
   $('#fQL').innerHTML=[[seen>=fx&&fx,`Temukan temuan <b class="gold">${seen}/${fx}</b> <span class="mut">(Sidak = Q)</span>`],[FIELD.finds.every(f=>f.done),`Bereskan temuan <b class="gold">${FIELD.finds.filter(f=>f.done).length}/${fx}</b>`],[!cm||cmd>=cm,`Komplain di site <b class="gold">${cmd}/${cm}</b>`],[D.pic,`Sapa ${esc(FIELD.pic.name)} (PIC)`],[Object.keys(D.talk).length>=Math.min(2,FIELD.npc.filter(n=>n.kind==='emp').length),`Apresiasi/coaching tim <b class="gold">${Object.keys(D.talk).length}</b>`],
     [!FIELD.gaps.length,FIELD.gaps.length?`<span class="red">Pos kosong: ${FIELD.gaps.map(g=>g.n+' '+ROLES[g.role].n).join(', ')}</span>`:'Semua pos terisi']].map(([ok,t])=>`<div>${ok?'<span class="grn">✓</span>':'<span class="mut">○</span>'} ${t}</div>`).join('');
-  {const gp_=$('#fGap');if(gp_){if(FIELD.gaps.length){gp_.style.display='block';gp_.innerHTML='⚠ <b>Pos kosong</b> · '+FIELD.gaps.map(g=>g.n+' '+ROLES[g.role].n).join(' · ')}else gp_.style.display='none'}}
+  try{fPnQ()}catch(e){}{const gp_=$('#fGap');if(gp_){if(FIELD.gaps.length){gp_.style.display='block';gp_.innerHTML='⚠ <b>Pos kosong</b> · '+FIELD.gaps.map(g=>g.n+' '+ROLES[g.role].n).join(' · ')}else gp_.style.display='none'}}
   const nd=fDecItems().length;$('#fDecN').textContent=nd||'';$('#fBS').classList.toggle('off',FIELD.cd.sidak>0);$('#fBT').classList.toggle('off',FIELD.cd.tim>0);
   ['fBS','fBT'].forEach((id,i)=>{const c=[FIELD.cd.sidak,FIELD.cd.tim][i];const el=$('#'+id);let cdv=el.querySelector('.cd');if(c>0){if(!cdv){cdv=document.createElement('div');cdv.className='cd';el.appendChild(cdv)}cdv.textContent=Math.ceil(c)}else if(cdv)cdv.remove()})}
 /* ---------- input ---------- */
@@ -8617,6 +8624,14 @@ function fQtSync(){const el=$('#field');if(!el)return;let b=$('#fQT');if(!b){con
 #field.fport.qopen #fTop{display:none}
 #field.fport #fBanner{top:calc(var(--fpt,96px) + 86px)}
 #field.fport #fAct{bottom:6px;max-height:60%}
+#fMap{cursor:pointer}#fMap .t::after{content:attr(data-ch);margin-left:8px;color:#a9b6d3}#fQuest h4{cursor:pointer}#fStT{display:none}
+#field.mmin #fMapC{display:none}#field.mmin #fMap .t{margin:0;max-width:150px}#field.mmin #fMap{padding:5px 8px}
+#field:not(.fsm).mmin #fQuest{top:50px}#field:not(.fsm).qmin #fQL{display:none}#field.qmin #fQuest h4{margin:0}
+#field.smin #fStats .st:not(:nth-child(1)):not(:nth-child(4)){display:none}#field.smin #fDecB{display:none}
+#field.fsm #fStT{display:block}
+#field.fport.mmin #fMap .t{display:block;max-width:74px;font-size:11px}#field.fport.mmin #fQT{left:104px}#field.fport.mmin.qopen #fQuest{left:100px}
+#field.fland.mmin #fQT{top:calc(10px + 40px*var(--kt))}#field.fland.mmin.qopen #fQuest{top:calc(14px + 76px*var(--kt))}
+#field.fport.smin{--fpt:52px}
 `;document.head.appendChild(st)})();
 /* ============================ v72: PUSAT MASALAH + PORTOFOLIO SITE PER KOTA + LEGENDA GEDUNG + LIHAT SELURUH KOTA ============================ */
 function probList(){if(!S)return [];const P=[];const d=day();const act=S.sites.filter(s=>(s.status==='aktif'||s.status==='mobilisasi')&&mgMine(s));
