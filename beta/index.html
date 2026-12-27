@@ -6850,7 +6850,7 @@ function kvInput(el){const wpp=()=>{const h=$('#map3d');return 2*KV.cur.dist*Mat
 let KVO=null;
 function kvSampleAt(C,f){const P=C.P,n=P.length-1;const u=clamp(f,0,1)*n,i=Math.min(n-1,Math.floor(u)),r=u-i;const a=P[i],b=P[i+1];return [a[0]+(b[0]-a[0])*r,a[1]+(b[1]-a[1])*r,Math.atan2(b[1]-a[1],b[0]-a[0])]}
 function kvRender(dt){if(!KV.sc)return;if(!KVO)KVO=new THREE.Object3D();const c=KV.cur,t=KV.to;t.tx=clamp(t.tx,-700,700);t.tz=clamp(t.tz,-700,700);if(!kvIntroCam(c,t))['tx','tz','dist','yaw'].forEach(q=>c[q]+=(t[q]-c[q])*Math.min(1,dt*7));
-  const host=$('#map3d');const w=host.clientWidth,h=host.clientHeight;const cam=KV.cam;cam.aspect=w/Math.max(1,h);cam.updateProjectionMatrix();const pt=clamp(.55+c.dist/2400+((KT2[KV.cid]||{}).pit||0)+(KV.wPit||0),.3,1.15);
+  const host=$('#map3d');const w=host.clientWidth,h=host.clientHeight;const cam=KV.cam;cam.aspect=w/Math.max(1,h);cam.updateProjectionMatrix();const pt=clamp(.55+c.dist/2400+((KT2[KV.cid]||{}).pit||0)+(KV.wPit||0),(window.KW&&KW.on?.04:.3),1.15);
   cam.position.set(c.tx+Math.sin(c.yaw)*c.dist*Math.cos(pt),c.dist*Math.sin(pt)+(KV.wY||0),c.tz+Math.cos(c.yaw)*c.dist*Math.cos(pt));cam.lookAt(c.tx,(KV.wY||0)+(KV.wLook||0),c.tz);
   // siang/malam & cuaca mengikuti jam game
   const hr=S?(S.t%1440)/60:12;const day_=clamp(Math.sin((hr-6)/12*Math.PI),0,1);const nf=1-clamp(day_*3,0,1);const th=KT[KV.cid]||{};const wet=!!(S&&S.weather&&S.weather.rain)||(th.dec||[]).includes('hujan')&&hr>=14&&hr<18||!!(KV.evViz&&KV.evViz.has('rain'));
@@ -9300,7 +9300,7 @@ function ambient(){
 }
 function hook(){
  try{const t0=window.toast;if(typeof t0==='function'&&!t0.__m){const f=function(x){try{sfxFor(x)}catch(e){}return t0.apply(this,arguments)};f.__m=1;window.toast=f}}catch(e){}
- try{const a0=window.fAnim;if(typeof a0==='function'&&!a0.__m){const f=function(h,moving,dt,work){const u=h&&h.userData,p0=u?u.ph:0;const r=a0.apply(this,arguments);try{if(moving&&u&&typeof FIELD!=='undefined'&&FIELD.on&&h===FIELD.P&&Math.floor(u.ph/Math.PI)!==Math.floor(p0/Math.PI))stepSfx(h)}catch(e){}return r};f.__m=1;window.fAnim=f}}catch(e){}
+ try{const a0=window.fAnim;if(typeof a0==='function'&&!a0.__m){const f=function(h,moving,dt,work){const u=h&&h.userData,p0=u?u.ph:0;const r=a0.apply(this,arguments);try{if(moving&&u&&Math.floor(u.ph/Math.PI)!==Math.floor(p0/Math.PI)){if(typeof FIELD!=='undefined'&&FIELD.on&&h===FIELD.P)stepSfx(h);else if(window.KW&&KW.on&&!KW.paused&&h===KW.hero)sfx('stepO')}}catch(e){}return r};f.__m=1;window.fAnim=f}}catch(e){}
  try{const m0=window.mail;if(typeof m0==='function'&&!m0.__m){const f=function(a,b){try{const t=String(a||'')+' '+String(b||'');if(RE_BAD.test(t))sfx('bad');else if(RE_WIN.test(t))sfx('win');else sfx('mail')}catch(e){}return m0.apply(this,arguments)};f.__m=1;window.mail=f}}catch(e){}
 }
 document.addEventListener('click',e=>{
@@ -9475,7 +9475,7 @@ function ui(){
   mapSize();
   const el=document.getElementById('kv');let st=null;
   el.addEventListener('pointerdown',e=>{if(!W.on||W.paused)return;if(e.target.closest('#kwUI,.jwt,.kvctl,.kvc,.jwc'))return;try{el.setPointerCapture(e.pointerId)}catch(_){}st={id:e.pointerId,x:e.clientX,y:e.clientY,m:0,t:performance.now()}});
-  el.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;st.x=e.clientX;st.y=e.clientY;st.m+=Math.abs(dx)+Math.abs(dy);if(st.m>8){KV.to.yaw-=dx*.006;KV.cur.yaw=KV.to.yaw;KV.wPit=clampv((KV.wPit||0)+dy*.0025,-.1,.6)}});
+  el.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;st.x=e.clientX;st.y=e.clientY;st.m+=Math.abs(dx)+Math.abs(dy);if(st.m>8){KV.to.yaw-=dx*.006;KV.cur.yaw=KV.to.yaw;KV.wPit=clampv((KV.wPit||0)+dy*.0025,-.55,.6)}});
   const up=e=>{if(!st||e.pointerId!==st.id)return;const tap=st.m<8&&performance.now()-st.t<450;st=null;if(tap)tapGo(e.clientX,e.clientY)};
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',()=>{st=null});
   W.ui=u}
