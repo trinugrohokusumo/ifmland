@@ -9417,8 +9417,11 @@ body.kwOn #kvCard,body.kwOn [data-kv="intro"],body.kwOn .kvctl{display:none!impo
 `;document.head.appendChild(css);
 
 const doorOf=b=>{const c=H.cl&&H.cl[b.id];if(!c)return null;const d=clientDims(b);const f=H===JK?.5:.6;return {id:b.id,b,x:c.x,z:c.z+d[2]*f+1.4,cx:c.x,cz:c.z,hx:d[0]*f+1.2,hz:d[2]*f+1.2,w:d[0]*2*f,dp:d[2]*2*f}};
+const _wo=new THREE.Vector3(),_wd=new THREE.Vector3(0,-1,0);let WRC=null;
+function inWater(x,z){if(!W.water||!W.water.length)return false;let hit=false;for(const b of W.wbb)if(x>b.min.x&&x<b.max.x&&z>b.min.z&&z<b.max.z){hit=true;break}if(!hit)return false;
+  if(!WRC){WRC=new THREE.Raycaster();WRC.far=12}_wo.set(x,5,z);WRC.set(_wo,_wd);const hs=WRC.intersectObjects(W.water.concat(RD),false);for(const h of hs){if(h.point.y>3.5)continue;return W.water.indexOf(h.object)>=0}return false}
 function blocked(x,z){
-  if(H===JK){if(Math.abs(x)>520||z>335||z<-330)return true}else if(Math.abs(x)>690||Math.abs(z)>690)return true;
+  if(H===JK){if(Math.abs(x)>520||z>335||z<-330)return true;if(inWater(x,z))return true}else if(Math.abs(x)>690||Math.abs(z)>690)return true;
   try{if(H.inSea&&H.inSea(x,z)&&!W.doors.some(d=>Math.hypot(d.x-x,d.z+2-z)<14))return true}catch(e){}
   for(const d of W.doors)if(Math.abs(x-d.cx)<d.hx&&Math.abs(z-d.cz)<d.hz)return true;
   const a=W.gx&&W.gx.get(Math.floor(x/24)+','+Math.floor(z/24));
@@ -9428,7 +9431,8 @@ W.blocked=blocked;
 function freeSpot(x,z){if(!blocked(x,z))return [x,z];for(let r=2;r<80;r+=2)for(let a=0;a<12;a++){const nx=x+Math.cos(a*.52)*r,nz=z+Math.sin(a*.52)*r;if(!blocked(nx,nz))return [nx,nz]}return [x,z]}
 // tinggi tanah dari mesh yang tergambar + jalan/trotoar yang menempel di atasnya
 let GM=null,RD=[],RC=null;
-function findG(){GM=null;RD=[];try{H.sc.traverse(o=>{if(!o.isMesh||!o.geometry)return;const p=o.geometry.parameters;if(!GM&&p&&p.widthSegments>=60&&p.width>=2500)GM=o;else if(!o.isInstancedMesh&&o.geometry.type==='BufferGeometry'&&o.visible){const g=o.geometry,t=g.index?g.index.count/3:g.attributes.position.count/3;if(t>=60)RD.push(o)}})}catch(e){}RC=new THREE.Raycaster();RC.far=14}
+function findG(){GM=null;RD=[];W.water=[];W.wbb=[];try{H.sc.traverse(o=>{if(!o.isMesh||!o.geometry)return;const p=o.geometry.parameters;if(!GM&&p&&p.widthSegments>=60&&p.width>=2500)GM=o;else if(H===JK&&G.riverMat&&o.material===G.riverMat){o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);bb.expandByScalar(2);W.water.push(o);W.wbb.push(bb)}
+    else if(!o.isInstancedMesh&&o.geometry.type==='BufferGeometry'&&o.visible){const g=o.geometry,t=g.index?g.index.count/3:g.attributes.position.count/3;if(t>=60)RD.push(o)}})}catch(e){}RC=new THREE.Raycaster();RC.far=14}
 const hh=(x,z)=>{if(GM){const P=GM.geometry.parameters,S=P.width,n=P.widthSegments,g1=n+1,seg=S/n,pa=GM.geometry.attributes.position.array;let fx=(x+S/2)/seg,fz=(z+S/2)/seg;let ix=Math.floor(fx),iz=Math.floor(fz);if(ix<0||iz<0||ix>=n||iz>=n)return H.hY?H.hY(x,z):0;fx-=ix;fz-=iz;const V=(i,j)=>pa[(i+g1*j)*3+1];const ha=V(ix,iz),hb=V(ix,iz+1),hc=V(ix+1,iz+1),hd=V(ix+1,iz);const y=fx+fz<=1?ha+(hd-ha)*fx+(hb-ha)*fz:hc+(hb-hc)*(1-fx)+(hd-hc)*(1-fz);return y+GM.position.y}return H.hY?H.hY(x,z):0};
 const _o=new THREE.Vector3(),_d=new THREE.Vector3(0,-1,0);
 function gy(x,z){const b=hh(x,z);if(RD.length){_o.set(x,b+8,z);RC.set(_o,_d);const hs=RC.intersectObjects(RD,false);for(const h of hs)if(h.point.y>b-.3&&h.point.y<b+3.2)return h.point.y}return b}
