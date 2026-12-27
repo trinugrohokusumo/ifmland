@@ -9427,7 +9427,7 @@ function blocked(x,z){
   const a=W.gx&&W.gx.get(Math.floor(x/24)+','+Math.floor(z/24));
   if(a)for(const q of a){const dx=x-q.cx,dz=z-q.cz;const lx=q.c*dx-q.s*dz,lz=q.s*dx+q.c*dz;if(Math.abs(lx)<q.hx+.9&&Math.abs(lz)<q.hz+.9)return true}
   return false}
-W.blocked=blocked;
+W.blocked=blocked;W.gy=(x,z)=>gy(x,z);
 function freeSpot(x,z){if(!blocked(x,z))return [x,z];for(let r=2;r<80;r+=2)for(let a=0;a<12;a++){const nx=x+Math.cos(a*.52)*r,nz=z+Math.sin(a*.52)*r;if(!blocked(nx,nz))return [nx,nz]}return [x,z]}
 // tinggi tanah dari mesh yang tergambar + jalan/trotoar yang menempel di atasnya
 let GM=null,RD=[],RC=null;
@@ -9435,19 +9435,23 @@ function findG(){GM=null;RD=[];W.water=[];W.wbb=[];try{H.sc.traverse(o=>{if(!o.i
     else if(!o.isInstancedMesh&&o.geometry.type==='BufferGeometry'&&o.visible){const g=o.geometry,t=g.index?g.index.count/3:g.attributes.position.count/3;if(t>=60)RD.push(o)}})}catch(e){}RC=new THREE.Raycaster();RC.far=14}
 const hh=(x,z)=>{if(GM){const P=GM.geometry.parameters,S=P.width,n=P.widthSegments,g1=n+1,seg=S/n,pa=GM.geometry.attributes.position.array;let fx=(x+S/2)/seg,fz=(z+S/2)/seg;let ix=Math.floor(fx),iz=Math.floor(fz);if(ix<0||iz<0||ix>=n||iz>=n)return H.hY?H.hY(x,z):0;fx-=ix;fz-=iz;const V=(i,j)=>pa[(i+g1*j)*3+1];const ha=V(ix,iz),hb=V(ix,iz+1),hc=V(ix+1,iz+1),hd=V(ix+1,iz);const y=fx+fz<=1?ha+(hd-ha)*fx+(hb-ha)*fz:hc+(hb-hc)*(1-fx)+(hd-hc)*(1-fz);return y+GM.position.y}return H.hY?H.hY(x,z):0};
 const _o=new THREE.Vector3(),_d=new THREE.Vector3(0,-1,0);
-function gy(x,z){const b=hh(x,z);if(RD.length){_o.set(x,b+8,z);RC.set(_o,_d);const hs=RC.intersectObjects(RD,false);for(const h of hs)if(h.point.y>b-.3&&h.point.y<b+3.2)return h.point.y}return b}
+function slabTop(x,z){const a=W.sg&&W.sg.get(Math.floor(x/24)+','+Math.floor(z/24));if(!a)return -9;let m=-9;for(const q of a){if(q.top<=m)continue;const dx=x-q.cx,dz=z-q.cz;const lx=q.c*dx-q.s*dz,lz=q.s*dx+q.c*dz;if(Math.abs(lx)<=q.hx&&Math.abs(lz)<=q.hz)m=q.top}return m}
+function gy(x,z){let b=hh(x,z);if(H===JK){const st=slabTop(x,z);if(st>b)b=st}if(RD.length){_o.set(x,b+8,z);RC.set(_o,_d);const hs=RC.intersectObjects(RD,false);for(const h of hs)if(h.point.y>b-.3&&h.point.y<b+(H===JK?1.5:3.2))return h.point.y}return b}
 
 function build(){
   const T=THREE;W.sc=H.sc;findG();
   if(H===JK){JK.cl={};BUILDINGS.forEach(b=>{JK.cl[b.id]={x:TX(b.x),z:TZ(b.y)}});W.doors=BUILDINGS.map(doorOf).filter(Boolean)}else W.doors=XB.filter(b=>b.city===H.cid).map(doorOf).filter(Boolean);
   // penghalang nyata: kotak bangunan/rumah dibaca dari mesh yang tergambar (instansi & mesh biasa)
-  W.gx=new Map();W.nbox=0;
+  W.gx=new Map();W.nbox=0;W.sg=new Map();W.nslab=0;
   {const E=new T.Matrix4(),M=new T.Matrix4(),P=new T.Vector3(),Q=new T.Quaternion(),Sc=new T.Vector3(),Eu=new T.Euler();H.sc.updateMatrixWorld(true);
-   const addBox=mat=>{mat.decompose(P,Q,Sc);const sx=Math.abs(Sc.x)*W._gw,sy=Math.abs(Sc.y)*W._gh,sz=Math.abs(Sc.z)*W._gd;if(sy<3.5||sx*sz<6||sx>400||sz>400)return;
-     Eu.setFromQuaternion(Q,'YXZ');if(Math.abs(Eu.x)>.05||Math.abs(Eu.z)>.05)return;if(P.y-sy/2>hh(P.x,P.z)+5)return;
+   const addBox=mat=>{mat.decompose(P,Q,Sc);const sx=Math.abs(Sc.x)*W._gw,sy=Math.abs(Sc.y)*W._gh,sz=Math.abs(Sc.z)*W._gd;
+     if(H===JK){const top=P.y+Math.abs(Sc.y)*W._gy1;if(top>.3&&top<=1.35&&sy<1.8&&sx*sz>=12&&sx<400&&sz<400){Eu.setFromQuaternion(Q,'YXZ');if(Math.abs(Eu.x)<.05&&Math.abs(Eu.z)<.05){const th=Eu.y,q={cx:P.x,cz:P.z,hx:sx/2,hz:sz/2,c:Math.cos(th),s:Math.sin(th),top};const r=Math.hypot(q.hx,q.hz);
+       for(let i=Math.floor((q.cx-r)/24);i<=Math.floor((q.cx+r)/24);i++)for(let j=Math.floor((q.cz-r)/24);j<=Math.floor((q.cz+r)/24);j++){const k=i+','+j;let a=W.sg.get(k);if(!a)W.sg.set(k,a=[]);a.push(q)}W.nslab++}}}
+     if(sy<3.5||sx*sz<6||sx>400||sz>400)return;
+     Eu.setFromQuaternion(Q,'YXZ');if(Math.abs(Eu.x)>.05||Math.abs(Eu.z)>.05)return;if(P.y+Math.abs(Sc.y)*W._gy0>hh(P.x,P.z)+5)return;
      const th=Eu.y,q={cx:P.x,cz:P.z,hx:sx/2,hz:sz/2,c:Math.cos(th),s:Math.sin(th)};const r=Math.hypot(q.hx,q.hz);
      for(let i=Math.floor((q.cx-r)/24);i<=Math.floor((q.cx+r)/24);i++)for(let j=Math.floor((q.cz-r)/24);j<=Math.floor((q.cz+r)/24);j++){const k=i+','+j;let a=W.gx.get(k);if(!a)W.gx.set(k,a=[]);a.push(q)}W.nbox++};
-   H.sc.traverse(m=>{if(!m.isMesh||!m.visible||!m.geometry||m.geometry.type!=='BoxGeometry')return;const gp=m.geometry.parameters||{};W._gw=gp.width||1;W._gh=gp.height||1;W._gd=gp.depth||1;
+   H.sc.traverse(m=>{if(!m.isMesh||!m.visible||!m.geometry||m.geometry.type!=='BoxGeometry')return;const gp=m.geometry.parameters||{};W._gw=gp.width||1;W._gh=gp.height||1;W._gd=gp.depth||1;{const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();W._gy1=g.boundingBox.max.y;W._gy0=g.boundingBox.min.y}
      if(m.isInstancedMesh){for(let i=0;i<m.count;i++){m.getMatrixAt(i,E);M.multiplyMatrices(m.matrixWorld,E);addBox(M)}}else addBox(m.matrixWorld)})}
   // bersihkan di depan pintu klien
   W.doors.forEach(d=>{for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const k=(Math.floor(d.x/24)+i)+','+(Math.floor((d.z+2)/24)+j);const a=W.gx.get(k);if(a)W.gx.set(k,a.filter(q=>{const dx=d.x-q.cx,dz=d.z+2-q.cz;const lx=q.c*dx-q.s*dz,lz=q.s*dx+q.c*dz;return !(Math.abs(lx)<q.hx+7&&Math.abs(lz)<q.hz+7)}))}});
