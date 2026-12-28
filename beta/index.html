@@ -9400,10 +9400,11 @@ AV.pick=o=>{const f=!!(o.long||o.hijab),r=o.role,h=!!o.hijab,rnd=l=>l[Math.floor
   if(o.tie||o.top===0x3a3550)return f?(h?'hijab':'manajer'):'pic';
   if(o.helm)return'teknisi';
   return f?(h?'hijab':rnd(['ibu','gadis','manajer'])):rnd(['putih','kaus','biru','pemuda'])};
-AV.attach=(g,o)=>{const kids=g.children.slice(),n=AV.pick(o),sh=!o.lite;AV.get(n).then(s=>{const a=AV.make(s,n,['idle','walk','run','work','note'],AV.K/(g.scale.x||1));a.n=n;kids.forEach(c=>{c.visible=false});
+AV.attach=(g,o)=>{const kids=g.children.slice(),n=AV.pick(o),sh=!o.lite,old=v=>kids.forEach(c=>{c.visible=v});old(false);const tm=setTimeout(()=>{if(!g.userData.av)old(true)},20000);AV.get(n).then(s=>{const a=AV.make(s,n,['idle','walk','run','work','note'],AV.K/(g.scale.x||1));a.n=n;clearTimeout(tm);old(false);
     if(sh)a.o.traverse(m=>{if(m.isMesh)m.castShadow=true});
     if(o.mop){const M=new T.Group(),st=new T.Mesh(new T.CylinderGeometry(.022,.022,1.35,7),new T.MeshStandardMaterial({color:0xd9a520,roughness:.5})),hd=new T.Mesh(new T.BoxGeometry(.42,.06,.16),new T.MeshStandardMaterial({color:0x2f6fc0,roughness:.95}));st.position.y=.7;hd.position.y=.04;M.add(st,hd);M.position.set(.3,0,.32);M.rotation.z=-.08;a.o.add(M)}
-    g.add(a.o);g.userData.av=a}).catch(e=>console.warn('avatar',n,e&&e.message))};
+    g.add(a.o);g.userData.av=a}).catch(e=>{clearTimeout(tm);old(true);console.warn('avatar',n,e&&e.message)})};
+AV.all=AV.men.concat(AV.women,['hero','taman','pic']);AV.loadAll=()=>Promise.all(AV.all.map(n=>AV.get(n))).then(()=>{AV.ready=1});
 const h0=window.fHero;if(typeof h0==='function'&&!h0.__av){const f=function(o){const g=h0.apply(this,arguments);try{AV.attach(g,o||{})}catch(e){}return g};f.__av=1;window.fHero=f}
 const KM={mop:'work',wipe:'work',pick:'work',inspect:'work',hoe:'work',clip:'note',type:'note',carry:'note'};
 const a0=window.fAnim;if(typeof a0==='function'&&!a0.__av){const f=function(h,moving,dt,work,kind){const r=a0.apply(this,arguments);const u=h&&h.userData,a=u&&u.av;if(a&&dt>0&&!(window.KW&&KW.real&&KW.real.on&&h===KW.hero&&KW.real.heroOwn)){try{dt=Math.min(dt,.1);
@@ -9415,7 +9416,7 @@ AV.clearPool=()=>{AV.pool.forEach(e=>{if(e.a)AV.free(e.a)});AV.pool.clear();AV.p
 AV.crowd=(list,scene,dt)=>{if(AV.poolSc!==scene){AV.clearPool();AV.poolSc=scene}const mob=document.body.classList.contains('mob'),max=mob?8:16;
   list.forEach(q=>q.d=Math.hypot(q.x-KW.x,q.z-KW.z)-(AV.pool.has(q.id)?6:0));list.sort((a,b)=>a.d-b.d);const keep=new Set();let made=0;
   for(let i=0;i<list.length&&keep.size<max;i++){const q=list[i];if(q.d>75)break;keep.add(q.id);let e=AV.pool.get(q.id);
-    if(!e){if(made++>1){keep.delete(q.id);continue}e={a:null,x:q.x,z:q.z};AV.pool.set(q.id,e);AV.get(q.k).then(s=>{if(AV.pool.get(q.id)!==e)return;e.a=AV.make(s,q.k,['idle','walk'],q.s);scene.add(e.a.o)}).catch(()=>{})}
+    if(!e){if(made++>1){keep.delete(q.id);if(AV.ready)q.hide();continue}e={a:null,x:q.x,z:q.z};AV.pool.set(q.id,e);AV.get(q.k).then(s=>{if(AV.pool.get(q.id)!==e)return;e.a=AV.make(s,q.k,['idle','walk'],q.s);scene.add(e.a.o)}).catch(()=>{})}
     if(e.a){const v=dt>0?Math.hypot(q.x-e.x,q.z-e.z)/dt/q.s:0;e.x=q.x;e.z=q.z;e.a.o.position.set(q.x,q.y,q.z);e.a.o.rotation.y=q.yaw;if(dt>0)AV.step(e.a,v>6?0:v,Math.min(dt,.1));q.hide()}}
   AV.pool.forEach((e,id)=>{if(!keep.has(id)){if(e.a)AV.free(e.a);AV.pool.delete(id)}})};
 const M=new T.Matrix4(),Z=new T.Matrix4().makeScale(1e-4,1e-4,1e-4);let last=0;
@@ -10111,12 +10112,13 @@ R.frame=function(dt){
   if(R.mGl){R.mGl.envMapIntensity=1.3*day;R.mGl.emissiveIntensity=night*.55}
   if(R.mSg)R.mSg.emissiveIntensity=night*.85;if(R.mAw)R.mAw.envMapIntensity=.3*day;
   /* jaga FPS: kalau jauh lebih lambat dari sebelum dinyalakan, matikan otomatis */
-  R.frames++;if(dt>0&&dt<1){R.fdt.push(dt);if(R.fdt.length===150){const avg=R.fdt.reduce((a,b)=>a+b,0)/150;if(avg>.045&&R.base&&avg>R.base*1.6){R.off();try{toast('Grafis Realistis dimatikan otomatis: perangkat terasa berat')}catch(e){}}}}
+  R.frames++;if(dt>0&&dt<1){R.fdt.push(dt);if(R.fdt.length===150){const avg=R.fdt.reduce((a,b)=>a+b,0)/150;if(R.base?avg>.045&&avg>R.base*1.6:avg>.06){R.off();try{toast('Grafis Realistis dimatikan otomatis: perangkat terasa berat')}catch(e){}}}}
 };
 /* berhenti jalan => kembali ke grafis biasa */
 const _stop=window.kwStop;window.kwStop=function(){try{R.off(true)}catch(e){}return _stop.apply(this,arguments)};
 /* mulai jalan => pulihkan pilihan terakhir */
-const _st=window.kwStartJK;window.kwStartJK=function(){const r=_st.apply(this,arguments);try{if(localStorage.getItem('ifm_real')==='1')setTimeout(()=>{if(W.on&&W.jk)R.on_()},700)}catch(e){}return r};
+R.want=()=>{let v=null;try{v=localStorage.getItem('ifm_real')}catch(e){}return v==null?!document.body.classList.contains('mob')&&!(typeof PERF!=='undefined'&&PERF.eco):v==='1'};R.preload=worldLoad;
+const _st=window.kwStartJK;window.kwStartJK=function(){const r=_st.apply(this,arguments);try{if(R.want()&&W.on&&W.jk)R.on_()}catch(e){}return r};
 })();
 </script>
 <script>/* FRSTART */
@@ -10137,7 +10139,7 @@ function parts(root,name){const o=root.getObjectByName(name);if(!o)return null;c
     const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('uv',new T.BufferAttribute(V,2));g.setIndex(s.index);const mt=m.material.clone();if(mt.map)mt.map.anisotropy=4;mt.envMapIntensity=.6;out.push({geo:g,mat:mt})});return out}
 function reg(k,root){root.children.forEach(o=>{const n=o.name;if(!n||PT[n])return;const p=parts(root,n);if(!p||!p.length)return;const b=new T.Box3();p.forEach(q=>{q.geo.computeBoundingBox();b.union(q.geo.boundingBox)});p.sz=[b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z];p.c=[(b.max.x+b.min.x)/2,(b.max.z+b.min.z)/2];PT[n]=p;
     if(k==='tr')p.forEach(q=>{const lf=/leaf/.test(q.mat.name);q.mat.envMapIntensity=.35;q.mat.transparent=false;if(lf){const a=q.geo.attributes.position.array,z=q.geo.attributes.normal.array;for(let i=0;i<a.length;i+=3){const x=a[i],y=(a[i+1]-6.2)*.8+1.6,d=a[i+2],l=Math.hypot(x,y,d)||1;z[i]=x/l;z[i+1]=y/l;z[i+2]=d/l}q.mat.color.set(n==='treeA'?0x748552:0x7c8c60);q.mat.alphaTest=.42;q.mat.side=T.DoubleSide;q.mat.emissive.set(0x4b5a30);q.mat.emissiveMap=q.mat.map;q.mat.emissiveIntensity=.7;q.mat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n#ifdef DOUBLE_SIDED\nnormal*=(gl_FrontFacing?1.:-1.);\n#endif')};q.mat.customProgramCacheKey=()=>'frleaf'}})})}
-FR.load=async b=>{const L=need(b);await Promise.all(L.map(async k=>{const r=await pack(k);if(!r.userData.reg){r.userData.reg=1;reg(k,r)}}));(FR.ready=FR.ready||{})[b.type]=1};
+FR.load=async(b,tick)=>{const L=need(b),n=L.length+AV.all.length;let i=0;const t=()=>{i++;if(tick)tick(i/n)};await Promise.all(L.map(async k=>{const r=await pack(k);if(!r.userData.reg){r.userData.reg=1;reg(k,r)}t()}).concat(AV.all.map(a=>AV.get(a).then(t))));AV.ready=1;(FR.ready=FR.ready||{})[b.type]=1};
 /* ---------- penempatan: instans per model ---------- */
 let PL,AOB,LAMP,STAT;
 function put(n,x,z,ry,o){o=o||{};const p=PT[n];if(!p)return;ry=ry||0;const s=U*(o.s||1);(PL[n]=PL[n]||[]).push([x,o.y||0,z,ry,s,o.c,o.sv]);const c=Math.abs(Math.cos(ry)),d=Math.abs(Math.sin(ry)),w=(p.sz[0]*c+p.sz[2]*d)*s,h=(p.sz[0]*d+p.sz[2]*c)*s,k=o.pad==null?.9:o.pad;
@@ -10433,7 +10435,15 @@ window.fHud=function(s){h0.apply(this,arguments);const el=$('#field');el.classLi
 window.fZ=v=>FIELD.fr?cl(v,3,42):cl(v,10,42);
 window.fieldTeardown=function(){const was=FIELD.fr,gl=FIELD.r;const r=t0.apply(this,arguments);try{if(gl&&gl.forceContextLoss)gl.forceContextLoss()}catch(e){}if(was){FIELD.fr=false;FR.on=false;AV.K=1.78;FIELD.bz=17;FR.rt=null;UNI.uRef.value=null}return r};
 window.fieldEnter=function(sid,tr){const s=siteOf(sid);if(!fieldOk(s)||!T||!FR.want()||FR.bad)return e0.apply(this,arguments);const b=bById(s.b),go=()=>{FR.go=true;try{return e0.call(window,sid,tr)}finally{FR.go=false}};if(FR.ready&&FR.ready[b.type])return go();if(FR.wait)return;css();
-  const w=FR.wait=document.createElement('div');w.id='frWait';w.innerHTML=`<i></i><div>Menyiapkan ${esc(b.n)}…</div>`;document.body.appendChild(w);const done=ok=>{if(!FR.wait)return;FR.wait.remove();FR.wait=null;clearTimeout(tm);if(ok)go();else e0.call(window,sid,tr)};const tm=setTimeout(()=>done(false),45000);FR.load(b).then(()=>done(true)).catch(e=>{console.warn('aset lapangan',e);done(false)})};
+  hold(`Menyiapkan ${esc(b.n)}…`,t=>FR.load(b,t),90000,ok=>{ok?go():e0.call(window,sid,tr)})};
+/* layar tunggu: dipakai hanya bila aset belum ada, supaya bentuk lama tidak sempat terlihat */
+function hold(text,job,ms,done){if(FR.wait)return;css();const w=FR.wait=document.createElement('div');w.id='frWait';w.innerHTML=`<i></i><div>${text}</div><div id="frPc" style="font-size:12px;opacity:.7;font-weight:600">&nbsp;</div>`;document.body.appendChild(w);let over=false;const end=ok=>{if(over)return;over=true;clearTimeout(tm);try{done(ok)}catch(e){console.warn(e)}/* angkat layar setelah beberapa frame tergambar */let k=0;const f=()=>{if(++k<4)return requestAnimationFrame(f);w.remove();FR.wait=null};requestAnimationFrame(f)};const tm=setTimeout(()=>end(false),ms);
+  job(p=>{const e=w.querySelector('#frPc');if(e)e.textContent=Math.round(p*100)+'%'}).then(()=>end(true)).catch(e=>{console.warn('aset',e);end(false)})}
+/* Jalan Kota: tunggu avatar (dan dunia realistis) siap dulu */
+const jkReal=()=>window.KW&&KW.real&&KW.real.want&&KW.real.want();
+['kwStart','kwStartJK'].forEach(k=>{const f=window[k];if(typeof f!=='function')return;window[k]=function(){const a=arguments,me=this,re=k==='kwStartJK'&&jkReal();if(AV.ready&&(!re||KW.real.WD.ok))return f.apply(me,a);hold('Menyiapkan Jalan Kota…',t=>{let i=0;const n=AV.all.length+(re?1:0),u=()=>t(++i/n);return Promise.all(AV.all.map(x=>AV.get(x).then(u)).concat(re?[KW.real.preload().then(u)]:[])).then(()=>{AV.ready=1})},60000,()=>f.apply(me,a))}});
+/* unduh diam-diam setelah permainan berjalan */
+(function pre(){const c=navigator.connection||{};if(c.saveData||location.protocol==='file:')return;const nap=t=>new Promise(r=>setTimeout(r,t));(async()=>{while(typeof S==='undefined'||!S)await nap(1500);await nap(3500);try{for(const n of AV.all){await AV.get(n);await nap(60)}AV.ready=1;if(document.body.classList.contains('mob'))return;for(const k of['umum','tr','veh']){const r=await pack(k);if(!r.userData.reg){r.userData.reg=1;reg(k,r)}await nap(200)}if(jkReal())await KW.real.preload()}catch(e){console.warn('pramuat',e&&e.message)}})()})();
 })();
 
 /* FREND */</script>
