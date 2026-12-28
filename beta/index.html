@@ -9685,6 +9685,15 @@ function paverCanvas(){const c=cv(512,512),g=c.getContext('2d'),r=rnd(21);const 
       if(h)g.fillRect(x+1,y+k*16+1,S-2,14);else g.fillRect(x+k*16+1,y+1,14,S-2);
       g.fillStyle=`rgba(${r()<.5?0:255},${r()<.5?0:255},${r()<.5?0:255},${.02+r()*.04})`;if(h)g.fillRect(x+1,y+k*16+1,S-2,14);else g.fillRect(x+k*16+1,y+1,14,S-2)}}
   return c}
+/* peta normal+roughness (RG=normal XZ, B=faktor roughness), diturunkan dari kanvas warna */
+function packNR(src,mode,k){const N=src.width,g=src.getContext('2d'),d=g.getImageData(0,0,N,N).data;let h=new Float32Array(N*N);
+  for(let i=0;i<N*N;i++){const l=(.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2])/255;h[i]=mode==='p'?clamp((l-.37)/.24,0,1):l}
+  if(mode==='p'){for(let pass=0;pass<2;pass++){const o=new Float32Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){let s=0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)s+=h[((y+a+N)%N)*N+(x+b+N)%N];o[y*N+x]=s/9}h=o}}
+  const c=cv(N,N),cg=c.getContext('2d'),im=cg.createImageData(N,N),o=im.data;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,hx=h[y*N+(x+1)%N]-h[y*N+(x-1+N)%N],hy=h[((y+1)%N)*N+x]-h[((y-1+N)%N)*N+x];
+    o[i*4]=clamp(128+(-hx*k)*127,0,255);o[i*4+1]=clamp(128+(hy*k)*127,0,255);
+    const rough=mode==='p'?clamp(.35+(1-h[i])*.65,0,1):clamp(1-h[i]*.55,0,1);o[i*4+2]=rough*255;o[i*4+3]=255}
+  cg.putImageData(im,0,0);return c}
 function stripeAtlas(){const c=cv(512,128),g=c.getContext('2d');const sets=[['#c8322d','#f4efe6'],['#1f7a4d','#f4efe6'],['#2457a6','#f4efe6'],['#e08a1e','#f4efe6']];
   sets.forEach((s,i)=>{for(let k=0;k<8;k++){g.fillStyle=s[k%2];g.fillRect(i*128+k*16,0,16,128)}});return c}
 const NAMES=['APOTEK SEHAT','TOKO MAJU','WARUNG BU TINI','KOPI DUA SHIFT','BUKU SEKAR','LAUNDRY KILAT','BENGKEL JAYA','MINIMARKET 24','FOTO COPY','SALON CANTIK','SERVICE HP','BAKSO PAK DEDE','TOKO KUE RASA','PERCETAKAN CEPAT','APOTEK KELUARGA','NASI GORENG 99'];
@@ -9700,22 +9709,40 @@ function makeEnv(){try{const sc=new T.Scene();const g=new T.SphereGeometry(40,32
   const pm=new T.PMREMGenerator(G.r);const rt=pm.fromScene(sc,.02);pm.dispose();return rt}catch(e){console.warn('env',e);return null}}
 
 /* ---------- material dunia-XZ (jalan & paving tak punya UV) ---------- */
-function worldTex(mat,t,scale,gamma){mat.onBeforeCompile=sh=>{sh.uniforms.uWT={value:t};sh.uniforms.uWS={value:1/scale};
+function worldTex(mat,t,scale,gamma,nt,ns){mat.onBeforeCompile=sh=>{sh.uniforms.uWT={value:t};sh.uniforms.uWS={value:1/scale};if(nt){sh.uniforms.uWN={value:nt};sh.uniforms.uNS={value:ns||1}}
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvec4 wp4=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nwp4=instanceMatrix*wp4;\n#endif\nvWP=(modelMatrix*wp4).xyz;');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;uniform sampler2D uWT;uniform float uWS;').replace('#include <map_fragment>','#include <map_fragment>\nvec3 wt=texture2D(uWT,vWP.xz*uWS).rgb;'+(gamma?'wt=pow(wt,vec3(2.2));':'')+'diffuseColor.rgb*=wt;')};
-  mat.customProgramCacheKey=()=>'wt'+(gamma?'g':'n')+scale;return mat}
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;uniform sampler2D uWT;uniform float uWS;'+(nt?'uniform sampler2D uWN;uniform float uNS;':'')).replace('#include <map_fragment>','#include <map_fragment>\nvec3 wt=texture2D(uWT,vWP.xz*uWS).rgb;'+(gamma?'wt=pow(wt,vec3(2.2));':'')+'diffuseColor.rgb*=wt;');
+  if(nt)sh.fragmentShader=sh.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor*=.62+.55*texture2D(uWN,vWP.xz*uWS).b;').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{vec3 wnr=inverseTransformDirection(normal,viewMatrix);if(wnr.y>.85){vec4 pk=texture2D(uWN,vWP.xz*uWS);vec3 nw=normalize(wnr+vec3((pk.r-.5)*2.,0.,(pk.g-.5)*2.)*uNS);normal=normalize((viewMatrix*vec4(nw,0.)).xyz);}}')};
+  mat.customProgramCacheKey=()=>'wt'+(gamma?'g':'n')+scale+(nt?'N':'');return mat}
 
 R.swaps=[];R.group=null;R.obs=[];R.saved=null;R.frames=0;
 function swapMats(){
-  const roadStd=worldTex(new T.MeshStandardMaterial({color:G.roadMat.color.clone(),roughness:.9,metalness:0,envMapIntensity:.4}),R.tAsph,26,false);
+  const roadStd=worldTex(new T.MeshStandardMaterial({color:G.roadMat.color.clone(),roughness:.9,metalness:0,envMapIntensity:.4}),R.tAsph,26,false,R.nAsph,.9);
   R.roadStd=roadStd;R.paverStd=null;
   G.scene.traverse(m=>{if(!m.isMesh)return;
     if(m.material===G.roadMat){R.swaps.push([m,m.material]);m.material=roadStd}
     else if(W.slabMeshes&&W.slabMeshes.has(m)&&m.material&&m.material.isMeshLambertMaterial&&m.isInstancedMesh){
-      if(!R.paverStd)R.paverStd=worldTex(new T.MeshStandardMaterial({color:0xffffff,roughness:.82,metalness:0,envMapIntensity:.3,vertexColors:m.material.vertexColors}),R.tPave,9,true);
+      if(!R.paverStd)R.paverStd=worldTex(new T.MeshStandardMaterial({color:0xffffff,roughness:.82,metalness:0,envMapIntensity:.3,vertexColors:m.material.vertexColors}),R.tPave,9,true,R.nPave,1.0);
       R.swaps.push([m,m.material]);m.material=R.paverStd}});
 }
-function restoreMats(){R.swaps.forEach(([m,o])=>{m.material=o});R.swaps=[];if(R.roadStd){R.roadStd.dispose();R.roadStd=null}if(R.paverStd){R.paverStd.dispose();R.paverStd=null}}
+function restoreMats(){R.swaps.forEach(([m,o])=>{m.material=o});R.swaps=[];if(R.roadStd){R.roadStd.dispose();R.roadStd=null}if(R.paverStd){R.paverStd.dispose();R.paverStd=null}pbrRestore()}
+
+/* ---------- PBR: Lambert -> Standard (bangunan, pohon, dll) dan Physical (cat kendaraan) ---------- */
+R.pm=[];R.pp=[];R.pc=new Map();
+function kindOf(m,o){const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox,sx=b.max.x-b.min.x,sy=b.max.y-b.min.y,sz=b.max.z-b.min.z;
+  if(o.vertexColors&&sx>3.4&&sx<12.5&&sy>1&&sy<4&&sz>1.4&&sz<3.2)return 'car';
+  if(o.emissiveMap)return 'glass';return 'std'}
+function pbrConv(o,kind){const key=kind+'|'+o.uuid;let n=R.pc.get(key);if(n)return n;
+  const P={color:o.color.clone(),vertexColors:!!o.vertexColors,map:o.map||null,emissive:o.emissive.clone(),emissiveMap:o.emissiveMap||null,emissiveIntensity:o.emissiveIntensity,transparent:o.transparent,opacity:o.opacity,side:o.side,fog:o.fog,flatShading:!!o.flatShading,alphaTest:o.alphaTest,depthWrite:o.depthWrite};
+  if(kind==='car'){P.roughness=.4;P.metalness=.3;P.clearcoat=1;P.clearcoatRoughness=.07;P.envMapIntensity=1;n=new T.MeshPhysicalMaterial(P);n.userData.eb=1}
+  else if(kind==='glass'){P.roughness=.3;P.metalness=.1;P.envMapIntensity=.9;n=new T.MeshStandardMaterial(P);n.userData.eb=.9}
+  else{P.roughness=.88;P.metalness=0;P.envMapIntensity=.4;n=new T.MeshStandardMaterial(P);n.userData.eb=.4}
+  R.pc.set(key,n);R.pp.push([o,n]);return n}
+function pbrSwap(){let nc=0,ns=0,ng=0;
+  G.scene.traverse(m=>{if(!m.isMesh||m.userData.rlSkip)return;const mt=m.material;if(Array.isArray(mt)||!mt||!mt.isMeshLambertMaterial)return;
+    const k=kindOf(m,mt);R.pm.push([m,mt]);m.material=pbrConv(mt,k);if(k==='car')nc++;else if(k==='glass')ng++;else ns++});
+  R.pstat={car:nc,glass:ng,std:ns,mats:R.pc.size}}
+function pbrRestore(){R.pm.forEach(([m,o])=>{m.material=o});R.pc.forEach(n=>n.dispose());R.pm=[];R.pp=[];R.pc=new Map()}
 
 /* ---------- dekorasi jalan ---------- */
 function dress(){
@@ -9772,11 +9799,11 @@ function dropObs(){if(!R.obs.length)return;const s=new Set(R.obs);W.gx.forEach((
 R.on_=function(){
   if(R.on||!W.on||!W.jk)return;
   try{
-    R.tAsph=R.tAsph||tex(asphaltCanvas());R.tPave=R.tPave||tex(paverCanvas());R.tStripe=R.tStripe||tex(stripeAtlas(),false);R.tSign=R.tSign||tex(signAtlas(),false);
+    if(!R.tAsph){const ca=asphaltCanvas(),cp=paverCanvas();R.tAsph=tex(ca);R.tPave=tex(cp);R.nAsph=tex(packNR(ca,'a',2.2));R.nPave=tex(packNR(cp,'p',3.2))}R.tStripe=R.tStripe||tex(stripeAtlas(),false);R.tSign=R.tSign||tex(signAtlas(),false);
     R.tStripe.wrapS=T.RepeatWrapping;R.tStripe.wrapT=T.ClampToEdgeWrapping;
     R.saved={exp:G.r.toneMappingExposure,env:G.scene.environment,sh:{l:G.sun.shadow.camera.left,r:G.sun.shadow.camera.right,t:G.sun.shadow.camera.top,b:G.sun.shadow.camera.bottom,bias:G.sun.shadow.bias,nb:G.sun.shadow.normalBias}};
     if(!R.env)R.env=makeEnv();if(R.env)G.scene.environment=R.env.texture;
-    swapMats();
+    swapMats();try{pbrSwap()}catch(e){console.warn('pbr',e)}
     if(!R.group){R.group=dress();G.scene.add(R.group)}else{R.group.visible=true;R.group.traverse(()=>{});}
     /* bayangan tajam di sekitar pemain */
     const c=G.sun.shadow.camera;c.left=-95;c.right=95;c.top=95;c.bottom=-95;c.updateProjectionMatrix();G.sun.shadow.bias=-.0004;G.sun.shadow.normalBias=.05;
@@ -9802,6 +9829,7 @@ R.frame=function(dt){
   const sun=G.sun&&G.sun.intensity!=null?G.sun.intensity:1;const day=clamp(sun/1.1,.08,1),night=1-clamp(day*1.6,0,1);
   if(R.roadStd){const c=G.roadMat.color;R.roadStd.color.copy(c);const lum=x=>.3*x.r+.59*x.g+.11*x.b,ld=lum(G.roadDry),lw=lum(G.roadWet);const w=clamp((ld-lum(c))/Math.max(.001,ld-lw),0,1);R.roadStd.roughness=.92-.58*w;R.roadStd.envMapIntensity=(.3+1.0*w)*day}
   if(R.paverStd)R.paverStd.envMapIntensity=.28*day;
+  for(let i=0;i<R.pp.length;i++){const o=R.pp[i][0],n=R.pp[i][1];n.color.copy(o.color);n.emissive.copy(o.emissive);n.emissiveIntensity=o.emissiveIntensity;if(n.transparent)n.opacity=o.opacity;n.envMapIntensity=n.userData.eb*day}
   if(R.mGl){R.mGl.envMapIntensity=1.3*day;R.mGl.emissiveIntensity=night*.55}
   if(R.mSg)R.mSg.emissiveIntensity=night*.85;if(R.mAw)R.mAw.envMapIntensity=.3*day;
   /* jaga FPS: kalau jauh lebih lambat dari sebelum dinyalakan, matikan otomatis */
