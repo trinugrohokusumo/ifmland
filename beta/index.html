@@ -9744,6 +9744,53 @@ function pbrSwap(){let nc=0,ns=0,ng=0;
   R.pstat={car:nc,glass:ng,std:ns,mats:R.pc.size}}
 function pbrRestore(){R.pm.forEach(([m,o])=>{m.material=o});R.pc.forEach(n=>n.dispose());R.pm=[];R.pp=[];R.pc=new Map()}
 
+/* ---------- efek tahap 2: AO kontak, halo lampu, air sungai, vignette ---------- */
+R.fx={};
+function fxAO(){const PAD=5.5;const seen=new Set(),L=[];
+  W.gx.forEach(a=>a.forEach(q=>{if(seen.has(q))return;seen.add(q);if(q.h>=4&&(q.b==null||q.b<2.5)&&q.hx>1.2&&q.hz>1.2&&q.hx<60&&q.hz<60)L.push(q)}));
+  if(!L.length)return null;
+  const g=new T.PlaneGeometry(1,1);g.rotateX(-Math.PI/2);
+  const hs=new Float32Array(L.length*2);L.forEach((q,i)=>{hs[i*2]=q.hx;hs[i*2+1]=q.hz});
+  g.setAttribute('aHS',new T.InstancedBufferAttribute(hs,2));
+  const mat=new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+  mat.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aHS;varying vec2 vL;varying vec2 vH;').replace('#include <begin_vertex>','#include <begin_vertex>\nvH=aHS;vL=position.xz*(aHS*2.+'+(PAD*2).toFixed(1)+');');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vL;varying vec2 vH;').replace('#include <alphatest_fragment>','#include <alphatest_fragment>\n{vec2 q=abs(vL)-vH;float d=max(q.x,q.y);diffuseColor.a*=pow(clamp(1.-d/'+PAD.toFixed(1)+',0.,1.),1.8)*.5;}')};
+  mat.customProgramCacheKey=()=>'rlao';
+  const im=new T.InstancedMesh(g,mat,L.length),M=new T.Matrix4(),Q=new T.Quaternion(),Y=new T.Vector3(0,1,0),P=new T.Vector3(),S=new T.Vector3();
+  L.forEach((q,i)=>{const th=Math.atan2(q.s||0,q.c==null?1:q.c);Q.setFromAxisAngle(Y,-th);let y=.94;try{y=(W.gy(q.cx,q.cz)||.9)+.045}catch(e){}
+    M.compose(P.set(q.cx,y,q.cz),Q,S.set(2*q.hx+2*PAD,1,2*q.hz+2*PAD));im.setMatrixAt(i,M)});
+  im.frustumCulled=false;im.renderOrder=1;im.userData.rlSkip=true;return im}
+function haloTex(){const c=cv(64,64),g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,240,200,1)');r.addColorStop(.18,'rgba(255,214,150,.65)');r.addColorStop(.5,'rgba(255,180,100,.16)');r.addColorStop(1,'rgba(255,170,90,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new T.CanvasTexture(c)}
+function fxHalo(){const n=G.pools?G.pools.count:0;if(!n)return null;let lamp=null;
+  G.scene.traverse(o=>{if(lamp||!o.isInstancedMesh||o.count!==n)return;const g=o.geometry;g.computeBoundingBox();const b=g.boundingBox;if(b.max.y-b.min.y>5&&b.max.x-b.min.x<1)lamp=o});
+  const pos=[];const M=new T.Matrix4(),v=new T.Vector3();
+  if(lamp){lamp.updateMatrixWorld();const b=lamp.geometry.boundingBox;for(let i=0;i<lamp.count;i++){lamp.getMatrixAt(i,M);M.premultiply(lamp.matrixWorld);v.set(0,b.max.y-.2,0).applyMatrix4(M);pos.push(v.x,v.y,v.z)}}
+  else{const a=G.pools;for(let i=0;i<a.count;i++){a.getMatrixAt(i,M);v.setFromMatrixPosition(M);pos.push(v.x,7,v.z)}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  const mat=new T.PointsMaterial({map:haloTex(),color:0xffffff,size:4.2,sizeAttenuation:true,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,fog:false});
+  const p=new T.Points(g,mat);p.frustumCulled=false;p.userData.rlSkip=true;return p}
+function fxWater(){const rm=G.riverMat;if(!rm||rm.userData.rlW)return;
+  R.fx.wsave={obc:rm.onBeforeCompile,sh:rm.shininess,sp:rm.specular?rm.specular.clone():null,key:rm.customProgramCacheKey};
+  R.fx.wu={value:0};
+  rm.onBeforeCompile=sh=>{sh.uniforms.uWTm=R.fx.wu;
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWq;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWq=(modelMatrix*vec4(transformed,1.0)).xyz;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWq;uniform float uWTm;').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{vec2 w=vWq.xz;float a=sin(w.x*.42+uWTm*1.4)+sin(w.y*.31-uWTm*1.1)+sin((w.x+w.y)*.7+uWTm*2.1)*.6;float b=cos(w.x*.37-uWTm*1.2)+cos(w.y*.45+uWTm*1.6)+cos((w.x-w.y)*.8-uWTm*1.9)*.6;normal=normalize(normal+(viewMatrix*vec4(a*.045,0.,b*.045,0.)).xyz);}');};
+  rm.customProgramCacheKey=()=>'rlw';rm.shininess=110;if(rm.specular)rm.specular.setRGB(.55,.55,.55);rm.needsUpdate=true;rm.userData.rlW=1}
+function fxWaterOff(){const rm=G.riverMat,s=R.fx.wsave;if(!rm||!s)return;rm.onBeforeCompile=s.obc||function(){};if(s.key)rm.customProgramCacheKey=s.key;else delete rm.customProgramCacheKey;rm.shininess=s.sh;if(s.sp&&rm.specular)rm.specular.copy(s.sp);rm.needsUpdate=true;delete rm.userData.rlW;R.fx.wsave=null}
+function fxVig(){const cvs=G.r.domElement,par=cvs.parentElement;if(!par)return;const d=document.createElement('div');d.id='rlVig';
+  d.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 58%,rgba(10,14,24,.30) 100%)';
+  R.fx.parPos=getComputedStyle(par).position;if(R.fx.parPos==='static')par.style.position='relative';
+  par.appendChild(d);R.fx.vig=d;R.fx.cvs=cvs;R.fx.oldFilter=cvs.style.filter;cvs.style.filter='contrast(1.05) saturate(1.1)';R.fx.par=par}
+R.fxOn=function(){try{R.fx.ao=fxAO();if(R.fx.ao)G.scene.add(R.fx.ao)}catch(e){console.warn('ao',e)}
+  try{R.fx.halo=fxHalo();if(R.fx.halo)G.scene.add(R.fx.halo)}catch(e){console.warn('halo',e)}
+  try{fxWater()}catch(e){console.warn('water',e)}
+  try{fxVig()}catch(e){console.warn('vig',e)}}
+R.fxOff=function(){const f=R.fx;
+  [f.ao,f.halo].forEach(o=>{if(!o)return;G.scene.remove(o);o.geometry.dispose();if(o.material.map)o.material.map.dispose();o.material.dispose()});
+  try{fxWaterOff()}catch(e){}
+  if(f.vig&&f.vig.parentNode)f.vig.parentNode.removeChild(f.vig);if(f.par&&f.parPos==='static')f.par.style.position='';if(f.cvs)f.cvs.style.filter=f.oldFilter||'';
+  R.fx={}}
+
 /* ---------- dekorasi jalan ---------- */
 function dress(){
   const g0=.9,rd=rnd(1234);const segs=[];
@@ -9804,6 +9851,7 @@ R.on_=function(){
     R.saved={exp:G.r.toneMappingExposure,env:G.scene.environment,sh:{l:G.sun.shadow.camera.left,r:G.sun.shadow.camera.right,t:G.sun.shadow.camera.top,b:G.sun.shadow.camera.bottom,bias:G.sun.shadow.bias,nb:G.sun.shadow.normalBias}};
     if(!R.env)R.env=makeEnv();if(R.env)G.scene.environment=R.env.texture;
     swapMats();try{pbrSwap()}catch(e){console.warn('pbr',e)}
+    R.fxOn();
     if(!R.group){R.group=dress();G.scene.add(R.group)}else{R.group.visible=true;R.group.traverse(()=>{});}
     /* bayangan tajam di sekitar pemain */
     const c=G.sun.shadow.camera;c.left=-95;c.right=95;c.top=95;c.bottom=-95;c.updateProjectionMatrix();G.sun.shadow.bias=-.0004;G.sun.shadow.normalBias=.05;
@@ -9814,7 +9862,7 @@ R.on_=function(){
 };
 R.off=function(silent){
   if(!R.on&&!R.saved)return;R.on=false;
-  try{restoreMats();if(R.group)R.group.visible=false;dropObs();
+  try{R.fxOff();restoreMats();if(R.group)R.group.visible=false;dropObs();
     if(R.saved){G.scene.environment=R.saved.env;const c=G.sun.shadow.camera,s=R.saved.sh;c.left=s.l;c.right=s.r;c.top=s.t;c.bottom=s.b;c.updateProjectionMatrix();G.sun.shadow.bias=s.bias;G.sun.shadow.normalBias=s.nb}}catch(e){console.warn(e)}
   R.saved=null;
   if(!silent)try{localStorage.setItem('ifm_real','0')}catch(e){}
@@ -9829,6 +9877,9 @@ R.frame=function(dt){
   const sun=G.sun&&G.sun.intensity!=null?G.sun.intensity:1;const day=clamp(sun/1.1,.08,1),night=1-clamp(day*1.6,0,1);
   if(R.roadStd){const c=G.roadMat.color;R.roadStd.color.copy(c);const lum=x=>.3*x.r+.59*x.g+.11*x.b,ld=lum(G.roadDry),lw=lum(G.roadWet);const w=clamp((ld-lum(c))/Math.max(.001,ld-lw),0,1);R.roadStd.roughness=.92-.58*w;R.roadStd.envMapIntensity=(.3+1.0*w)*day}
   if(R.paverStd)R.paverStd.envMapIntensity=.28*day;
+  if(R.fx.halo){R.fx.halo.material.opacity=Math.min(1,night*1.25)*.8;R.fx.halo.visible=night>.02}
+  if(R.fx.ao)R.fx.ao.material.opacity=.35+.65*day;
+  if(R.fx.wu)R.fx.wu.value=performance.now()/1000;
   for(let i=0;i<R.pp.length;i++){const o=R.pp[i][0],n=R.pp[i][1];n.color.copy(o.color);n.emissive.copy(o.emissive);n.emissiveIntensity=o.emissiveIntensity;if(n.transparent)n.opacity=o.opacity;n.envMapIntensity=n.userData.eb*day}
   if(R.mGl){R.mGl.envMapIntensity=1.3*day;R.mGl.emissiveIntensity=night*.55}
   if(R.mSg)R.mSg.emissiveIntensity=night*.85;if(R.mAw)R.mAw.envMapIntensity=.3*day;
