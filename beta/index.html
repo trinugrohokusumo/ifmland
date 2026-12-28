@@ -427,11 +427,11 @@ body.mob #body>.subrow{position:sticky;top:0;z-index:3;background:var(--surface)
     <div class="mapwrap" id="mapwrap">
       <div id="map3d"><div id="labels" aria-hidden="true"></div><div id="pins"></div></div>
       <div class="camctl" role="group" aria-label="Kontrol kamera"><span class="cg"><button data-cam="in" title="Perbesar">+</button><button data-cam="out" title="Perkecil">−</button></span><span class="cg"><button data-cam="rl" title="Putar kiri 45°">⟲</button><button data-cam="rr" title="Putar kanan 45°">⟳</button></span><span class="cg camx"><button data-cam="tu" title="Miringkan ke atas">▲</button><button data-cam="td" title="Miringkan ke bawah">▼</button></span><span class="cg"><button data-cam="street" title="Pandangan setinggi jalan">Jalan</button><button data-cam="top" title="Pandangan dari atas">Atas</button></span><button class="camxb" data-camx="1" title="Tampilkan atau sembunyikan kontrol kemiringan kamera" aria-label="Kontrol kemiringan kamera">⋯</button><span class="cg"><button data-cam="home" title="Kembali ke pandangan awal">⌂</button><button data-cam="full" title="Layar penuh"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-2px"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></span></div>
-      <div class="camtools"><button id="kwBtnJ" title="Jalan kaki di Mahkota Raya">🚶 Jalan Kota</button><button id="lblBtn" class="on" title="Label: hanya gedung penting / semua / mati">Label: Penting</button><button id="gfxBtn" title="Ganti kualitas grafis">Grafis: Tinggi</button>
+      <div class="camtools"><button id="lblBtn" class="on" title="Label: hanya gedung penting / semua / mati">Label: Penting</button><button id="gfxBtn" title="Ganti kualitas grafis">Grafis: Tinggi</button>
         <label class="fol"><span>Ikuti</span><select id="follow" aria-label="Kamera mengikuti"><option value="">Kamera bebas</option><option value="garb">Truk sampah</option><option value="bus">Bus TransMahkota</option><option value="krl">KRL</option><option value="mrt">MRT</option><option value="plane">Pesawat</option></select></label></div>
       <div class="help">Seret: geser · Klik kanan/Ctrl+seret: putar · Scroll/cubit: zoom · 2 jari: putar · Q/E/WASD</div>
       <div class="hud" id="hud"></div>
-      <div class="layers" id="layers"></div>
+      <button id="kwBtnJ" title="Jalan kaki di Mahkota Raya">🚶 Jalan Kota</button><div class="layers" id="layers"></div>
       <div class="legend">
         <span><i style="background:#B8483A"></i>KRL</span><span><i style="background:#2466B8"></i>MRT (bawah tanah s.d. Gelora Raya)</span><span><i style="background:#1E9A8A"></i>LRT</span>
         <span><i style="background:#2F6FC0;height:6px;width:10px"></i>TransMahkota</span><span><i style="background:#E07B22;height:6px;width:10px"></i>Truk sampah kota</span>
@@ -5327,7 +5327,7 @@ function updateLabels(){const host=$('#map3d');const w=host.clientWidth,h=host.c
     try{lblDeclutter(host)}catch(e){reportErr('label peta',e)}try{updatePins(w,h)}catch(e){reportErr('pin peta',e)}}
 /* v81: label tidak saling menimpa & tidak menimpa panel melayang (prioritas: HQ > TPST > gedung penting > stasiun > lainnya) */
 let LBL_OBS=[],LBL_OBS_T=0;
-function lblDeclutter(host){const now=performance.now();if(now-LBL_OBS_T>700){LBL_OBS_T=now;const hr=host.getBoundingClientRect();LBL_OBS=[];host.parentElement.querySelectorAll('.hud .pill,.layers,.camctl,.camtools,.legend,.bldleg,.help').forEach(e=>{if(e.offsetParent===null)return;const r=e.getBoundingClientRect();if(r.width>0)LBL_OBS.push([r.left-hr.left-4,r.top-hr.top-4,r.right-hr.left+4,r.bottom-hr.top+4])})}
+function lblDeclutter(host){const now=performance.now();if(now-LBL_OBS_T>700){LBL_OBS_T=now;const hr=host.getBoundingClientRect();LBL_OBS=[];host.parentElement.querySelectorAll('.hud .pill,.layers,#kwBtnJ,.camctl,.camtools,.legend,.bldleg,.help').forEach(e=>{if(e.offsetParent===null)return;const r=e.getBoundingClientRect();if(r.width>0)LBL_OBS.push([r.left-hr.left-4,r.top-hr.top-4,r.right-hr.left+4,r.bottom-hr.top+4])})}
   const vis=[];G.labels.forEach(l=>{if(l.el.hidden||l._x==null||l.kind==='dist')return;const t=l.el.textContent;if(l._wt!==t){l._wt=t;l._w=l.el.offsetWidth||80;l._h=l.el.offsetHeight||22}
     const pr=l.kind==='hq'?6:l.kind==='tpst'?5:l.kind==='bld'?(MAP_IMP.has(l.bid)?4:2):l.kind==='st'?3:1;vis.push([pr,l])});
   vis.sort((a,b)=>b[0]-a[0]);const taken=[];
@@ -9511,10 +9511,16 @@ const css=document.createElement('style');css.textContent=`
 #kwMenu .r .nm{flex:1;min-width:0}#kwMenu .r small{display:block;color:#a9b6d3;font-size:11px}
 #kwMenu button{font:inherit;font-size:12px;font-weight:700;border-radius:8px;border:1px solid rgba(120,190,255,.4);background:rgba(255,255,255,.08);color:#fff;padding:5px 8px;cursor:pointer;white-space:nowrap}
 #kwLb{position:absolute;left:0;top:0;pointer-events:none;color:#8fe9ff;font-weight:800;font-size:13px;text-shadow:0 1px 3px #000,0 0 6px #000;transform:translate(-50%,-100%);will-change:transform}
-body.kwJ #kwMap{top:92px}body.kwJ #kwTopP{top:46px}body.kwJ #kwGd{top:146px}
-body.kwJ .camctl,body.kwJ #labels,body.kwJ #pins,body.kwJ .camtools>:not(#kwBtnJ){display:none!important}
+body.kwJ #hud{display:none!important}
+/* tombol Jalan Kota: tempat & bentuk sama di semua kota (kanan atas, baris kedua) */
+#mapwrap #kwBtnJ,#kv #kwBtn{position:absolute;right:10px;top:50px;width:138px;height:36px;min-height:36px;margin:0;padding:0 8px;box-sizing:border-box;border-radius:999px;border:1px solid rgba(108,162,247,.75);background:rgba(24,88,194,.92);color:#fff;font:700 13px var(--body);white-space:nowrap;cursor:pointer;z-index:4;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#kv #kwBtn{right:0;top:40px}#mapwrap #kwBtnJ:hover,#kv #kwBtn:hover{background:#1f6be0}body.kwOn #mapwrap #kwBtnJ,body.kwOn #kv #kwBtn{background:rgba(176,52,40,.92);border-color:rgba(255,150,130,.8)}
+body.mob:not(.mapfull) #kwBtnJ{display:none}body.jwOn #kwBtnJ,body.kvOn #kwBtnJ{visibility:hidden}
+#kv .jwt{align-items:flex-start;z-index:4}#kv .jwt .btn{white-space:nowrap;min-height:34px}#kv .jwt>div{min-width:0;flex:0 1 auto}#kv .jwt>.row{flex:none}
+body.kwJ .camctl,body.kwJ #labels,body.kwJ #pins,body.kwJ .camtools{display:none!important}
 body.kwOn #kvCard,body.kwOn [data-kv="intro"],body.kwOn .kvctl{display:none!important}
 @media (max-width:620px),(max-height:520px){
+ #kv .jwt{flex-wrap:wrap}#kv .jwt>.row{order:0;width:100%;justify-content:flex-end}#kv .jwt>div{order:1;max-width:calc(100% - 150px)}#kwTopP{top:94px!important}
  body.kwOn #kv .jwt>div{display:none}#kwMap{top:116px;left:6px;padding:4px}#kwMap .t{display:none}#kwTopP{left:auto;right:6px;top:116px;transform:none;min-width:0;padding:3px 10px}#kwTopP .sb,#kwTopP .md{display:none}#kwTopP .tt{font-size:13px}
  #kwGd{top:150px;left:132px;transform:none;max-width:calc(100% - 140px);font-size:12px}
  #kwJoy{width:118px;height:118px;left:14px;bottom:16px}#kwJoy i{left:33px;top:33px;width:52px;height:52px}
@@ -10124,7 +10130,7 @@ function dropObs(){if(!R.obs.length)return;const s=new Set(R.obs);W.gx.forEach((
 R.on_=function(){
   if(R.on||!W.on||!W.jk)return;
   try{
-    if(!R.tAsph){const ca=asphaltCanvas(),cp=paverCanvas();R.tAsph=tex(ca);R.tPave=tex(cp);R.nAsph=tex(packNR(ca,'a',2.2));R.nPave=tex(packNR(cp,'p',3.2))}R.tStripe=R.tStripe||tex(stripeAtlas(),false);R.tSign=R.tSign||tex(signAtlas(),false);
+    if(!R.nPave){const ca=asphaltCanvas(),cp=paverCanvas();R.tAsph=tex(ca);R.tPave=tex(cp);R.nAsph=tex(packNR(ca,'a',2.2));R.nPave=tex(packNR(cp,'p',3.2))}R.tStripe=R.tStripe||tex(stripeAtlas(),false);R.tSign=R.tSign||tex(signAtlas(),false);
     R.tStripe.wrapS=T.RepeatWrapping;R.tStripe.wrapT=T.ClampToEdgeWrapping;
     R.saved={exp:G.r.toneMappingExposure,env:G.scene.environment,sh:{l:G.sun.shadow.camera.left,r:G.sun.shadow.camera.right,t:G.sun.shadow.camera.top,b:G.sun.shadow.camera.bottom,bias:G.sun.shadow.bias,nb:G.sun.shadow.normalBias}};
     if(!R.env)R.env=makeEnv();if(R.env)G.scene.environment=R.env.texture;
@@ -10567,7 +10573,7 @@ KVR.apply=()=>{const sc=KV.sc,Lb=KW.real.lib,WD=KW.real.WD,H=KV.hY;if(!H){KVR.sc
   /* tanah & jalan */
   const noise=(base,a,b,sd)=>{const c=cv(256,256),q=c.getContext('2d'),z=fRng(sd);q.fillStyle=base;q.fillRect(0,0,256,256);for(let i=0;i<11000;i++){const v=z()<.5?a:b;q.fillStyle=`rgba(${v},${v},${v},${.05+z()*.12})`;const l=1+z()*3;q.fillRect(z()*256,z()*256,1+z(),l)}return Lb.tex(c)};
   if(ground){const o=ground.material;ground.material=Lb.worldTex(new T.MeshLambertMaterial({vertexColors:true}),KVR.tg||(KVR.tg=noise('#e6e6e4',110,255,3)),9,false);o.dispose()}
-  const st=(k,mt)=>{const m=by['_'+k];if(m){mt.side=T.DoubleSide;mt.polygonOffset=true;mt.polygonOffsetFactor=-2;m.material=mt}};st('road',Lb.worldTex(new T.MeshLambertMaterial({color:0x5b5e63}),R.tAsph||(R.tAsph=Lb.tex(Lb.asphaltCanvas())),14,false));st('walk',Lb.worldTex(new T.MeshLambertMaterial({color:0xc9c4b8}),KVR.tw||(KVR.tw=(()=>{const c=cv(256,256),q=c.getContext('2d'),z=fRng(8);q.fillStyle='#e9e6de';q.fillRect(0,0,256,256);for(let i=0;i<7000;i++){const v=z()<.5?70:255;q.fillStyle=`rgba(${v},${v},${v},${.04+z()*.08})`;q.fillRect(z()*256,z()*256,1.6,1.6)}q.strokeStyle='rgba(90,86,78,.6)';q.lineWidth=3;for(let i=0;i<3;i++){q.beginPath();q.moveTo(i*128,0);q.lineTo(i*128,256);q.moveTo(0,i*128);q.lineTo(256,i*128);q.stroke()}return Lb.tex(c)})()),4.4,false));
+  const st=(k,mt)=>{const m=by['_'+k];if(m){mt.side=T.DoubleSide;mt.polygonOffset=true;mt.polygonOffsetFactor=-2;m.material=mt}};st('road',Lb.worldTex(new T.MeshLambertMaterial({color:0x5b5e63}),R.tAsph||KVR.ta||(KVR.ta=Lb.tex(Lb.asphaltCanvas())),14,false));st('walk',Lb.worldTex(new T.MeshLambertMaterial({color:0xc9c4b8}),KVR.tw||(KVR.tw=(()=>{const c=cv(256,256),q=c.getContext('2d'),z=fRng(8);q.fillStyle='#e9e6de';q.fillRect(0,0,256,256);for(let i=0;i<7000;i++){const v=z()<.5?70:255;q.fillStyle=`rgba(${v},${v},${v},${.04+z()*.08})`;q.fillRect(z()*256,z()*256,1.6,1.6)}q.strokeStyle='rgba(90,86,78,.6)';q.lineWidth=3;for(let i=0;i<3;i++){q.beginPath();q.moveTo(i*128,0);q.lineTo(i*128,256);q.moveTo(0,i*128);q.lineTo(256,i*128);q.stroke()}return Lb.tex(c)})()),4.4,false));
   {const P2=[],I=[];const quad=(x,z,y,a,l,w)=>{const c=Math.cos(a)*l/2,s=Math.sin(a)*l/2,nx=-Math.sin(a)*w/2,nz=Math.cos(a)*w/2,o=P2.length/3;P2.push(x-c-nx,y,z-s-nz,x+c-nx,y,z+s-nz,x+c+nx,y,z+s+nz,x-c+nx,y,z-s+nz);I.push(o,o+2,o+1,o,o+3,o+2)};KV.curves.forEach(c=>{if(c.w<7)return;for(let s=6;s<c.len-6;s+=9.5){const f=s/c.len,[x,z,a]=kvSampleAt(c,f);const y=kvRoadY(c,f);if(y>H(x,z)+3.4)continue;const y2=kvRoadY(c,Math.min(1,f+3/c.len));if(Math.abs(y2-y)>1.2)continue;quad(x,z,Math.max(y,y2)+.05,a,3.6,.26)}});if(P2.length){const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(P2,3));q.setIndex(I);q.computeVertexNormals();const m=new T.Mesh(q,new T.MeshLambertMaterial({color:0xf4f4ee,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4}));g.add(m)}}
   /* lampu jalan */
   {const L=[];KV.curves.slice(0,6).forEach(c=>{if(c.w<9)return;let sd=1;for(let s=14;s<c.len&&L.length<150;s+=38){const f=s/c.len,[x,z,a]=kvSampleAt(c,f),o=(c.w/2+1.7)*sd;L.push([x-Math.sin(a)*o,kvRoadY(c,f)-.15,z+Math.cos(a)*o,Math.atan2(Math.sin(a)*sd,-Math.cos(a)*sd)]);sd=-sd}});const pr=Lb.lampuJalan();pr.forEach(p=>{const mt=p.mat;const m=Lb.imesh({geo:p.geo.clone(),mat:mt},L.length,true);L.forEach((l,i)=>Lb.setM(m,i,l[0],l[1],l[2],1,1,1,l[3]));m.count=L.length;g.add(m)})}
