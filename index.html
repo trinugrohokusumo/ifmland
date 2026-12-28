@@ -9439,20 +9439,25 @@ const _o=new THREE.Vector3(),_d=new THREE.Vector3(0,-1,0);
 function slabTop(x,z){const a=W.sg&&W.sg.get(Math.floor(x/24)+','+Math.floor(z/24));if(!a)return -9;let m=-9;for(const q of a){if(q.top<=m)continue;const dx=x-q.cx,dz=z-q.cz;const lx=q.c*dx-q.s*dz,lz=q.s*dx+q.c*dz;if(Math.abs(lx)<=q.hx&&Math.abs(lz)<=q.hz)m=q.top}return m}
 function gy(x,z){let b=hh(x,z);if(H===JK){const st=slabTop(x,z);if(st>b)b=st}if(RD.length){_o.set(x,b+8,z);RC.set(_o,_d);const hs=RC.intersectObjects(RD,false);for(const h of hs)if(h.point.y>b-.3&&h.point.y<b+(H===JK?1.5:3.2))return h.point.y}return b}
 
+const msig=m=>{if(m.isInstancedMesh){const a=m.instanceMatrix.array,n=Math.min(a.length,2400);let s=m.count;for(let i=0;i<n;i+=7)s+=a[i]*(1+i%5);return s}const e=m.matrixWorld.elements;let s=0;for(let i=0;i<16;i++)s+=e[i]*(i+1);return s};
+function prune(){if(!W.on||!W.gx||!W._ms)return;const mv=new Set();W._ms.forEach((s0,m)=>{try{if(Math.abs(msig(m)-s0)>1e-4)mv.add(m)}catch(e){}});if(!mv.size)return;let n=0;W.gx.forEach((a,k)=>{const b=a.filter(q=>!(q.m&&mv.has(q.m)));n+=a.length-b.length;W.gx.set(k,b)});W.pruned=(W.pruned||0)+n}
 function build(){
   const T=THREE;W.sc=H.sc;findG();
   if(H===JK){JK.cl={};BUILDINGS.forEach(b=>{JK.cl[b.id]={x:TX(b.x),z:TZ(b.y)}});W.doors=BUILDINGS.map(doorOf).filter(Boolean)}else W.doors=XB.filter(b=>b.city===H.cid).map(doorOf).filter(Boolean);
   // penghalang nyata: kotak bangunan/rumah dibaca dari mesh yang tergambar (instansi & mesh biasa)
-  W.gx=new Map();W.nbox=0;W.sg=new Map();W.nslab=0;
+  W._ms=new Map();W.gx=new Map();W.nbox=0;W.sg=new Map();W.nslab=0;
   {const E=new T.Matrix4(),M=new T.Matrix4(),P=new T.Vector3(),Q=new T.Quaternion(),Sc=new T.Vector3(),Eu=new T.Euler();H.sc.updateMatrixWorld(true);
    const addBox=mat=>{mat.decompose(P,Q,Sc);const sx=Math.abs(Sc.x)*W._gw,sy=Math.abs(Sc.y)*W._gh,sz=Math.abs(Sc.z)*W._gd;
-     if(H===JK){const top=P.y+Math.abs(Sc.y)*W._gy1;if(top>.3&&top<=1.35&&sy<1.8&&sx*sz>=12&&sx<400&&sz<400){Eu.setFromQuaternion(Q,'YXZ');if(Math.abs(Eu.x)<.05&&Math.abs(Eu.z)<.05){const th=Eu.y,q={cx:P.x,cz:P.z,hx:sx/2,hz:sz/2,c:Math.cos(th),s:Math.sin(th),top};const r=Math.hypot(q.hx,q.hz);
+     if(H===JK&&W._isBox){const top=P.y+Math.abs(Sc.y)*W._gy1;if(top>.3&&top<=1.35&&sy<1.8&&sx*sz>=12&&sx<400&&sz<400){Eu.setFromQuaternion(Q,'YXZ');if(Math.abs(Eu.x)<.05&&Math.abs(Eu.z)<.05){const th=Eu.y,q={cx:P.x,cz:P.z,hx:sx/2,hz:sz/2,c:Math.cos(th),s:Math.sin(th),top};const r=Math.hypot(q.hx,q.hz);
        for(let i=Math.floor((q.cx-r)/24);i<=Math.floor((q.cx+r)/24);i++)for(let j=Math.floor((q.cz-r)/24);j<=Math.floor((q.cz+r)/24);j++){const k=i+','+j;let a=W.sg.get(k);if(!a)W.sg.set(k,a=[]);a.push(q)}W.nslab++}}}
-     if(sy<3.5||sx*sz<6||sx>400||sz>400)return;
-     Eu.setFromQuaternion(Q,'YXZ');if(Math.abs(Eu.x)>.05||Math.abs(Eu.z)>.05)return;if(P.y+Math.abs(Sc.y)*W._gy0>hh(P.x,P.z)+5)return;
-     const th=Eu.y,q={cx:P.x,cz:P.z,hx:sx/2,hz:sz/2,c:Math.cos(th),s:Math.sin(th)};const r=Math.hypot(q.hx,q.hz);
+     const big=sy>=3.5&&sx*sz>=6;const bot=P.y+Math.abs(Sc.y)*W._gy0;const small=!big&&sy>=.7&&sx*sz>=.04&&sx<60&&sz<60&&bot<=(H===JK?1.9:hh(P.x,P.z)+1.0);
+     if(!(big||small)||sx>400||sz>400)return;
+     Eu.setFromQuaternion(Q,'YXZ');if(Math.abs(Eu.x)>.05||Math.abs(Eu.z)>.05)return;if(big&&bot>hh(P.x,P.z)+5)return;
+     const th=Eu.y,q={cx:P.x,cz:P.z,hx:Math.max(.3,sx/2),hz:Math.max(.3,sz/2),c:Math.cos(th),s:Math.sin(th),m:W._cm};if(small)W.nsmall=(W.nsmall||0)+1;const r=Math.hypot(q.hx,q.hz);
      for(let i=Math.floor((q.cx-r)/24);i<=Math.floor((q.cx+r)/24);i++)for(let j=Math.floor((q.cz-r)/24);j<=Math.floor((q.cz+r)/24);j++){const k=i+','+j;let a=W.gx.get(k);if(!a)W.gx.set(k,a=[]);a.push(q)}W.nbox++};
-   H.sc.traverse(m=>{if(!m.isMesh||!m.visible||!m.geometry||m.geometry.type!=='BoxGeometry')return;const gp=m.geometry.parameters||{};W._gw=gp.width||1;W._gh=gp.height||1;W._gd=gp.depth||1;{const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();W._gy1=g.boundingBox.max.y;W._gy0=g.boundingBox.min.y}
+   const mv=new Set();if(H===JK){const add=o=>{if(o&&o.isObject3D)o.traverse(x=>mv.add(x))};const wk=(x,d)=>{if(!x||d>3)return;if(x.isObject3D)add(x);else if(Array.isArray(x))x.forEach(v=>wk(v,d+1));else if(x instanceof Map)x.forEach(v=>wk(v,d+1));else if(typeof x==='object')Object.values(x).forEach(v=>wk(v,d+1))};
+    ['pools','VM','PM','DYN','DYN_X','vendors','ojol','STAFF','train','trainS','trainW','tollCars','kites','planes','ships','works','heli','tl'].forEach(k=>{try{wk(G[k],0)}catch(e){}})}
+   H.sc.traverse(m=>{const ty=m.geometry&&m.geometry.type;if(!m.isMesh||!m.visible||!ty||(ty!=='BoxGeometry'&&ty!=='CylinderGeometry'&&ty!=='ConeGeometry')||mv.has(m))return;W._isBox=ty==='BoxGeometry';W._cm=m;if(!W._ms.has(m))W._ms.set(m,msig(m));{const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox;W._gw=bb.max.x-bb.min.x;W._gh=bb.max.y-bb.min.y;W._gd=bb.max.z-bb.min.z;W._gy1=bb.max.y;W._gy0=bb.min.y}
      if(m.isInstancedMesh){for(let i=0;i<m.count;i++){m.getMatrixAt(i,E);M.multiplyMatrices(m.matrixWorld,E);addBox(M)}}else addBox(m.matrixWorld)})}
   // bersihkan di depan pintu klien
   W.doors.forEach(d=>{for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const k=(Math.floor(d.x/24)+i)+','+(Math.floor((d.z+2)/24)+j);const a=W.gx.get(k);if(a)W.gx.set(k,a.filter(q=>{const dx=d.x-q.cx,dz=d.z+2-q.cz;const lx=q.c*dx-q.s*dz,lz=q.s*dx+q.c*dz;return !(Math.abs(lx)<q.hx+7&&Math.abs(lz)<q.hz+7)}))}});
@@ -9510,7 +9515,7 @@ window.kwStart=function(bid){H=KV;W.jk=false;
   if(typeof fHero!=="function"||typeof XB==="undefined")return;
   H.intro=null;{const x=document.getElementById('kvIntro');if(x)x.remove()}
   try{build()}catch(e){console.warn('jalan kota',e);H=KV;W.jk=false;JK.on=false;return toast('Jalan Kota gagal dimuat di perangkat ini')}
-  W.on=true;W.paused=false;W.goal=null;W.near=null;W.keys={};W.joy=[0,0];W.run=false;
+  W.on=true;W.paused=false;W.goal=null;W.near=null;[1200,4000,9000].forEach(ms=>setTimeout(prune,ms));W.keys={};W.joy=[0,0];W.run=false;
   const bb=bid||H.sel||((W.doors.find(d=>!!siteFor(d.id))||W.doors[0]||{}).id);
   const d=W.doors.find(q=>q.id===bb);let sx=0,sz=0;if(d){sx=d.x;sz=d.z+7}else{sx=(H.to&&H.to.tx)||0;sz=(H.to&&H.to.tz)||0}
   [W.x,W.z]=freeSpot(sx,sz);W.y=gy(W.x,W.z)+.04;W.cx=W.x;W.cz=W.z;W.ry=0;W.dist=0;
@@ -9635,7 +9640,7 @@ window.kwStartJK=function(bid){
   if(KV.on)return toast('Tutup peta kota dulu, lalu mulai Jalan Kota di Mahkota Raya');
   H=JK;W.jk=true;JK.on=true;JK.wPit=.2;
   try{build()}catch(e){console.warn('jalan kota jkt',e);H=KV;W.jk=false;JK.on=false;return toast('Jalan Kota gagal dimuat di perangkat ini')}
-  W.on=true;W.paused=false;W.goal=null;W.near=null;W.keys={};W.joy=[0,0];W.run=false;
+  W.on=true;W.paused=false;W.goal=null;W.near=null;[1200,4000,9000].forEach(ms=>setTimeout(prune,ms));W.keys={};W.joy=[0,0];W.run=false;
   const bb=bid||((W.doors.find(d=>!!siteFor(d.id))||W.doors[0]||{}).id);
   const d=W.doors.find(q=>q.id===bb);let sx=0,sz=0;if(d){sx=d.x;sz=d.z+7}else{sx=CAM.tx;sz=CAM.tz}
   [W.x,W.z]=freeSpot(sx,sz);W.y=gy(W.x,W.z)+.04;W.cx=W.x;W.cz=W.z;W.ry=0;W.dist=0;
