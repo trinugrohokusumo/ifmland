@@ -7,3 +7,6 @@
 
 ## Mode Lapangan (in_umum, in_kes, in_ind, in_pub, in_pend .glb)
 Perabot dan peralatan interior: Mint 3D models (mint.gg/free-3d-models), CC0. Disederhanakan, diskalakan, dan sebagian diwarnai ulang.
+
+## Kota lain & luar ruang (kota.glb, kota_far.png, in_luar.glb)
+Pohon kelapa, pinus, pos satpam, tribun, kursi berjemur, payung, palang parkir: Mint 3D models, CC0.
