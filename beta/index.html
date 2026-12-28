@@ -9785,11 +9785,38 @@ R.fxOn=function(){try{R.fx.ao=fxAO();if(R.fx.ao)G.scene.add(R.fx.ao)}catch(e){co
   try{R.fx.halo=fxHalo();if(R.fx.halo)G.scene.add(R.fx.halo)}catch(e){console.warn('halo',e)}
   try{fxWater()}catch(e){console.warn('water',e)}
   try{fxVig()}catch(e){console.warn('vig',e)}}
-R.fxOff=function(){const f=R.fx;
+R.fxOff=function(){const f=R.fx;try{npcOff()}catch(e){}
   [f.ao,f.halo].forEach(o=>{if(!o)return;G.scene.remove(o);o.geometry.dispose();if(o.material.map)o.material.map.dispose();o.material.dispose()});
   try{fxWaterOff()}catch(e){}
   if(f.vig&&f.vig.parentNode)f.vig.parentNode.removeChild(f.vig);if(f.par&&f.parPos==='static')f.par.style.position='';if(f.cvs)f.cvs.style.filter=f.oldFilter||'';
   R.fx={}}
+
+/* ---------- NPC pekerja OCS (model Tripo disederhanakan, warna dari foto) ---------- */
+const d64=(s,C)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new C(u.buffer)};
+function npcGeo(o){const g=new T.BufferGeometry(),v=d64(o.v,Int16Array),p=new Float32Array(v.length);for(let i=0;i<v.length;i++)p[i]=v[i]/16000;
+  g.setAttribute('position',new T.BufferAttribute(p,3));const c=d64(o.c,Uint8Array),cf=new Float32Array(c.length);for(let i=0;i<c.length;i++)cf[i]=Math.pow(c[i]/255,2.2);
+  g.setAttribute('color',new T.BufferAttribute(cf,3));g.setIndex(new T.BufferAttribute(d64(o.i,Uint16Array),1));g.computeVertexNormals();return g}
+function loadChars(cb){if(window.OCS_CHARS)return cb();if(R._cl){R._cl.push(cb);return}R._cl=[cb];
+  const s=document.createElement('script');s.src=(location.pathname.indexOf('/beta/')>=0?'../':'')+'ocs_chars.js';
+  s.onload=()=>{const a=R._cl;R._cl=null;a.forEach(f=>f())};s.onerror=()=>{R._cl=null;console.warn('ocs_chars.js tidak termuat')};document.head.appendChild(s)}
+function placeNPC(){
+  if(!window.OCS_CHARS||!R.use||R.fx.npc)return;const rd=rnd(777),ch=window.OCS_CHARS,N=ch.length,list=[];
+  const faces=R.use.slice().sort(()=>rd()-.5).slice(0,Math.min(54,R.use.length));
+  const doors=W.doors||[];
+  faces.forEach((f,k)=>{const tx=-f.wz,tz=f.wx;for(let tr=0;tr<6;tr++){const along=(rd()-.5)*6,out=2.8+rd()*1.6,x=f.fx+f.wx*out+tx*along,z=f.fz+f.wz*out+tz*along;
+      if(W.blocked(x,z))continue;if(doors.some(d=>Math.abs(d.x-x)<7&&Math.abs(d.z-z)<7))continue;
+      if(list.some(q=>Math.abs(q.x-x)<3&&Math.abs(q.z-z)<3))continue;
+      list.push({x,z,yaw:Math.atan2(f.wx,f.wz)+(rd()-.5)*1.1,k:Math.floor(rd()*N),s:2.95+rd()*.3,ph:rd()*6.28});break}});
+  if(!list.length)return;
+  const grp=new T.Group();grp.userData.rlSkip=true;const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.9,metalness:0,envMapIntensity:.45});mat.userData.eb=.45;
+  const by=new Map();list.forEach(q=>{(by.get(q.k)||by.set(q.k,[]).get(q.k)).push(q)});
+  const ims=[];by.forEach((arr,k)=>{const geo=npcGeo(ch[k]),im=new T.InstancedMesh(geo,mat,arr.length);im.castShadow=true;im.frustumCulled=false;im.userData.rlSkip=true;im.userData.arr=arr;grp.add(im);ims.push(im);
+    arr.forEach(q=>{let gy=.9;try{gy=W.gy(q.x,q.z)||.9}catch(e){}q.y=gy;R.obs.push(addObs(q.x,q.z,.55,.55))})});
+  G.scene.add(grp);R.fx.npc={grp,ims,mat,n:list.length}}
+const _M=new T.Matrix4(),_Q=new T.Quaternion(),_Yv=new T.Vector3(0,1,0),_P=new T.Vector3(),_S=new T.Vector3();
+function npcFrame(tm){const f=R.fx.npc;if(!f)return;f.ims.forEach(im=>{const arr=im.userData.arr;for(let i=0;i<arr.length;i++){const q=arr[i];
+    _Q.setFromAxisAngle(_Yv,q.yaw+Math.sin(tm*.5+q.ph)*.05);_M.compose(_P.set(q.x,q.y+Math.abs(Math.sin(tm*.9+q.ph))*.015,q.z),_Q,_S.set(q.s,q.s,q.s));im.setMatrixAt(i,_M)}im.instanceMatrix.needsUpdate=true})}
+function npcOff(){const f=R.fx.npc;if(!f)return;G.scene.remove(f.grp);f.ims.forEach(im=>im.geometry.dispose());f.mat.dispose();R.fx.npc=null}
 
 /* ---------- dekorasi jalan ---------- */
 function dress(){
@@ -9853,6 +9880,7 @@ R.on_=function(){
     swapMats();try{pbrSwap()}catch(e){console.warn('pbr',e)}
     R.fxOn();
     if(!R.group){R.group=dress();G.scene.add(R.group)}else{R.group.visible=true;R.group.traverse(()=>{});}
+    try{loadChars(()=>{if(R.on)placeNPC()})}catch(e){console.warn('npc',e)}
     /* bayangan tajam di sekitar pemain */
     const c=G.sun.shadow.camera;c.left=-95;c.right=95;c.top=95;c.bottom=-95;c.updateProjectionMatrix();G.sun.shadow.bias=-.0004;G.sun.shadow.normalBias=.05;
     R.on=true;R.t0=performance.now();R.fdt=[];R.base=W._fa||0;
@@ -9880,6 +9908,7 @@ R.frame=function(dt){
   if(R.fx.halo){R.fx.halo.material.opacity=Math.min(1,night*1.25)*.8;R.fx.halo.visible=night>.02}
   if(R.fx.ao)R.fx.ao.material.opacity=.35+.65*day;
   if(R.fx.wu)R.fx.wu.value=performance.now()/1000;
+  if(R.fx.npc){R.fx.npc.mat.envMapIntensity=.45*day;npcFrame(performance.now()/1000)}
   for(let i=0;i<R.pp.length;i++){const o=R.pp[i][0],n=R.pp[i][1];n.color.copy(o.color);n.emissive.copy(o.emissive);n.emissiveIntensity=o.emissiveIntensity;if(n.transparent)n.opacity=o.opacity;n.envMapIntensity=n.userData.eb*day}
   if(R.mGl){R.mGl.envMapIntensity=1.3*day;R.mGl.emissiveIntensity=night*.55}
   if(R.mSg)R.mSg.emissiveIntensity=night*.85;if(R.mAw)R.mAw.envMapIntensity=.3*day;
