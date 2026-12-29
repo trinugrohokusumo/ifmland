@@ -2,6 +2,8 @@
 <html lang="id"><head>
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>/* iPhone/iPad: cegah halaman membesar sendiri saat mengetik atau dicubit */(function(){var n=navigator,i=/iP(hone|ad|od)/.test(n.userAgent)||(n.platform==='MacIntel'&&n.maxTouchPoints>1);if(!i)return;var m=document.querySelector('meta[name=viewport]');m.content='width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover';document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false});window.addEventListener('orientationchange',function(){setTimeout(function(){window.scrollTo(0,window.scrollY);window.dispatchEvent(new Event('resize'))},350)})})()</script>
+<style>:root{--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}@media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}button,a,select{touch-action:manipulation}}</style>
 <meta name="description" content="Game pelatihan facility management: menangkan tender, jalankan site, kelola tim dan arus kas, lalu kuasai Pulau Arunika.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="IFM Land"><meta property="og:title" content="IFM Land">
 <meta property="og:description" content="Game pelatihan facility management: menangkan tender, jalankan site, kelola tim dan arus kas, lalu kuasai Pulau Arunika."><meta property="og:url" content="https://trinugrohokusumo.github.io/ifmland/beta/">
@@ -8724,8 +8726,8 @@ try{orgV70Migrate()}catch(e){reportErr('migrasi v70',e)}
 
 /* v73: Mode Lapangan di HP — ukuran ulang saat rotasi, HUD ringkas, tidak menutupi layar */
 fResize=function(){if(!FIELD.on||!FIELD.r)return;const el=$('#field');if(!el)return;const rc=el.getBoundingClientRect();const W=Math.max(1,Math.round(rc.width)),H=Math.max(1,Math.round(rc.height));
-  const k=clamp(Math.min(W/1100,H/680),.5,1),kt=clamp(k*1.3,.62,1);el.style.setProperty('--k',k.toFixed(3));el.style.setProperty('--kt',kt.toFixed(3));
-  const phone=H<500||W<720;el.classList.toggle('fsm',phone);el.classList.toggle('fmid',W<1280);el.classList.toggle('fport',phone&&H>W);el.classList.toggle('fland',phone&&W>=H);
+  const phone=H<500||W<720,k=clamp(Math.min(W/1100,H/680),phone?.68:.5,1),kt=clamp(k*1.3,phone&&W>=H?Math.min(.78,Math.max(.62,W/1090)):.62,phone&&W>=H?Math.max(.62,W/1090):1);el.style.setProperty('--k',k.toFixed(3));el.style.setProperty('--kt',kt.toFixed(3));
+  el.classList.toggle('fsm',phone);el.classList.toggle('fmid',W<1280);el.classList.toggle('fport',phone&&H>W);el.classList.toggle('fland',phone&&W>=H);
   const port=phone&&H>W;if(port!==!!FIELD.portAdj){FIELD.dist=(FIELD.dist||26)*(port?1.45:1/1.45);FIELD.portAdj=port}
   if(port){const st=$('#fStats');if(st)el.style.setProperty('--fpt',(st.getBoundingClientRect().bottom-rc.top+6)+'px')}
   FIELD.r.setSize(W,H,false);FIELD.cam.aspect=W/H;FIELD.cam.updateProjectionMatrix();FIELD.lastWH=W+'x'+H;fQtSync()};
@@ -9484,7 +9486,7 @@ W.JK=JK;
 const hostEl=()=>H===JK?document.getElementById('mapwrap'):document.getElementById('kv');
 
 const css=document.createElement('style');css.textContent=`
-#kwUI{position:absolute;inset:0;pointer-events:none;z-index:12}#kwUI>*{pointer-events:auto}
+#kwUI{position:absolute;inset:var(--sat) var(--sar) var(--sab) var(--sal);pointer-events:none;z-index:12}#kwUI #kwLb{margin:calc(-1*var(--sat)) 0 0 calc(-1*var(--sal))}#kwUI>*{pointer-events:auto}
 #kwUI .pn{background:linear-gradient(180deg,rgba(14,22,46,.88),rgba(8,12,28,.88));border:1px solid rgba(120,190,255,.35);box-shadow:0 6px 18px rgba(0,0,0,.45);border-radius:10px;color:#fff}
 #kwUI .gold{color:#ffd36b}#kwUI .cy{color:#6fe3ff}#kwUI .mut{color:#a9b6d3}#kwUI .grn{color:#7dffa8}
 #kwMap{position:absolute;left:10px;top:56px;padding:6px;cursor:pointer}
@@ -9524,7 +9526,16 @@ body.kwOn #kvCard,body.kwOn [data-kv="intro"],body.kwOn .kvctl{display:none!impo
  body.kwOn #kv .jwt>div{display:none}#kwMap{top:116px;left:6px;padding:4px}#kwMap .t{display:none}#kwTopP{left:auto;right:6px;top:116px;transform:none;min-width:0;padding:3px 10px}#kwTopP .sb,#kwTopP .md{display:none}#kwTopP .tt{font-size:13px}
  #kwGd{top:150px;left:132px;transform:none;max-width:calc(100% - 140px);font-size:12px}
  #kwJoy{width:118px;height:118px;left:14px;bottom:16px}#kwJoy i{left:33px;top:33px;width:52px;height:52px}
- #kwSk{transform:scale(.8);transform-origin:100% 100%}#kwPr{bottom:6px;font-size:12px;max-width:38vw}}
+ #kwSk{transform:scale(.8);transform-origin:100% 100%}#kwPr{bottom:6px;font-size:12px;max-width:38vw}
+ #kwUI #kwMap{top:50px}#kwUI #kwTopP{top:92px!important}#kwUI #kwGd{top:130px;left:6px;max-width:62%}}
+/* HP posisi tidur: layar pendek */
+@media (max-height:520px) and (orientation:landscape){#kwUI #kwTopP{left:50%;right:auto;top:8px!important;transform:translateX(-50%)}#kwUI #kwGd{left:50%;top:42px;transform:translateX(-50%);max-width:46%}#kwUI #kwJoy{width:104px;height:104px;left:12px;bottom:12px}#kwUI #kwJoy i{left:26px;top:26px;width:52px;height:52px}#kwUI #kwSk{transform:scale(.74)}}
+@media (max-height:300px) and (orientation:landscape){#kwUI #kwSk{transform:scale(.68)}#kwUI #kwJoy{width:96px;height:96px;bottom:8px}#kwUI #kwJoy i{left:22px;top:22px}}
+/* area aman kamera depan & garis bawah iPhone */
+@media (max-width:620px) and (orientation:portrait){#kwUI #kwPr{left:10px;transform:none;bottom:146px;max-width:61%;text-align:left}}
+body.mapfull .mapwrap .kvctl{margin-right:var(--sar);margin-bottom:var(--sab)}body.mapfull #kvCard{margin-left:var(--sal);margin-bottom:var(--sab)}body.mapfull #uxMapBtn{margin-left:var(--sal)}body.mapfull .mapwrap .jwt{left:calc(10px + var(--sal));right:calc(10px + var(--sar));top:calc(10px + var(--sat))}body.mapfull #mapwrap #kwBtnJ{margin:var(--sat) var(--sar) 0 0}
+body.mapfull .mapwrap .layers,body.mapfull .mapwrap .camctl{margin-right:var(--sar)}body.mapfull .mapwrap .layers{margin-top:var(--sat)}body.mapfull .mapwrap .hud,body.mapfull .mapwrap .camtools,body.mapfull .mapwrap .legend{margin-left:var(--sal)}body.mapfull .mapwrap .camctl,body.mapfull .mapwrap .camtools,body.mapfull .mapwrap .legend{margin-bottom:var(--sab)}
+#field #fHud{inset:var(--sat) var(--sar) var(--sab) var(--sal)}#field #fPrompt{margin:calc(-1*var(--sat)) 0 0 calc(-1*var(--sal))}
 `;document.head.appendChild(css);
 
 const doorOf=b=>{const c=H.cl&&H.cl[b.id];if(!c)return null;const d=clientDims(b);const f=H===JK?.5:.6;return {id:b.id,b,x:c.x,z:c.z+d[2]*f+1.4,cx:c.x,cz:c.z,hx:d[0]*f+1.2,hz:d[2]*f+1.2,w:d[0]*2*f,dp:d[2]*2*f}};
@@ -10518,6 +10529,8 @@ function css(){if($('#frCss'))return;const st=document.createElement('style');st
 #field.fr #fArea{display:block;width:max-content;max-width:200px;margin:5px auto 0;background:rgba(17,20,26,.84);color:#fff;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:4px;text-align:center}
 #field.fr #fJoy{left:200px}#field.fr:not(.tc) #fJoy{display:none}#field.fr.fsm #fMapC{width:104px;height:104px}#field.fr.fsm #fJoy{left:calc(128px*var(--kt))}
 #frTag{display:none}#field.fr #frTag{position:absolute;left:14px;top:12px;display:flex;align-items:center;gap:8px;font-weight:800;font-size:calc(15px*var(--kt));text-shadow:0 1px 4px rgba(0,0,0,.55)}#frTag b{background:#f07a1c;color:#fff;padding:2px 8px;border-radius:4px;letter-spacing:.5px;text-shadow:none}
+#field.fr.fport #fMap{top:var(--fpt,96px);bottom:auto;left:8px;transform:none}#field.fr.fport #fMapC{width:92px!important;height:92px!important}#field.fr.fport #fMap .t{display:none!important}#field.fr.fport #fArea{font-size:10.5px;max-width:120px}#field.fr.fport #frTag{display:none}#field.fr.fport #fJoy{left:14px;bottom:18px}#field.fr.fport #fTop{left:44%}#field.fr.fport #fQT{left:112px}#field.fr.fport #fBanner{top:calc(var(--fpt,96px) + 124px)}
+#field.fr.fland #fJoy{left:14px;bottom:12px}#field.fr.fland #fMap{bottom:auto;top:calc(76px*var(--kt) + 6px);left:8px;transform:none}#field.fr.fland #fMapC{width:78px!important;height:78px!important}#field.fr.fland #fArea{display:none}#field.fr.fland #frTag{left:8px;top:8px;max-width:26%;overflow:hidden;white-space:nowrap}#field.fr.fland #fQT{left:96px}
 #field.fr #fQuest{top:calc(50px*var(--kt));left:14px;transform-origin:0 0}#field.fr #fQuest h4{color:#ff9d4a}
 #field.fr:not(.fsm) #fTop{left:auto!important;right:10px;top:calc(58px*var(--kt))!important;bottom:auto!important;transform:scale(var(--kt))!important;transform-origin:100% 0!important;min-width:0;padding:4px 10px;text-align:right}#field.fr #fTop .md,#field.fr #fTop .sb{display:none}#field.fr #fTop .tt{font-size:13px;margin:0}
 #field.fr #fTop .md{background:#f07a1c;color:#fff}#field.fr .gold{color:#ffb066}
