@@ -1,0 +1,2 @@
+# Bangunan khas kota & isi mal/hotel (khas_*.glb, in_mal.glb, in_hotel.glb)
+Candi, joglo, gapura belah, pasar, andong, mercusuar, klenteng, kapal, derek, patung penari, pura, jukung, pabrik baja, balairung, gedung kampus, masjid, serta barang toko dan perabot hotel: Mint 3D models (mint.gg/free-3d-models), CC0. Disederhanakan, diskalakan, dan sebagian diwarnai ulang. Tugu, stupa kecil, lampion, lapak pasar, tembok keraton: dibuat lewat kode.
