@@ -10,3 +10,7 @@ Perabot dan peralatan interior: Mint 3D models (mint.gg/free-3d-models), CC0. Di
 
 ## Kota lain & luar ruang (kota.glb, kota_far.png, in_luar.glb)
 Pohon kelapa, pinus, pos satpam, tribun, kursi berjemur, payung, palang parkir: Mint 3D models, CC0.
+
+## v138
+- `fasad*.webp/png` (12 tampak gedung) dan `rumah*.webp/png` (tampak rumah): digambar lewat kode di IFM Land; semua nama toko fiktif.
+- `becak.glb`: Mint 3D models, CC0 ("Indonesian Becak Rickshaw"), disederhanakan.
