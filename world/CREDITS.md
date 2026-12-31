@@ -14,3 +14,6 @@ Pohon kelapa, pinus, pos satpam, tribun, kursi berjemur, payung, palang parkir: 
 ## v138
 - `fasad*.webp/png` (12 tampak gedung) dan `rumah*.webp/png` (tampak rumah): digambar lewat kode di IFM Land; semua nama toko fiktif.
 - `becak.glb`: Mint 3D models, CC0 ("Indonesian Becak Rickshaw"), disederhanakan.
+
+## v140
+- `tn_rumput|tn_tanah|tn_paving(_s).webp`: digambar lewat kode di IFM Land. `pulau2*`: foto atas & denah kota dari permainan sendiri.
